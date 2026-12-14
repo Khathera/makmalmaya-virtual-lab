@@ -81,9 +81,11 @@ export default function GogglesOverlay() {
       <button
         onClick={toggle}
         title={t('ak.goggles.off')}
-        className="absolute right-3 bottom-40 z-20 rounded-full bg-[#1f8a5b] px-3 py-1.5 text-sm font-semibold text-white shadow hover:bg-[#18704a]"
+        className="absolute right-3 bottom-[7.5rem] z-20 flex items-center gap-1.5 rounded-full bg-white/95 py-1.5 pr-2 pl-3 text-xs font-semibold text-ink shadow-sm ring-1 ring-line hover:bg-white"
       >
-        🥽 {t('ak.goggles.badge')} <span className="ml-1 font-normal opacity-80">✕</span>
+        <span className="h-2 w-2 rounded-full bg-[#1f8a5b]" />
+        {t('ak.goggles.badge')}
+        <span className="text-ink-soft">×</span>
       </button>
     </>
   )

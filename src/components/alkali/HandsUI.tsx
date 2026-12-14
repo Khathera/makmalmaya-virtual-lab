@@ -4,6 +4,7 @@ import { useAlkali } from '../../store/alkali'
 import ActionPanel from './ActionPanel'
 import AlkaliGuide from './AlkaliGuide'
 import AlkaliResults from './AlkaliResults'
+import Icon from '../Icon'
 
 /**
  * Small chip at the bottom of the 3D view: what's in your hand and what you can do with it,
@@ -21,41 +22,34 @@ export function HandChip() {
   const putDown = useAlkali((s) => s.putDown)
   const litmusDone = useAlkali((s) => !!s.trials.at(-1)?.litmus)
 
-  let icon = ''
+  // one short line only; the full explanation lives in the Guide
   let text = ''
   let canPutDown = false
   if (pouring) {
-    icon = '💧'
-    text = `${t('ak.chip.pouring')} · ${volumeL.toFixed(1)} L · ${tempC} °C`
+    text = `${t('ak.chip2.pouring')} · ${volumeL.toFixed(1)} L · ${tempC} °C`
   } else if (reacting) {
-    icon = '👀'
-    text = t('ak.react.watch')
+    text = t('ak.chip2.reacting')
   } else if (held === 'forceps') {
-    icon = '🗜️'
-    text = stage === 'cut' || stage === 'dried' ? t('ak.chip.forcepsPiece') : t('ak.chip.forceps')
+    text = t('ak.chip2.forceps')
     canPutDown = true
   } else if (held === 'knife') {
-    icon = '🔪'
-    text = stage === 'onTile' ? t('ak.chip.knife') : t('ak.chip.knifeNoMetal')
+    text = t('ak.chip2.knife')
     canPutDown = true
   } else if (held === 'piece') {
-    icon = pieceBy === 'hand' ? '✋' : '🗜️'
-    text = stage === 'cut' ? t('ak.chip.pieceOily') : t('ak.chip.piece')
+    text = pieceBy === 'hand' ? t('ak.chip2.pieceHand') : t('ak.chip2.piece')
     canPutDown = true
   } else if (held === 'litmus') {
-    icon = '🟥'
-    text = t('ak.chip.litmus')
+    text = t('ak.chip2.litmus')
     canPutDown = true
   } else if (stage === 'dropped') {
-    icon = '✅'
-    text = litmusDone ? t('ak.chip.done') : t('ak.chip.testNow')
+    text = litmusDone ? t('ak.chip2.next') : t('ak.chip2.testNow')
   }
   if (!text) return null
 
   return (
-    <div className="pointer-events-none absolute right-28 bottom-12 left-3 z-20 flex justify-start md:right-auto md:bottom-10 md:left-1/2 md:-translate-x-1/2 md:justify-center">
-      <div className="pointer-events-auto flex max-w-full items-center gap-2 rounded-2xl bg-ink/90 py-1.5 pr-1.5 pl-3 text-xs text-white shadow-lg md:max-w-[34rem] md:py-2 md:pr-2 md:text-sm">
-        <span className="text-lg leading-none">{icon}</span>
+    <div className="pointer-events-none absolute right-28 bottom-3 left-3 z-20 flex justify-start md:right-auto md:left-1/2 md:-translate-x-1/2 md:justify-center">
+      <div className="pointer-events-auto flex max-w-full items-center gap-2 rounded-full bg-ink/90 py-1.5 pr-1.5 pl-4 text-xs text-white shadow-lg md:text-sm">
+        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-butter" aria-hidden="true" />
         <span className="leading-snug">{text}</span>
         {canPutDown && (
           <button
@@ -94,13 +88,18 @@ export function HandsIntro() {
   if (!show) return null
   return (
     <div className="pointer-events-none absolute inset-0 z-30 grid place-items-center p-4">
-      <div className="pointer-events-auto w-full max-w-sm rotate-[-0.5deg] rounded-2xl bg-[#fffdf8] p-5 shadow-[0_18px_40px_-14px_rgba(31,37,71,0.5)] ring-1 ring-line">
-        <p className="font-pen text-2xl leading-tight font-bold text-ink">{t('ak.intro.title')}</p>
-        <ul className="mt-2 space-y-1.5 text-sm text-ink">
-          <li>👆 {t('ak.intro.l1')}</li>
-          <li>✋ {t('ak.intro.l2')}</li>
-          <li>📋 {t('ak.intro.l3')}</li>
-        </ul>
+      <div className="pointer-events-auto w-full max-w-sm rounded-3xl bg-paper p-6 shadow-[0_18px_40px_-14px_rgba(31,37,71,0.5)] ring-1 ring-line">
+        <p className="text-2xl leading-tight font-bold tracking-tight text-ink">
+          {t('ak.intro.title')} <span className="accent-word">{t('ak.intro.titleAccent')}</span>
+        </p>
+        <ol className="mt-3 space-y-2 text-sm text-ink">
+          {[t('ak.intro.l1'), t('ak.intro.l2'), t('ak.intro.l3')].map((l, i) => (
+            <li key={i} className="flex gap-2.5">
+              <span className="font-pen text-xl leading-none font-bold text-gold">{i + 1}</span>
+              <span>{l}</span>
+            </li>
+          ))}
+        </ol>
         <div className="mt-4 flex flex-wrap gap-2">
           <button onClick={close} className="min-h-11 rounded-full bg-ink px-5 text-sm font-semibold text-white hover:bg-ink/90">
             {t('ak.intro.start')}
@@ -112,7 +111,7 @@ export function HandsIntro() {
             }}
             className="min-h-11 rounded-full bg-white px-5 text-sm font-semibold text-ink ring-1 ring-line hover:bg-paper-2"
           >
-            📋 {t('ak.guide.open')}
+            {t('ak.guide.open')}
           </button>
         </div>
       </div>
@@ -161,7 +160,7 @@ export function GuideDrawer() {
                 onClick={() => toggle(true, k)}
                 className={`rounded-full px-3 py-1.5 text-sm font-semibold ${tab === k ? 'bg-ink text-white' : 'text-ink hover:bg-paper-2'}`}
               >
-                {k === 'guide' ? `📋 ${t('ak.guide.open')}` : `📊 ${t('ak.res.tab')}${count ? ` (${count})` : ''}`}
+                {k === 'guide' ? t('ak.guide.open') : `${t('ak.res.tab')}${count ? ` (${count})` : ''}`}
               </button>
             ))}
           </div>
@@ -170,7 +169,7 @@ export function GuideDrawer() {
             className="grid h-10 w-10 place-items-center rounded-full bg-white text-ink ring-1 ring-line hover:bg-paper-2"
             aria-label={t('err.dismiss')}
           >
-            ✕
+            <Icon name="close" className="h-4 w-4" />
           </button>
         </div>
         <div className="flex-1 space-y-3 overflow-y-auto px-3 pb-4">
@@ -178,6 +177,7 @@ export function GuideDrawer() {
             <>
               <AlkaliGuide compact />
               <ActionPanel />
+              <AboutLab />
             </>
           ) : (
             <AlkaliResults />
@@ -185,5 +185,24 @@ export function GuideDrawer() {
         </div>
       </aside>
     </>
+  )
+}
+
+/** Aim, why it's virtual and the apparatus, folded away at the end of the Guide. */
+function AboutLab() {
+  const t = useT()
+  return (
+    <details className="rounded-3xl bg-white p-4 ring-1 ring-line">
+      <summary className="cursor-pointer text-sm font-semibold text-ink">{t('ak.about')}</summary>
+      <div className="mt-3 space-y-3 text-sm leading-relaxed">
+        <p className="text-ink">{t('ak.aim')}</p>
+        <p className="text-ink-soft">
+          <span className="font-semibold text-ink">{t('ak.safety.title')}.</span> {t('ak.safety.body')}
+        </p>
+        <p className="text-ink-soft">
+          <span className="font-semibold text-ink">{t('ak.apparatus')}.</span> {t('ak.apparatusList')}
+        </p>
+      </div>
+    </details>
   )
 }

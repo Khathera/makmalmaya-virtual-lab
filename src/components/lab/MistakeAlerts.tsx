@@ -60,6 +60,7 @@ export function Alert({
 }) {
   const t = useT()
   const [open, setOpen] = useState(isWide)
+  const [why, setWhy] = useState(false)
   const ring = good ? 'ring-[#1f8a5b]/70' : 'ring-[#d8343f]/70'
   const ink = good ? 'text-[#1f8a5b]' : 'text-[#d8343f]'
 
@@ -97,7 +98,8 @@ export function Alert({
           className={`min-w-0 truncate text-left font-pen text-lg leading-tight font-bold ${ink}`}
           title={t('err.open')}
         >
-          {good ? '✓' : '⚠'} {t(`err.${type}.title`)}
+          <span className={`mr-1.5 inline-block h-2 w-2 rounded-full align-middle ${good ? 'bg-[#1f8a5b]' : 'bg-[#d8343f]'}`} />
+          {t(`err.${type}.title`)}
           {extra > 0 && <span className="ml-1 rounded-full bg-[#d8343f] px-1.5 font-sans text-xs text-white">+{extra}</span>}
         </button>
         {close}
@@ -112,8 +114,8 @@ export function Alert({
     >
       <div className="absolute top-1 right-1">{close}</div>
       <div className={`font-pen text-xl leading-tight font-bold ${ink}`}>{t(`err.${type}.title`)}</div>
-      <p className="mt-1 text-[13px] leading-snug text-ink">{t(`err.${type}.body`)}</p>
       {detailText && <p className="mt-1 text-[13px] font-semibold text-ink">{detailText}</p>}
+      {why && <p className="mt-1 text-[13px] leading-snug text-ink">{t(`err.${type}.body`)}</p>}
       {detail && type.startsWith('parallax') && (
         <p className="mt-1 text-[13px] text-ink">
           {t('err.parallax.youRead')} <b className="text-[#d8343f]">{detail.split('|')[0]} cm³</b> ·{' '}
@@ -123,6 +125,9 @@ export function Alert({
       {type === 'parallaxAbove' && <EyeDiagram eye="above" />}
       {type === 'parallaxBelow' && <EyeDiagram eye="below" />}
       <p className="mt-1.5 font-pen text-base leading-snug font-semibold text-[#24408e]">→ {t(`err.${type}.fix`)}</p>
+      <button onClick={() => setWhy((w) => !w)} className="mt-1 text-xs font-semibold text-ink-soft underline hover:text-ink">
+        {why ? t('err.less') : t('err.why')}
+      </button>
     </div>
   )
 }

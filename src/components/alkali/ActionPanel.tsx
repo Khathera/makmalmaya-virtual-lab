@@ -150,7 +150,7 @@ export default function ActionPanel() {
         {/* 1. Goggles */}
         <Card n={1} title={t('ak.guide.goggles')} done={s.goggles} active={is('goggles')}>
           <button onClick={s.toggleGoggles} className={s.goggles ? btnSoft : btn}>
-            🥽 {s.goggles ? t('ak.goggles.off') : t('ak.goggles.on')}
+            {s.goggles ? t('ak.goggles.off') : t('ak.goggles.on')}
           </button>
         </Card>
 
@@ -176,7 +176,7 @@ export default function ActionPanel() {
             />
             <div className="flex flex-wrap gap-2">
               <button onClick={() => s.fillTrough(vol, temp)} disabled={inWater} className={btn}>
-                💧 {s.volumeL > 0 ? t('ak.water.refill') : t('ak.water.fill')}
+                {s.volumeL > 0 ? t('ak.water.refill') : t('ak.water.fill')}
               </button>
               {s.volumeL > 0 && (
                 <button onClick={s.emptyTrough} disabled={inWater} className={btnSoft}>
@@ -212,10 +212,10 @@ export default function ActionPanel() {
         <Card n={4} title={t('ak.guide.takeOut')} done={['onTile', 'cut', 'dried', 'dropped'].includes(s.stage)} active={is('takeOut')}>
           <div className="flex flex-wrap gap-2">
             <button onClick={() => s.takeOut('forceps')} disabled={s.stage !== 'inBottle'} className={btn}>
-              🗜️ {t('ak.take.forceps')}
+              {t('ak.take.forceps')}
             </button>
             <button onClick={() => s.takeOut('hand')} disabled={s.stage !== 'inBottle'} className={btnSoft}>
-              ✋ {t('ak.take.hand')}
+              {t('ak.take.hand')}
             </button>
           </div>
         </Card>
@@ -233,7 +233,7 @@ export default function ActionPanel() {
               hint={t(`ak.cut.size.${sizeWord(size)}`)}
             />
             <button onClick={() => s.cutPiece(size)} disabled={s.stage !== 'onTile'} className={btn}>
-              🔪 {t('ak.cut.btn')}
+              {t('ak.cut.btn')}
             </button>
           </div>
         </Card>
@@ -241,7 +241,7 @@ export default function ActionPanel() {
         {/* 6. Dry off the oil */}
         <Card n={6} title={t('ak.guide.dry')} done={s.stage === 'dried' || (inWater && !!s.trials.at(-1)?.dried)} active={is('dry')}>
           <button onClick={s.dryPiece} disabled={s.stage !== 'cut'} className={btn}>
-            🧻 {t('ak.dry.btn')}
+            {t('ak.dry.btn')}
           </button>
         </Card>
 
@@ -256,7 +256,7 @@ export default function ActionPanel() {
               disabled={!canDrop}
               className={btn}
             >
-              💧 {t('ak.drop.btn')}
+              {t('ak.drop.btn')}
             </button>
             {(s.stage === 'cut' || s.stage === 'dried') && s.volumeL <= 0 && (
               <span className="text-xs text-ink-soft">{t('ak.drop.noWater')}</span>
@@ -265,12 +265,12 @@ export default function ActionPanel() {
           {inWater && (
             <div className="mt-3 rounded-xl bg-white p-3 ring-1 ring-line">
               {s.reacting ? (
-                <p className="font-pen text-xl text-[#24408e]">👀 {t('ak.react.watch')}</p>
+                <p className="font-pen text-xl text-[#24408e]">{t('ak.react.watch')}</p>
               ) : (
                 <Observation r={s.trials.at(-1)?.result} metal={s.trials.at(-1)?.metal} />
               )}
               <button onClick={s.nextMetal} disabled={s.reacting} className={`${btn} mt-2`}>
-                ↻ {t('ak.next.btn')}
+                {t('ak.next.btn')}
               </button>
             </div>
           )}
@@ -278,11 +278,11 @@ export default function ActionPanel() {
         {/* 8. Test the water with red litmus */}
         <Card n={8} title={t('ak.guide.litmus')} done={inWater && !!s.trials.at(-1)?.litmus} active={is('litmus')}>
           <button onClick={s.testLitmus} disabled={s.reacting || s.volumeL <= 0 || !!s.held} className={btn}>
-            🟥 {t('ak.litmus.btn')}
+            {t('ak.litmus.btn')}
           </button>
           {s.lastLitmus && (
             <p className="mt-2 text-sm text-ink">
-              {s.lastLitmus.color === 'blue' ? `🟥→🟦 ${t('ak.litmus.blue')}` : `🟥 ${t('ak.litmus.red')}`}
+              {s.lastLitmus.color === 'blue' ? t('ak.litmus.blue') : t('ak.litmus.red')}
             </p>
           )}
         </Card>

@@ -107,7 +107,7 @@ export function HoverRing({
       </mesh>
       {label && (
         <Tag position={[x, labelY, z]}>
-          <span className="text-[#8a5a10]">👆 {label}</span>
+          <span className="text-ink">{label}</span>
         </Tag>
       )}
     </group>
@@ -386,7 +386,7 @@ export function HandsHotPlate() {
       </group>
       {(knob.hover || dragging) && (
         <Tag position={[AK.heater.x + 0.3, 0.55, AK.heater.z + 0.7]}>
-          🌡️ {heaterT} °C · <span className="text-[#8a5a10]">{t('ak.hand.knob')}</span>
+          {heaterT} °C · <span className="font-normal text-ink-soft">{t('ak.hand.knob')}</span>
         </Tag>
       )}
 
@@ -453,7 +453,7 @@ export function HandsTargets() {
       </group>
       {drain.hover && (
         <Tag position={[drainPos[0] + 0.2, 0.45, drainPos[2]]}>
-          <span className="text-[#8a5a10]">👆 {t('ak.hand.empty')}</span>
+          <span className="text-ink">{t('ak.hand.empty')}</span>
         </Tag>
       )}
     </group>
@@ -497,7 +497,7 @@ export function HandsLitmus() {
           </mesh>
           {showTag && (
             <Tag position={[0, 0.35, 0]}>
-              {last.color === 'blue' ? `🟥→🟦 ${t('ak.litmus.blue')}` : `🟥 ${t('ak.litmus.red')}`}
+              {last.color === 'blue' ? t('ak.litmus.blue') : t('ak.litmus.red')}
             </Tag>
           )}
         </group>
@@ -606,7 +606,7 @@ export function HandsLump() {
             <meshBasicMaterial color="#d8343f" />
           </mesh>
           <Tag position={[LUMP_LEN / 2 - cutD / 2, 0.32, 0]}>
-            ✂ ≈ {cutToMm(cutD)} mm · <span className="text-[#8a5a10]">{t('ak.hand.cutHere')}</span>
+            ≈ {cutToMm(cutD)} mm · <span className="font-normal text-ink-soft">{t('ak.hand.cutHere')}</span>
           </Tag>
         </group>
       )}
@@ -619,7 +619,6 @@ export function HandsPiece() {
   const metal = useAlkali((s) => s.metal)
   const stage = useAlkali((s) => s.stage)
   const held = useAlkali((s) => s.held)
-  const pieceBy = useAlkali((s) => s.pieceBy)
   const sizeMm = useAlkali((s) => s.sizeMm)
   const reacting = useAlkali((s) => s.reacting)
   const pick = useAlkali((s) => s.pickPiece)
@@ -654,9 +653,6 @@ export function HandsPiece() {
           {/* bigger invisible grab area so small pieces are easy to click */}
           <HitBox args={[0.3, 0.2, 0.3]} position={[0, 0, 0]} />
         </group>
-        {inHand && pieceBy === 'hand' && (
-          <Tag position={[0, 0.25, 0]}>✋</Tag>
-        )}
       </group>
       <HoverRing
         show={it.hover}

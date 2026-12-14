@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import Icon from '../Icon'
 import { useT } from '../../i18n/useLang'
 import type { ReactionResult } from '../../sim/alkali'
 import { CORRECT_RANKING, diagnoseAlkali, rankingCorrect } from '../../sim/alkaliDiagnosis'
@@ -41,14 +42,23 @@ export function ResultsTable({ trials, printable = false }: { trials: AlkaliTria
               <td className="py-2 pr-2 font-semibold whitespace-nowrap text-ink">
                 {x.metal} <span className="font-normal text-ink-soft">({t(`ak.metal.${x.metal}`)})</span>
                 {x.mistakes.length > 0 && !printable && (
-                  <span className="ml-1 text-[#d8343f]" title={t('ak.res.hasMistakes')}>
-                    ⚠
-                  </span>
+                  <span
+                    className="ml-1.5 inline-block h-2 w-2 rounded-full bg-[#d8343f] align-middle"
+                    title={t('ak.res.hasMistakes')}
+                    aria-label={t('ak.res.hasMistakes')}
+                  />
                 )}
               </td>
               <td className="py-2 pr-2 text-ink">{obs(x.result!)}</td>
               <td className="py-2 pr-2 whitespace-nowrap text-ink">
-                {x.litmus === 'blue' ? `🟦 ${t('ak.res.blue')}` : x.litmus === 'red' ? `🟥 ${t('ak.res.red')}` : '—'}
+                {x.litmus ? (
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className={`h-3 w-1.5 rounded-sm ${x.litmus === 'blue' ? 'bg-[#3b6fd8]' : 'bg-[#d9475a]'}`} />
+                    {x.litmus === 'blue' ? t('ak.res.blue') : t('ak.res.red')}
+                  </span>
+                ) : (
+                  '—'
+                )}
               </td>
               <td className="py-2 whitespace-nowrap text-ink-soft">
                 {x.sizeMm} mm · {x.volumeL.toFixed(1)} L · {x.tempC} °C
@@ -121,7 +131,7 @@ export function RankingQuestion() {
       </div>
       {checked && (
         <div className={`mt-3 rounded-xl p-3 text-sm ring-1 ${ok ? 'bg-mint/30 ring-mint' : 'bg-pink/30 ring-pink'}`}>
-          <p className="font-semibold text-ink">{ok ? `✓ ${t('ak.rank.right')}` : `✗ ${t('ak.rank.wrong')}`}</p>
+          <p className="font-semibold text-ink">{ok ? t('ak.rank.right') : t('ak.rank.wrong')}</p>
           {ok ? (
             <p className="mt-1 text-ink">{t('ak.rank.why')}</p>
           ) : (
@@ -156,7 +166,10 @@ export function AlkaliDiagnosisCard() {
       {good.length > 0 && (
         <ul className="mt-3 space-y-1 text-sm text-ink">
           {good.map((g) => (
-            <li key={g}>✓ {g}</li>
+            <li key={g} className="flex gap-2">
+              <Icon name="check" className="mt-0.5 h-4 w-4 shrink-0 text-[#1f8a5b]" />
+              {g}
+            </li>
           ))}
         </ul>
       )}
@@ -165,7 +178,7 @@ export function AlkaliDiagnosisCard() {
           {d.mistakes.map((m) => (
             <li key={m.id} className="rounded-xl bg-pink/20 p-2.5 ring-1 ring-pink/60">
               <p className="font-semibold text-[#b0283a]">
-                ⚠ {t(`err.${m.id}.title`)} <span className="font-normal text-ink-soft">({m.metals.join(', ')})</span>
+                {t(`err.${m.id}.title`)} <span className="font-normal text-ink-soft">({m.metals.join(', ')})</span>
               </p>
               <p className="mt-0.5 text-ink">→ {t(`err.${m.id}.fix`)}</p>
             </li>
@@ -185,14 +198,14 @@ export default function AlkaliResults() {
   return (
     <div className="space-y-4">
       <div className="rounded-3xl bg-white p-4 ring-1 ring-line">
-        <h3 className="font-bold text-ink">📊 {t('ak.res.title')}</h3>
+        <h3 className="font-bold text-ink">{t('ak.res.title')}</h3>
         <div className="mt-2">
           <ResultsTable trials={trials} />
         </div>
       </div>
       {any && (
         <div className="rounded-3xl bg-white p-4 ring-1 ring-line">
-          <h3 className="font-bold text-ink">🏁 {t('ak.rank.title')}</h3>
+          <h3 className="font-bold text-ink">{t('ak.rank.title')}</h3>
           <div className="mt-2">
             <RankingQuestion />
           </div>
@@ -200,7 +213,7 @@ export default function AlkaliResults() {
       )}
       {any && (
         <div className="rounded-3xl bg-white p-4 ring-1 ring-line">
-          <h3 className="font-bold text-ink">🩺 {t('ak.dx.title')}</h3>
+          <h3 className="font-bold text-ink">{t('ak.dx.title')}</h3>
           <div className="mt-2">
             <AlkaliDiagnosisCard />
           </div>
@@ -208,7 +221,7 @@ export default function AlkaliResults() {
             to="/report/alkali-metals"
             className="mt-4 inline-block rounded-full bg-gold px-4 py-2 text-sm font-semibold text-white hover:bg-gold/90"
           >
-            📄 {t('read.viewReport')}
+            {t('read.viewReport')} →
           </Link>
         </div>
       )}

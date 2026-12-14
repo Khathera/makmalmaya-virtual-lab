@@ -65,7 +65,7 @@ export function WaterTag() {
   if (volumeL <= 0) return null
   return (
     <Tag position={[AK.trough.x - 0.95, AK.trough.h + 0.25, AK.trough.z - 0.6]}>
-      💧 {volumeL.toFixed(1)} L · 🌡️ {tempC} °C
+      {volumeL.toFixed(1)} L · {tempC} °C
       <span className="sr-only">{t('ak.part.trough')}</span>
     </Tag>
   )

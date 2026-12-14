@@ -207,7 +207,7 @@ const mk = (type: AkAlertType, detail?: string, good?: boolean): AkAlert => ({ i
 
 export const useAlkali = create<AlkaliState>((set, get) => ({
   view: 'overview',
-  showLabels: true,
+  showLabels: false,
   zoomRequest: { factor: 1, id: 0 },
   panRequest: { dx: 0, id: 0 },
   soundOn: true,

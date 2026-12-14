@@ -1,9 +1,9 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import Icon from '../components/Icon'
 import { useT } from '../i18n/useLang'
 import { useAlkali, type AlkaliView } from '../store/alkali'
 import LabBackBar from '../components/LabBackBar'
 import { GuideDrawer, HandChip, HandsIntro } from '../components/alkali/HandsUI'
-import AlkaliResults from '../components/alkali/AlkaliResults'
 import GogglesOverlay from '../components/alkali/GogglesOverlay'
 import AlkaliAlerts, { HurtFlash } from '../components/alkali/AlkaliAlerts'
 
@@ -18,56 +18,79 @@ function Loading() {
   )
 }
 
-function ViewButtons() {
+/** One small camera menu (views + labels toggle) instead of a row of buttons. */
+function CameraMenu() {
   const t = useT()
   const view = useAlkali((s) => s.view)
   const setView = useAlkali((s) => s.setView)
   const showLabels = useAlkali((s) => s.showLabels)
   const toggleLabels = useAlkali((s) => s.toggleLabels)
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const close = (e: PointerEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false)
+    }
+    window.addEventListener('pointerdown', close)
+    return () => window.removeEventListener('pointerdown', close)
+  }, [open])
   const views: { id: AlkaliView; label: string }[] = [
     { id: 'overview', label: t('lab.view.overview') },
     { id: 'trough', label: t('ak.view.trough') },
     { id: 'bottles', label: t('ak.view.bottles') },
     { id: 'tile', label: t('ak.view.tile') },
   ]
-  const current = views.find((v) => v.id === view)?.id ?? ''
+  const current = views.find((v) => v.id === view)
   return (
-    <div className="pointer-events-auto flex flex-wrap gap-2">
-      {/* phones: one compact picker instead of four buttons */}
-      <label className="md:hidden">
-        <span className="sr-only">{t('ak.view.pick')}</span>
-        <select
-          value={current}
-          onChange={(e) => setView(e.target.value as AlkaliView)}
-          className="h-10 rounded-full bg-white/95 px-3 text-sm font-semibold text-ink shadow-sm ring-1 ring-line"
-        >
-          {current === '' && <option value="">📷 {t('ak.view.pick')}</option>}
-          {views.map((v) => (
-            <option key={v.id} value={v.id}>
-              📷 {v.label}
-            </option>
-          ))}
-        </select>
-      </label>
-      {views.map((v) => (
-        <button
-          key={v.id}
-          onClick={() => setView(v.id)}
-          className={`hidden rounded-full px-4 py-2 text-sm font-semibold shadow-sm ring-1 ring-line md:inline-block ${
-            view === v.id ? 'bg-ink text-white' : 'bg-white/95 text-ink hover:bg-white'
-          }`}
-        >
-          {v.label}
-        </button>
-      ))}
-      <SoundButton />
+    <div ref={ref} className="relative">
       <button
-        onClick={toggleLabels}
-        aria-pressed={showLabels}
-        className="rounded-full bg-white/95 px-4 py-2 text-sm font-semibold text-ink shadow-sm ring-1 ring-line hover:bg-white"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-haspopup="menu"
+        className="flex h-10 items-center gap-1.5 rounded-full bg-white/95 pr-2.5 pl-3 text-sm font-semibold text-ink shadow-sm ring-1 ring-line hover:bg-white"
       >
-        {showLabels ? t('lab.labels.hide') : t('lab.labels.show')}
+        <Icon name="camera" className="h-[18px] w-[18px]" />
+        <span className="hidden sm:inline">{current?.label ?? t('ak.view.pick')}</span>
+        <Icon name="chevron" className="h-4 w-4 text-ink-soft" />
       </button>
+      {open && (
+        <div
+          role="menu"
+          className="absolute top-12 right-0 z-30 w-56 overflow-hidden rounded-2xl bg-white py-1.5 shadow-[0_14px_30px_-12px_rgba(31,37,71,0.45)] ring-1 ring-line"
+        >
+          {views.map((v) => (
+            <button
+              key={v.id}
+              role="menuitem"
+              onClick={() => {
+                setView(v.id)
+                setOpen(false)
+              }}
+              className={`flex w-full items-center justify-between px-4 py-2.5 text-left text-sm hover:bg-paper ${
+                view === v.id ? 'font-semibold text-ink' : 'text-ink-soft'
+              }`}
+            >
+              {v.label}
+              {view === v.id && <Icon name="check" className="h-4 w-4 text-gold" />}
+            </button>
+          ))}
+          <div className="my-1 border-t border-line" />
+          <button
+            role="menuitemcheckbox"
+            aria-checked={showLabels}
+            onClick={toggleLabels}
+            className="flex w-full items-center justify-between px-4 py-2.5 text-left text-sm text-ink-soft hover:bg-paper"
+          >
+            {t('ak.labels.all')}
+            <span
+              className={`grid h-5 w-5 place-items-center rounded-md ring-1 ${showLabels ? 'bg-ink text-white ring-ink' : 'ring-line'}`}
+            >
+              {showLabels && <Icon name="check" className="h-3.5 w-3.5" />}
+            </span>
+          </button>
+        </div>
+      )}
     </div>
   )
 }
@@ -82,9 +105,9 @@ function SoundButton() {
       aria-pressed={on}
       title={on ? t('ak.sound.off') : t('ak.sound.on')}
       aria-label={on ? t('ak.sound.off') : t('ak.sound.on')}
-      className="rounded-full bg-white/95 px-3 py-2 text-sm font-semibold text-ink shadow-sm ring-1 ring-line hover:bg-white"
+      className="grid h-10 w-10 place-items-center rounded-full bg-white/95 text-ink shadow-sm ring-1 ring-line hover:bg-white"
     >
-      {on ? '🔊' : '🔇'}
+      <Icon name={on ? 'sound' : 'mute'} />
     </button>
   )
 }
@@ -94,23 +117,23 @@ function ZoomButtons() {
   const zoom = useAlkali((s) => s.zoom)
   const pan = useAlkali((s) => s.pan)
   const btn =
-    'grid h-11 w-11 place-items-center rounded-full bg-white/95 text-xl font-bold text-ink shadow-sm ring-1 ring-line hover:bg-white'
+    'grid h-10 w-10 place-items-center rounded-full bg-white/90 text-lg text-ink shadow-sm ring-1 ring-line hover:bg-white'
   return (
-    <div className="absolute right-3 bottom-10 z-20 flex flex-col gap-2">
-      <div className="flex gap-2">
+    <div className="absolute right-3 bottom-3 z-20 flex flex-col gap-1.5">
+      <div className="flex gap-1.5">
         <button className={btn} onClick={() => pan(-0.8)} aria-label={t('ak.moveLeft')} title={t('ak.moveLeft')}>
-          ◀
+          ‹
         </button>
         <button className={btn} onClick={() => pan(0.8)} aria-label={t('ak.moveRight')} title={t('ak.moveRight')}>
-          ▶
+          ›
         </button>
       </div>
-      <div className="flex justify-end gap-2">
+      <div className="flex justify-end gap-1.5">
         <button className={btn} onClick={() => zoom(0.75)} aria-label={t('lab.zoomIn')} title={t('lab.zoomIn')}>
-          ＋
+          +
         </button>
         <button className={btn} onClick={() => zoom(1.33)} aria-label={t('lab.zoomOut')} title={t('lab.zoomOut')}>
-          －
+          −
         </button>
       </div>
     </div>
@@ -129,20 +152,20 @@ function GuideButton() {
       <button
         onClick={() => (on('guide') ? toggle(false) : toggle(true, 'guide'))}
         aria-expanded={on('guide')}
-        className={`rounded-full px-4 py-2 text-sm font-semibold shadow-sm ring-1 ${
-          on('guide') ? 'bg-gold text-white ring-gold' : 'bg-butter text-ink ring-gold/60 hover:bg-butter/80'
+        className={`h-10 rounded-full px-4 text-sm font-semibold shadow-sm ring-1 ${
+          on('guide') ? 'bg-ink text-white ring-ink' : 'bg-white/95 text-ink ring-line hover:bg-white'
         }`}
       >
-        📋 {t('ak.guide.open')}
+        {t('ak.guide.open')}
       </button>
       <button
         onClick={() => (on('results') ? toggle(false) : toggle(true, 'results'))}
         aria-expanded={on('results')}
-        className={`rounded-full px-4 py-2 text-sm font-semibold shadow-sm ring-1 ${
+        className={`h-10 rounded-full px-4 text-sm font-semibold shadow-sm ring-1 ${
           on('results') ? 'bg-ink text-white ring-ink' : 'bg-white/95 text-ink ring-line hover:bg-white'
         }`}
       >
-        📊 {t('ak.res.tab')}
+        {t('ak.res.tab')}
         {count > 0 && <span className="ml-1.5 rounded-full bg-gold px-1.5 text-xs text-white">{count}</span>}
       </button>
     </div>
@@ -154,23 +177,26 @@ export default function AlkaliLab() {
   const panelOpen = useAlkali((s) => s.panelOpen)
 
   return (
-    <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-4 md:px-8">
+    <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-4 md:px-8">
       <LabBackBar title={t('exp.alkali-metals.title')} subject={`${t('subject.chemistry')} · ${t('home.form')} 4`} />
 
-      {/* 3D lab: the student works with the objects themselves */}
-      <section className="relative h-[68vh] min-h-[440px] overflow-hidden rounded-3xl ring-1 ring-line lg:h-[calc(100vh-11rem)]">
+      {/* The lab itself: only the bench and a few quiet controls */}
+      <section className="relative h-[74vh] min-h-[460px] overflow-hidden rounded-3xl ring-1 ring-line lg:h-[calc(100vh-9.5rem)]">
         <Suspense fallback={<Loading />}>
           <AlkaliScene />
         </Suspense>
-        <div
-          className={`pointer-events-none absolute top-3 left-3 z-20 flex flex-wrap items-start gap-2 ${
-            panelOpen ? 'right-3 md:right-[384px]' : 'right-3'
-          }`}
-        >
+        <div className="pointer-events-none absolute top-3 left-3 z-20">
           <div className="pointer-events-auto">
             <GuideButton />
           </div>
-          <ViewButtons />
+        </div>
+        <div
+          className={`pointer-events-none absolute top-3 right-3 z-20 flex gap-2 ${panelOpen ? 'max-md:hidden md:right-[384px]' : ''}`}
+        >
+          <div className="pointer-events-auto flex gap-2">
+            <CameraMenu />
+            <SoundButton />
+          </div>
         </div>
         <GogglesOverlay />
         <HurtFlash />
@@ -179,36 +205,9 @@ export default function AlkaliLab() {
         <div className={panelOpen ? 'md:hidden' : ''}>
           <ZoomButtons />
         </div>
-        <p className="pointer-events-none absolute right-32 bottom-3 left-3 text-left text-xs text-ink-soft md:text-center">
-          {t('ak.hint')}
-        </p>
         <HandsIntro />
         <GuideDrawer />
       </section>
-
-      {/* Results, ranking and diagnosis (also in the Results tab) */}
-      <section aria-label={t('ak.res.title')}>
-        <AlkaliResults />
-      </section>
-
-      {/* About this lab */}
-      <div className="grid gap-4 md:grid-cols-3">
-        <div className="rounded-3xl bg-white p-5 ring-1 ring-line">
-          <div className="text-sm font-semibold text-gold">
-            {t('subject.chemistry')} · {t('home.form')} 4
-          </div>
-          <h1 className="mt-1 text-2xl font-bold text-ink">{t('exp.alkali-metals.title')}</h1>
-          <p className="mt-2 text-sm leading-relaxed text-ink-soft">{t('ak.aim')}</p>
-        </div>
-        <div className="rounded-3xl bg-pink/30 p-5 ring-1 ring-line">
-          <h2 className="font-bold text-ink">⚠️ {t('ak.safety.title')}</h2>
-          <p className="mt-2 text-sm leading-relaxed text-ink">{t('ak.safety.body')}</p>
-        </div>
-        <div className="rounded-3xl bg-white p-5 ring-1 ring-line">
-          <h2 className="font-bold text-ink">{t('ak.apparatus')}</h2>
-          <p className="mt-2 text-sm leading-relaxed text-ink-soft">{t('ak.apparatusList')}</p>
-        </div>
-      </div>
     </div>
   )
 }
