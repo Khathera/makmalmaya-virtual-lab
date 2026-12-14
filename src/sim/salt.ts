@@ -112,7 +112,7 @@ export function appearance(ion: Ion, t: TubeContents): Appearance {
   return { solution: base, ppt, amount: forming, murky: false }
 }
 
-function mix(a: string, b: string, k: number) {
+export function mix(a: string, b: string, k: number) {
   const pa = parseInt(a.slice(1), 16)
   const pb = parseInt(b.slice(1), 16)
   const ch = (p: number, s: number) => (p >> s) & 255

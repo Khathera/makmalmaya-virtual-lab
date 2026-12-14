@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import { useT } from '../../i18n/useLang'
-import { appearance, type Reagent } from '../../sim/salt'
+import { appearance, mix, type Reagent } from '../../sim/salt'
 import { TUBE_COUNT, tubeVolume, useSalt, type SaltHeld, type SaltView } from '../../store/salt'
 import { AlkaliBench, Goggles } from '../alkali/AlkaliApparatus'
 import { HoverRing, LabLabel, useInteractive } from '../alkali/AlkaliInteract'
@@ -13,8 +13,8 @@ import { HoverRing, LabLabel, useInteractive } from '../alkali/AlkaliInteract'
    Layout (scene units, bench top y = 0)
    ===================================================================== */
 
-const TUBE = { r: 0.1, h: 1.15, baseY: 0.1 }
-const TUBE_X = [-0.75, -0.25, 0.25, 0.75]
+const TUBE = { r: 0.135, h: 1.4, baseY: 0.1 }
+const TUBE_X = [-0.96, -0.32, 0.32, 0.96]
 const TUBE_Z = 0
 export const SL = {
   sample: { x: -2.1, z: 0.35 },
@@ -22,7 +22,7 @@ export const SL = {
   goggles: { x: 2.45, z: 1.75 },
   caseFile: { x: -2.75, z: 1.45 },
 }
-const LIQUID_PER_CM3 = 0.24
+const LIQUID_PER_CM3 = 0.33
 
 const REAGENT_TINT: Record<Reagent | 'sample', string> = {
   sample: '#cfe6f5',
@@ -337,7 +337,7 @@ function TestTube({ i }: { i: number }) {
       const on = !!mine && lastDrop!.what !== 'sample' && !!look.ppt && k > 0 && k < 1
       cloud.current.visible = on
       if (on) {
-        cloud.current.scale.setScalar(0.02 + k * 0.09)
+        cloud.current.scale.setScalar(0.03 + k * 0.12)
         cloud.current.position.y = Math.max(0.03, level - 0.03 - k * 0.15)
         ;(cloud.current.material as THREE.MeshBasicMaterial).opacity = 0.85 * (1 - k)
       }
@@ -380,7 +380,10 @@ function TestTube({ i }: { i: number }) {
   else if (held) action = tube.sampleCm3 > 0 ? t('sl.hand.addDrop') : t('sl.hand.sampleFirst')
   const label = `${contents} — ${action}`
 
-  const pptOpacity = look.murky ? 0.75 : look.amount * 0.9
+  const pptOpacity = look.murky ? 0.85 : Math.min(0.95, look.amount * 1.05)
+  // once shaken, the precipitate is spread through the whole tube: the liquid itself looks that colour
+  const liquidColour = look.ppt && tube.shaken ? mix(look.solution, look.ppt, Math.min(0.85, look.amount)) : look.solution
+  const liquidOpacity = 0.72 + (look.ppt && tube.shaken ? 0.25 * look.amount : 0)
   return (
     <group>
       <group position={[x, TUBE.baseY, TUBE_Z]}>
@@ -394,7 +397,7 @@ function TestTube({ i }: { i: number }) {
           </mesh>
           {liquid && (
             <mesh geometry={liquid} renderOrder={1}>
-              <meshPhysicalMaterial color={look.solution} transparent opacity={0.72} roughness={0.15} depthWrite={false} />
+              <meshPhysicalMaterial color={liquidColour} transparent opacity={liquidOpacity} roughness={0.15} depthWrite={false} />
             </mesh>
           )}
           {layer && look.ppt && pptOpacity > 0.02 && (
@@ -413,9 +416,9 @@ function TestTube({ i }: { i: number }) {
         </group>
       </group>
       <group {...it.props} onPointerDown={onDown}>
-        <HitBox args={[0.42, TUBE.h + 0.4, 0.42]} position={[x, TUBE.baseY + TUBE.h / 2, TUBE_Z]} />
+        <HitBox args={[0.55, TUBE.h + 0.4, 0.5]} position={[x, TUBE.baseY + TUBE.h / 2, TUBE_Z]} />
       </group>
-      <HoverRing show={it.hover} x={x} z={TUBE_Z + 0.05} r={0.2} label={label} labelY={1.75} />
+      <HoverRing show={it.hover} x={x} z={TUBE_Z + 0.05} r={0.26} label={label} labelY={2.0} />
     </group>
   )
 }
@@ -425,20 +428,25 @@ function Rack() {
   return (
     <group>
       {/* white card behind the tubes so colours are easy to see */}
-      <mesh position={[0, 0.85, -0.42]}>
-        <boxGeometry args={[2.3, 1.7, 0.03]} />
-        <meshBasicMaterial color="#d9dee6" />
+      <mesh position={[0, 1.0, -0.42]}>
+        <boxGeometry args={[2.9, 2.0, 0.03]} />
+        <meshBasicMaterial color="#eef0f3" />
+      </mesh>
+      {/* dark half of the card: white precipitates show up against it, coloured ones against the light half */}
+      <mesh position={[0, 0.42, -0.4]}>
+        <boxGeometry args={[2.9, 0.84, 0.01]} />
+        <meshBasicMaterial color="#2c3346" />
       </mesh>
       {/* low rack: the bottom of each tube (where the liquid is) stays visible */}
       <mesh position={[0, 0.05, TUBE_Z]} castShadow receiveShadow>
-        <boxGeometry args={[2.1, 0.1, 0.5]} />
+        <boxGeometry args={[2.7, 0.1, 0.55]} />
         <meshStandardMaterial color="#c79a62" roughness={0.8} />
       </mesh>
-      <mesh position={[0, 0.27, TUBE_Z - 0.17]} castShadow>
-        <boxGeometry args={[2.1, 0.05, 0.16]} />
+      <mesh position={[0, 0.13, TUBE_Z - 0.2]} castShadow>
+        <boxGeometry args={[2.7, 0.05, 0.16]} />
         <meshStandardMaterial color="#c79a62" roughness={0.8} />
       </mesh>
-      {[-1.02, 1.02].map((x) => (
+      {[-1.32, 1.32].map((x) => (
         <mesh key={x} position={[x, 0.16, TUBE_Z - 0.05]} castShadow>
           <boxGeometry args={[0.06, 0.28, 0.4]} />
           <meshStandardMaterial color="#b88a52" roughness={0.8} />
@@ -519,7 +527,7 @@ function baseView(view: SaltView) {
   switch (view) {
     case 'tubes':
       // close to the rack, in front of the white card: best for seeing colours
-      return { pos: new THREE.Vector3(0, 1.15, 2.7), look: new THREE.Vector3(0, 0.72, 0) }
+      return { pos: new THREE.Vector3(0, 1.25, 3.3), look: new THREE.Vector3(0, 0.8, 0) }
     case 'bottles':
       return { pos: new THREE.Vector3(1.2, 2.5, 4.0), look: new THREE.Vector3(1.0, 0.5, 0.3) }
     default:
@@ -611,8 +619,12 @@ function ScreenProbe() {
       __slScreen?: (x: number, y: number, z: number) => [number, number]
       __slTest?: boolean
       __slIon?: string
+      __slStore?: typeof useSalt
     }
-    if (w.__slTest) w.__slIon = useSalt.getState().sample.ion
+    if (w.__slTest) {
+      w.__slIon = useSalt.getState().sample.ion
+      w.__slStore = useSalt
+    }
     w.__slScreen = (x, y, z) => {
       const v = new THREE.Vector3(x, y, z).project(camera)
       const r = gl.domElement.getBoundingClientRect()
@@ -626,7 +638,7 @@ function ScreenProbe() {
 }
 
 const LABELS: { key: string; pos: [number, number, number] }[] = [
-  { key: 'sl.part.rack', pos: [0, 1.75, -0.45] },
+  { key: 'sl.part.rack', pos: [0, 2.15, -0.45] },
   { key: 'sl.part.sample', pos: [SL.sample.x, 1.55, SL.sample.z] },
   { key: 'sl.part.reagents', pos: [SL.bottles.NH3.x, 1.6, SL.bottles.NH3.z] },
   { key: 'sl.part.case', pos: [SL.caseFile.x, 0.5, SL.caseFile.z] },
