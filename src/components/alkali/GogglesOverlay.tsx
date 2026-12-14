@@ -11,6 +11,7 @@ export default function GogglesOverlay() {
   const t = useT()
   const on = useAlkali((s) => s.goggles)
   const putOnAt = useAlkali((s) => s.gogglesPutOnAt)
+  const toggle = useAlkali((s) => s.toggleGoggles)
   const [phase, setPhase] = useState<'off' | 'sliding' | 'full' | 'light'>('off')
 
   useEffect(() => {
@@ -77,9 +78,13 @@ export default function GogglesOverlay() {
         }}
       />
 
-      <div className="pointer-events-none absolute bottom-16 left-3 z-20 rounded-full bg-[#1f8a5b] px-3 py-1.5 text-sm font-semibold text-white shadow md:bottom-10">
-        🥽 {t('ak.goggles.badge')}
-      </div>
+      <button
+        onClick={toggle}
+        title={t('ak.goggles.off')}
+        className="absolute right-3 bottom-40 z-20 rounded-full bg-[#1f8a5b] px-3 py-1.5 text-sm font-semibold text-white shadow hover:bg-[#18704a]"
+      >
+        🥽 {t('ak.goggles.badge')} <span className="ml-1 font-normal opacity-80">✕</span>
+      </button>
     </>
   )
 }

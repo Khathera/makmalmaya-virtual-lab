@@ -2,7 +2,10 @@ import { create } from 'zustand'
 import type { ReactionResult } from '../sim/alkali'
 import { setMuted } from '../sim/sound'
 
-export type AlkaliView = 'overview' | 'trough' | 'reaction' | 'bottles' | 'tile' | 'free'
+export type AlkaliView = 'overview' | 'trough' | 'work' | 'reaction' | 'bottles' | 'tile' | 'free'
+
+/** What the student is holding in the 3D lab (hands-on mode). */
+export type Held = 'forceps' | 'knife' | 'piece' | null
 export type MetalId = 'Li' | 'Na' | 'K'
 export type PickTool = 'forceps' | 'hand'
 
@@ -53,6 +56,8 @@ export const RULES = {
   maxSizeMm: 4, // bigger than a rice grain
   maxTempC: 40, // above this the water is "hot"
   maxVolumeL: 4.5, // above this the trough is too full
+  fairTempC: 3, // fair test: water temperature may differ by at most this
+  fairVolumeL: 0.5, // fair test: water volume may differ by at most this
 } as const
 
 /** One go with one metal: everything the student chose, for the Error Engine + report later. */
@@ -112,6 +117,17 @@ interface AlkaliState {
   /** time of the last "hurt" event (alkali in the eyes) → red flash */
   hurtAt: number
 
+  /** hands-on: what is in the student's hand, and how they hold the piece */
+  held: Held
+  pieceBy: PickTool
+  /** temperature set on the hot plate (the beaker water) */
+  heaterTempC: number
+  /** true while the student holds the beaker to pour */
+  pouring: boolean
+  tooFullWarned: boolean
+  /** step-by-step guide drawer */
+  panelOpen: boolean
+
   setView: (v: AlkaliView) => void
   toggleLabels: () => void
   zoom: (factor: number) => void
@@ -133,6 +149,16 @@ interface AlkaliState {
   onSplash: (kind: 'spray' | 'explosion') => void
   nextMetal: () => void
   resetAll: () => void
+
+  hold: (h: Exclude<Held, 'piece' | null>) => void
+  putDown: () => void
+  pickPiece: () => void
+  placePiece: (where: 'filter' | 'water') => void
+  setHeaterTemp: (t: number) => void
+  startPour: () => void
+  stopPour: () => void
+  pourTick: (dt: number) => void
+  togglePanel: (open?: boolean) => void
 }
 
 const initialRun = {
@@ -150,6 +176,11 @@ const initialRun = {
   runMistakes: [] as AkMistake[],
   alerts: [] as AkAlert[],
   hurtAt: 0,
+  held: null as Held,
+  pieceBy: 'forceps' as PickTool,
+  heaterTempC: SUGGEST.tempC as number,
+  pouring: false,
+  tooFullWarned: false,
 }
 
 let alertSeq = 0
@@ -161,6 +192,7 @@ export const useAlkali = create<AlkaliState>((set, get) => ({
   zoomRequest: { factor: 1, id: 0 },
   panRequest: { dx: 0, id: 0 },
   soundOn: true,
+  panelOpen: false,
   ...initialRun,
 
   setView: (view) => set({ view }),
@@ -177,11 +209,19 @@ export const useAlkali = create<AlkaliState>((set, get) => ({
     const found: AkAlert[] = []
     if (tempC > RULES.maxTempC) found.push(mk('akHotWater'))
     if (volumeL > RULES.maxVolumeL) found.push(mk('akTooFull'))
-    set((s) => ({ volumeL, tempC, fillId: s.fillId + 1, view: 'trough', alerts: [...s.alerts, ...found] }))
+    set((s) => ({
+      volumeL,
+      tempC,
+      heaterTempC: tempC,
+      fillId: s.fillId + 1,
+      view: 'trough',
+      tooFullWarned: volumeL > RULES.maxVolumeL,
+      alerts: [...s.alerts, ...found],
+    }))
   },
   emptyTrough: () => {
     if (get().stage === 'dropped') return
-    set((s) => ({ volumeL: 0, fillId: s.fillId + 1 }))
+    set((s) => ({ volumeL: 0, fillId: s.fillId + 1, tooFullWarned: false }))
   },
 
   pickMetal: (m) => {
@@ -196,13 +236,14 @@ export const useAlkali = create<AlkaliState>((set, get) => ({
       set((s) => ({
         stage: 'onTile',
         tool,
+        held: null,
         view: 'tile',
         runMistakes: [...s.runMistakes, 'akHand'],
         alerts: [...s.alerts, mk('akHand')],
       }))
       return
     }
-    set({ stage: 'onTile', tool, view: 'tile' })
+    set({ stage: 'onTile', tool, held: null, view: 'tile' })
   },
 
   cutPiece: (sizeMm) => {
@@ -210,18 +251,19 @@ export const useAlkali = create<AlkaliState>((set, get) => ({
     if (sizeMm > RULES.maxSizeMm) {
       set((s) => ({
         stage: 'cut',
+        held: null,
         sizeMm,
         runMistakes: [...s.runMistakes, 'akTooBig'],
         alerts: [...s.alerts, mk('akTooBig')],
       }))
       return
     }
-    set({ stage: 'cut', sizeMm })
+    set({ stage: 'cut', sizeMm, held: null })
   },
 
   dryPiece: () => {
     if (get().stage !== 'cut') return
-    set({ stage: 'dried' })
+    set({ stage: 'dried', held: null })
   },
 
   dropPiece: () => {
@@ -237,8 +279,9 @@ export const useAlkali = create<AlkaliState>((set, get) => ({
     const changed: ('size' | 'temp' | 'volume')[] = []
     if (first) {
       if (first.sizeMm !== s.sizeMm) changed.push('size')
-      if (first.tempC !== s.tempC) changed.push('temp')
-      if (first.volumeL !== s.volumeL) changed.push('volume')
+      // poured by hand, so allow a small difference
+      if (Math.abs(first.tempC - s.tempC) > RULES.fairTempC) changed.push('temp')
+      if (Math.abs(first.volumeL - s.volumeL) > RULES.fairVolumeL) changed.push('volume')
       if (changed.length) mistakes.push('akUnfair')
     }
     const newAlerts: AkAlert[] = []
@@ -255,10 +298,11 @@ export const useAlkali = create<AlkaliState>((set, get) => ({
       dried: s.stage === 'dried',
       goggles: s.goggles,
       tempC: s.tempC,
-      volumeL: s.volumeL,
+      volumeL: Math.round(s.volumeL * 10) / 10,
     }
     set({
       stage: 'dropped',
+      held: null,
       trials: [...s.trials, trial],
       reacting: true,
       view: 'reaction',
@@ -301,13 +345,93 @@ export const useAlkali = create<AlkaliState>((set, get) => ({
 
   nextMetal: () => {
     if (get().reacting) return
-    set({ metal: null, stage: 'none', tool: null, runMistakes: [] })
+    set({ metal: null, stage: 'none', tool: null, runMistakes: [], held: null, pieceBy: 'forceps' })
   },
 
   resetAll: () => {
     if (get().reacting) return
     set({ ...initialRun, view: 'overview' })
   },
+
+  /* ---------- hands-on actions ---------- */
+
+  hold: (h) => {
+    const s = get()
+    if (s.held === 'piece' || s.reacting) return
+    set({ held: s.held === h ? null : h })
+  },
+
+  putDown: () => set({ held: null }),
+
+  pickPiece: () => {
+    const s = get()
+    if ((s.stage !== 'cut' && s.stage !== 'dried') || s.held === 'piece') return
+    if (s.held === 'forceps') {
+      set({ held: 'piece', pieceBy: 'forceps', view: s.stage === 'dried' ? 'work' : s.view })
+      return
+    }
+    if (s.held === 'knife') return
+    // picked up with bare fingers: same mistake as taking it out by hand (counted once)
+    const already = s.runMistakes.includes('akHand')
+    set({
+      held: 'piece',
+      pieceBy: 'hand',
+      view: s.stage === 'dried' ? 'work' : s.view,
+      runMistakes: already ? s.runMistakes : [...s.runMistakes, 'akHand'],
+      alerts: [...s.alerts, mk('akHand')],
+    })
+  },
+
+  placePiece: (where) => {
+    const s = get()
+    if (s.held !== 'piece') return
+    if (where === 'filter') {
+      if (s.stage === 'cut') get().dryPiece()
+      else set({ held: null })
+      return
+    }
+    if (s.volumeL <= 0) {
+      set({ held: null })
+      return
+    }
+    get().dropPiece()
+  },
+
+  setHeaterTemp: (t) =>
+    set({ heaterTempC: Math.round(Math.min(LIMITS.tempC.max, Math.max(LIMITS.tempC.min, t))) }),
+
+  startPour: () => {
+    const s = get()
+    if (s.stage === 'dropped' || s.held) return
+    const hot = s.heaterTempC > RULES.maxTempC
+    set({ pouring: true, alerts: hot ? [...s.alerts, mk('akHotWater')] : s.alerts })
+  },
+
+  stopPour: () => {
+    if (get().pouring) set((s) => ({ pouring: false, fillId: s.fillId + 1 }))
+  },
+
+  pourTick: (dt) => {
+    const s = get()
+    if (!s.pouring) return
+    const add = Math.min(0.9 * dt, TROUGH_CAPACITY_L - s.volumeL)
+    if (add <= 0) {
+      set({ pouring: false })
+      return
+    }
+    const v = s.volumeL + add
+    // mixing: new temperature is the volume-weighted average
+    const temp = (s.volumeL * s.tempC + add * s.heaterTempC) / v
+    const crossFull = !s.tooFullWarned && v > RULES.maxVolumeL
+    set({
+      volumeL: v,
+      tempC: Math.round(temp),
+      tooFullWarned: s.tooFullWarned || crossFull,
+      alerts: crossFull ? [...s.alerts, mk('akTooFull')] : s.alerts,
+    })
+  },
+
+  togglePanel: (open) => set((s) => ({ panelOpen: open ?? !s.panelOpen })),
 }))
 
 /** Water height (scene units) inside the trough for a volume. */

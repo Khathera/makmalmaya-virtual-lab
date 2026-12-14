@@ -6,6 +6,7 @@ import { pop, startHiss, type Hiss } from '../../sim/sound'
 import { useAlkali, type AlkaliTrial } from '../../store/alkali'
 import { AK } from './AlkaliApparatus'
 import { PIECE_ON_FILTER, PIECE_ON_TILE, pieceSize, waterSurface } from './AlkaliDynamics'
+import { lastPiecePos } from './AlkaliInteract'
 
 /* ---------- A small particle pool: bubbles, spray droplets and ripples ---------- */
 
@@ -88,7 +89,8 @@ function ReactionRun({ trial }: { trial: AlkaliTrial }) {
     rt: 0,
     after: 0,
     pos: new THREE.Vector3(),
-    start: (trial.dried ? PIECE_ON_FILTER : PIECE_ON_TILE).clone(),
+    // start from where the student let go of the piece
+    start: lastPiecePos.lengthSq() > 0 ? lastPiecePos.clone() : (trial.dried ? PIECE_ON_FILTER : PIECE_ON_TILE).clone(),
     land: new THREE.Vector3(AK.trough.x + 0.25, 0, AK.trough.z + 0.05),
     vel: new THREE.Vector2(params.speed, 0).rotateAround(new THREE.Vector2(), Math.random() * Math.PI * 2),
     emitB: 0,

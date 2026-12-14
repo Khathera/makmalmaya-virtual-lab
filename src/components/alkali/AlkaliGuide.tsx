@@ -18,7 +18,7 @@ export function useAkCurrentStep(): number {
 }
 
 /** "What to do next" bar. It guides, but every action is done by the student in the panel. */
-export default function AlkaliGuide() {
+export default function AlkaliGuide({ compact = false }: { compact?: boolean }) {
   const t = useT()
   const current = useAkCurrentStep()
   const stage = useAlkali((s) => s.stage)
@@ -40,7 +40,7 @@ export default function AlkaliGuide() {
   }
 
   return (
-    <div className="rounded-3xl bg-white px-4 py-3 ring-1 ring-line lg:col-span-2">
+    <div className={`rounded-3xl bg-white ring-1 ring-line ${compact ? 'px-3 py-2.5' : 'px-4 py-3 lg:col-span-2'}`}>
       <ol className="relative flex items-center gap-1 overflow-x-auto pb-1" aria-label={t('guide.label')}>
         {AK_STEPS.map((s, i) => {
           // a step the student skipped (e.g. didn't dry the oil) is marked "!", not ✓

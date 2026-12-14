@@ -33,7 +33,7 @@ function Card({
   const ref = useRef<HTMLLIElement>(null)
   useEffect(() => {
     // on desktop the panel scrolls by itself, so keep the suggested step in view
-    if (active && ref.current && window.matchMedia('(min-width: 1024px)').matches) {
+    if (active && ref.current && window.matchMedia('(min-width: 768px)').matches) {
       ref.current.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
     }
   }, [active])

@@ -257,16 +257,26 @@ export function Forceps({ position = [0, 0, 0], rotationY = 0 }: { position?: [n
   )
 }
 
-export function Tile() {
+/** Where the knife and forceps rest on the tile (world coordinates). */
+export const KNIFE_REST: [number, number, number] = [AK.tile.x - 0.15, 0.04, AK.tile.z - 0.3]
+export const FORCEPS_REST: [number, number, number] = [AK.tile.x + 0.05, 0.04, AK.tile.z + 0.3]
+
+export function TileBase() {
   const { x, z, w, d } = AK.tile
   return (
-    <group position={[x, 0, z]}>
-      <mesh position={[0, 0.02, 0]} receiveShadow castShadow>
-        <boxGeometry args={[w, 0.04, d]} />
-        <meshStandardMaterial color="#ffffff" roughness={0.35} />
-      </mesh>
-      <Knife position={[-0.15, 0.04, -0.3]} rotationY={0.25} />
-      <Forceps position={[0.05, 0.04, 0.3]} rotationY={-0.15} />
+    <mesh position={[x, 0.02, z]} receiveShadow castShadow>
+      <boxGeometry args={[w, 0.04, d]} />
+      <meshStandardMaterial color="#ffffff" roughness={0.35} />
+    </mesh>
+  )
+}
+
+export function Tile() {
+  return (
+    <group>
+      <TileBase />
+      <Knife position={KNIFE_REST} rotationY={0.25} />
+      <Forceps position={FORCEPS_REST} rotationY={-0.15} />
     </group>
   )
 }
@@ -335,9 +345,52 @@ export function Goggles({ position = [AK.goggles.x, 0, AK.goggles.z] }: { positi
 
 /* ---------- Hot plate + beaker of water + thermometer (to choose water temperature) ---------- */
 
-export function Heater({ tempC = 27 }: { tempC?: number }) {
+export function Beaker({ tempC = 27, waterLevel = 0.5 }: { tempC?: number; waterLevel?: number }) {
   // thermometer red column grows with temperature (0–100 °C)
   const col = 0.15 + (Math.min(Math.max(tempC, 0), 100) / 100) * 0.75
+  return (
+    <group>
+      <mesh position={[0, 0.36, 0]} renderOrder={3}>
+        <cylinderGeometry args={[0.3, 0.3, 0.72, 32, 1, true]} />
+        <Glass opacity={0.25} />
+      </mesh>
+      <mesh position={[0, 0.01, 0]}>
+        <cylinderGeometry args={[0.3, 0.3, 0.02, 32]} />
+        <Glass opacity={0.3} />
+      </mesh>
+      {waterLevel > 0.01 && (
+        <mesh position={[0, waterLevel / 2, 0]} renderOrder={1}>
+          <cylinderGeometry args={[0.28, 0.28, waterLevel, 32]} />
+          <meshPhysicalMaterial color="#8fcbe6" transparent opacity={0.5} depthWrite={false} />
+        </mesh>
+      )}
+      <group position={[0.12, 0, 0.05]} rotation={[0, 0, -0.2]}>
+        <mesh position={[0, 0.6, 0]}>
+          <cylinderGeometry args={[0.025, 0.025, 1.1, 12]} />
+          <Glass opacity={0.5} />
+        </mesh>
+        <mesh position={[0, 0.07, 0]}>
+          <sphereGeometry args={[0.04, 12, 12]} />
+          <meshStandardMaterial color="#d9475a" />
+        </mesh>
+        <mesh position={[0, 0.07 + col / 2, 0]}>
+          <cylinderGeometry args={[0.011, 0.011, col, 8]} />
+          <meshStandardMaterial color="#d9475a" />
+        </mesh>
+      </group>
+    </group>
+  )
+}
+
+export function Heater({
+  tempC = 27,
+  showBeaker = true,
+  showKnob = true,
+}: {
+  tempC?: number
+  showBeaker?: boolean
+  showKnob?: boolean
+}) {
   return (
     <group position={[AK.heater.x, 0, AK.heater.z]}>
       <mesh position={[0, 0.12, 0]} castShadow receiveShadow>
@@ -348,36 +401,17 @@ export function Heater({ tempC = 27 }: { tempC?: number }) {
         <cylinderGeometry args={[0.38, 0.38, 0.01, 40]} />
         <meshStandardMaterial color={tempC > 40 ? '#c0503a' : '#3a3d48'} roughness={0.5} />
       </mesh>
-      <mesh position={[0.32, 0.12, 0.51]}>
-        <cylinderGeometry args={[0.06, 0.06, 0.04, 20]} />
-        <meshStandardMaterial color="#1f2547" />
-      </mesh>
-      {/* beaker */}
-      <group position={[0, 0.25, 0]}>
-        <mesh position={[0, 0.36, 0]} renderOrder={3}>
-          <cylinderGeometry args={[0.3, 0.3, 0.72, 32, 1, true]} />
-          <Glass opacity={0.25} />
+      {showKnob && (
+        <mesh position={[0.32, 0.12, 0.51]} rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[0.06, 0.06, 0.04, 20]} />
+          <meshStandardMaterial color="#1f2547" />
         </mesh>
-        <mesh position={[0, 0.25, 0]} renderOrder={1}>
-          <cylinderGeometry args={[0.28, 0.28, 0.5, 32]} />
-          <meshPhysicalMaterial color="#bfe3f2" transparent opacity={0.45} depthWrite={false} />
-        </mesh>
-        {/* thermometer */}
-        <group position={[0.12, 0, 0.05]} rotation={[0, 0, -0.2]}>
-          <mesh position={[0, 0.6, 0]}>
-            <cylinderGeometry args={[0.025, 0.025, 1.1, 12]} />
-            <Glass opacity={0.5} />
-          </mesh>
-          <mesh position={[0, 0.07, 0]}>
-            <sphereGeometry args={[0.04, 12, 12]} />
-            <meshStandardMaterial color="#d9475a" />
-          </mesh>
-          <mesh position={[0, 0.07 + col / 2, 0]}>
-            <cylinderGeometry args={[0.011, 0.011, col, 8]} />
-            <meshStandardMaterial color="#d9475a" />
-          </mesh>
+      )}
+      {showBeaker && (
+        <group position={[0, 0.25, 0]}>
+          <Beaker tempC={tempC} />
         </group>
-      </group>
+      )}
     </group>
   )
 }
