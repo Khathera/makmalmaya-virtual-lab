@@ -297,5 +297,22 @@
   "ak.drop.noWater": "Besen masih kosong.",
   "ak.drop.soon": "Cebisan sudah di dalam air. (Tindak balas akan datang dalam langkah seterusnya.)",
   "ak.next.btn": "Logam seterusnya",
-  "ak.reset": "Mula semula"
+  "ak.reset": "Mula semula",
+  "ak.react.watch": "Sedang bertindak balas… perhati logam dengan teliti.",
+  "ak.obs.title": "Pemerhatian",
+  "ak.obs.melted": "Melebur menjadi bebola perak berkilat.",
+  "ak.obs.notMelted": "Kekal pepejal (tidak melebur).",
+  "ak.obs.move.slow": "Terapung dan bergerak perlahan di atas air.",
+  "ak.obs.move.fast": "Bergerak laju di permukaan air.",
+  "ak.obs.move.veryFast": "Bergerak sangat laju di permukaan air.",
+  "ak.obs.sound.fizz": "Berdesis perlahan (gelembung gas).",
+  "ak.obs.sound.hiss": "Bunyi 'hiss'.",
+  "ak.obs.sound.crackle": "Bunyi berdetap-detap.",
+  "ak.obs.flame.lilac": "Terbakar dengan nyalaan ungu muda.",
+  "ak.obs.flame.yellow": "Terbakar dengan nyalaan kuning.",
+  "ak.obs.flame.none": "Tiada nyalaan.",
+  "ak.obs.exploded": "Meletup pada akhirnya dan memercikkan alkali panas!",
+  "ak.obs.gone": "Semakin kecil sehingga hilang.",
+  "ak.sound.on": "Hidupkan bunyi",
+  "ak.sound.off": "Matikan bunyi"
 }

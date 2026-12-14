@@ -23,6 +23,8 @@ export default function AlkaliGuide() {
   const current = useAkCurrentStep()
   const stage = useAlkali((s) => s.stage)
   const trials = useAlkali((s) => s.trials)
+  const goggles = useAlkali((s) => s.goggles)
+  const last = trials.at(-1)
   const activeRef = useRef<HTMLLIElement>(null)
 
   useEffect(() => {
@@ -41,7 +43,11 @@ export default function AlkaliGuide() {
     <div className="rounded-3xl bg-white px-4 py-3 ring-1 ring-line lg:col-span-2">
       <ol className="relative flex items-center gap-1 overflow-x-auto pb-1" aria-label={t('guide.label')}>
         {AK_STEPS.map((s, i) => {
-          const done = i < current || stage === 'dropped'
+          // a step the student skipped (e.g. didn't dry the oil) is marked "!", not ✓
+          const skipped =
+            (s === 'goggles' && !goggles && current > 0) ||
+            (s === 'dry' && ((stage === 'dropped' && last && !last.dried) || false))
+          const done = !skipped && (i < current || stage === 'dropped')
           const active = i === current && stage !== 'dropped'
           return (
             <li
@@ -52,15 +58,21 @@ export default function AlkaliGuide() {
             >
               <span
                 className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold whitespace-nowrap ${
-                  active ? 'bg-ink text-white' : done ? 'bg-mint/40 text-ink' : 'text-ink-soft'
+                  active ? 'bg-ink text-white' : skipped ? 'bg-pink/50 text-ink' : done ? 'bg-mint/40 text-ink' : 'text-ink-soft'
                 }`}
               >
                 <span
                   className={`grid h-5 w-5 place-items-center rounded-full text-xs ${
-                    active ? 'bg-butter text-ink' : done ? 'bg-[#1f8a5b] text-white' : 'bg-paper-2 text-ink-soft'
+                    active
+                      ? 'bg-butter text-ink'
+                      : skipped
+                        ? 'bg-[#c2364d] text-white'
+                        : done
+                          ? 'bg-[#1f8a5b] text-white'
+                          : 'bg-paper-2 text-ink-soft'
                   }`}
                 >
-                  {done ? '✓' : i + 1}
+                  {skipped ? '!' : done ? '✓' : i + 1}
                 </span>
                 {t(`ak.guide.${s}`)}
               </span>

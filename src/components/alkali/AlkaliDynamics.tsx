@@ -98,15 +98,15 @@ export function LiveBottles() {
 
 /* ---------- Metal lump + cut piece moving between places ---------- */
 
-const METAL_COLOR: Record<MetalId, string> = { Li: '#b9bcc2', Na: '#d4d8de', K: '#cdcac2' }
+export const METAL_COLOR: Record<MetalId, string> = { Li: '#b9bcc2', Na: '#d4d8de', K: '#cdcac2' }
 
 function bottlePos(m: MetalId): THREE.Vector3 {
   const b = AK.bottles.find((x) => x.id === m)!
   return new THREE.Vector3(b.x, 0.22, b.z)
 }
 const LUMP_ON_TILE = new THREE.Vector3(AK.tile.x + 0.4, 0.13, AK.tile.z - 0.05)
-const PIECE_ON_TILE = new THREE.Vector3(AK.tile.x - 0.15, 0.1, AK.tile.z + 0.2)
-const PIECE_ON_FILTER = new THREE.Vector3(AK.filter.x, 0.08, AK.filter.z)
+export const PIECE_ON_TILE = new THREE.Vector3(AK.tile.x - 0.15, 0.1, AK.tile.z + 0.2)
+export const PIECE_ON_FILTER = new THREE.Vector3(AK.filter.x, 0.08, AK.filter.z)
 
 /** Moves a group towards `target` along an arc whenever the target changes. */
 function useArcMove(target: THREE.Vector3, height = 0.9, seconds = 0.9) {
@@ -191,7 +191,8 @@ export function MetalPiece() {
     }
   })
 
-  if (!metal || (stage !== 'cut' && stage !== 'dried' && stage !== 'dropped')) return null
+  // once dropped, the Reaction component takes over the piece
+  if (!metal || (stage !== 'cut' && stage !== 'dried')) return null
   const s = pieceSize(sizeMm)
   const shiny = stage !== 'cut'
   return (

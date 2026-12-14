@@ -16,6 +16,7 @@ import {
   OilStains,
   WaterTag,
 } from './AlkaliDynamics'
+import Reaction from './ReactionFx'
 import {
   AK,
   AlkaliBench,
@@ -31,6 +32,9 @@ function viewTarget(view: AlkaliView) {
   switch (view) {
     case 'trough':
       return { pos: new THREE.Vector3(0.2, 4.3, 1.3), look: new THREE.Vector3(0, 0.45, -0.25) }
+    case 'reaction':
+      // close-up from the far side of the trough, so the safety screen is not in the way
+      return { pos: new THREE.Vector3(0.7, 2.5, -2.0), look: new THREE.Vector3(0, 0.5, -0.1) }
     case 'bottles':
       return { pos: new THREE.Vector3(-2.05, 2.0, 1.25), look: new THREE.Vector3(-2.7, 0.45, -1.0) }
     case 'tile':
@@ -204,6 +208,7 @@ export default function AlkaliScene() {
         <LiveHeater />
         <MetalLump />
         <MetalPiece />
+        <Reaction />
         <ContactShadows position={[0, 0.005, 0]} scale={11} blur={2.4} opacity={0.35} far={4} frames={1} />
         <Labels />
         <WaterTag />

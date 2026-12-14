@@ -41,6 +41,7 @@ function ViewButtons() {
           {v.label}
         </button>
       ))}
+      <SoundButton />
       <button
         onClick={toggleLabels}
         aria-pressed={showLabels}
@@ -49,6 +50,23 @@ function ViewButtons() {
         {showLabels ? t('lab.labels.hide') : t('lab.labels.show')}
       </button>
     </div>
+  )
+}
+
+function SoundButton() {
+  const t = useT()
+  const on = useAlkali((s) => s.soundOn)
+  const toggle = useAlkali((s) => s.toggleSound)
+  return (
+    <button
+      onClick={toggle}
+      aria-pressed={on}
+      title={on ? t('ak.sound.off') : t('ak.sound.on')}
+      aria-label={on ? t('ak.sound.off') : t('ak.sound.on')}
+      className="rounded-full bg-white/95 px-3 py-2 text-sm font-semibold text-ink shadow-sm ring-1 ring-line hover:bg-white"
+    >
+      {on ? '🔊' : '🔇'}
+    </button>
   )
 }
 

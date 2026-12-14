@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { useT } from '../../i18n/useLang'
 import { LIMITS, SUGGEST, useAlkali, type MetalId } from '../../store/alkali'
 import { AK_STEPS, useAkCurrentStep } from './AlkaliGuide'
+import { unlockAudio } from '../../sim/sound'
+import type { ReactionResult } from '../../sim/alkali'
 
 const METALS: { id: MetalId; key: string }[] = [
   { id: 'Li', key: 'ak.metal.Li' },
@@ -97,6 +99,31 @@ function Slider({
 
 function sizeWord(mm: number) {
   return mm <= 3 ? 'rice' : mm <= 6 ? 'pea' : 'big'
+}
+
+/** What the student saw, written like an observation in a lab book. */
+function Observation({ r, metal }: { r?: ReactionResult; metal?: MetalId }) {
+  const t = useT()
+  if (!r || !metal) return null
+  const lines = [
+    r.melted ? t('ak.obs.melted') : t('ak.obs.notMelted'),
+    t(`ak.obs.move.${r.movement}`),
+    t(`ak.obs.sound.${r.sound}`),
+    r.flame === 'lilac' ? t('ak.obs.flame.lilac') : r.flame === 'yellow' ? t('ak.obs.flame.yellow') : t('ak.obs.flame.none'),
+    r.exploded ? t('ak.obs.exploded') : t('ak.obs.gone'),
+  ]
+  return (
+    <div>
+      <p className="text-xs font-semibold tracking-wide text-gold uppercase">
+        {t('ak.obs.title')} · {t(`ak.metal.${metal}`)}
+      </p>
+      <ul className="mt-1 list-disc space-y-0.5 pl-5 text-sm text-ink">
+        {lines.map((l, i) => (
+          <li key={i}>{l}</li>
+        ))}
+      </ul>
+    </div>
+  )
 }
 
 export default function ActionPanel() {
@@ -221,7 +248,14 @@ export default function ActionPanel() {
         {/* 7. Drop it into the water */}
         <Card n={7} title={t('ak.guide.drop')} done={inWater} active={is('drop')}>
           <div className="flex flex-wrap items-center gap-2">
-            <button onClick={s.dropPiece} disabled={!canDrop} className={btn}>
+            <button
+              onClick={() => {
+                unlockAudio()
+                s.dropPiece()
+              }}
+              disabled={!canDrop}
+              className={btn}
+            >
               💧 {t('ak.drop.btn')}
             </button>
             {(s.stage === 'cut' || s.stage === 'dried') && s.volumeL <= 0 && (
@@ -230,8 +264,12 @@ export default function ActionPanel() {
           </div>
           {inWater && (
             <div className="mt-3 rounded-xl bg-white p-3 ring-1 ring-line">
-              <p className="text-sm text-ink">{t('ak.drop.soon')}</p>
-              <button onClick={s.nextMetal} className={`${btn} mt-2`}>
+              {s.reacting ? (
+                <p className="font-pen text-xl text-[#24408e]">👀 {t('ak.react.watch')}</p>
+              ) : (
+                <Observation r={s.trials.at(-1)?.result} metal={s.trials.at(-1)?.metal} />
+              )}
+              <button onClick={s.nextMetal} disabled={s.reacting} className={`${btn} mt-2`}>
                 ↻ {t('ak.next.btn')}
               </button>
             </div>
@@ -240,7 +278,7 @@ export default function ActionPanel() {
       </ol>
 
       {s.trials.length > 0 && (
-        <button onClick={s.resetAll} className="mt-4 text-sm font-semibold text-ink-soft underline hover:text-ink">
+        <button onClick={s.resetAll} disabled={s.reacting} className="mt-4 text-sm font-semibold text-ink-soft underline hover:text-ink">
           {t('ak.reset')}
         </button>
       )}

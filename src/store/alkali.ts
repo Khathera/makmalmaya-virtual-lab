@@ -1,6 +1,8 @@
 import { create } from 'zustand'
+import type { ReactionResult } from '../sim/alkali'
+import { setMuted } from '../sim/sound'
 
-export type AlkaliView = 'overview' | 'trough' | 'bottles' | 'tile' | 'free'
+export type AlkaliView = 'overview' | 'trough' | 'reaction' | 'bottles' | 'tile' | 'free'
 export type MetalId = 'Li' | 'Na' | 'K'
 export type PickTool = 'forceps' | 'hand'
 
@@ -25,6 +27,8 @@ export interface AlkaliTrial {
   goggles: boolean
   tempC: number
   volumeL: number
+  /** filled in when the reaction has finished */
+  result?: ReactionResult
 }
 
 /** Safe, KSSM-style choices the guide suggests (students may still pick others). */
@@ -58,6 +62,9 @@ interface AlkaliState {
   tool: PickTool | null
   sizeMm: number
   trials: AlkaliTrial[]
+  /** true while the piece is reacting on the water */
+  reacting: boolean
+  soundOn: boolean
 
   setView: (v: AlkaliView) => void
   toggleLabels: () => void
@@ -72,6 +79,8 @@ interface AlkaliState {
   cutPiece: (sizeMm: number) => void
   dryPiece: () => void
   dropPiece: () => void
+  finishReaction: (r: ReactionResult) => void
+  toggleSound: () => void
   nextMetal: () => void
   resetAll: () => void
 }
@@ -87,6 +96,7 @@ const initialRun = {
   tool: null as PickTool | null,
   sizeMm: SUGGEST.sizeMm,
   trials: [] as AlkaliTrial[],
+  reacting: false,
 }
 
 export const useAlkali = create<AlkaliState>((set, get) => ({
@@ -94,6 +104,7 @@ export const useAlkali = create<AlkaliState>((set, get) => ({
   showLabels: true,
   zoomRequest: { factor: 1, id: 0 },
   panRequest: { dx: 0, id: 0 },
+  soundOn: true,
   ...initialRun,
 
   setView: (view) => set({ view }),
@@ -148,12 +159,30 @@ export const useAlkali = create<AlkaliState>((set, get) => ({
       tempC: s.tempC,
       volumeL: s.volumeL,
     }
-    set({ stage: 'dropped', trials: [...s.trials, trial], view: 'trough' })
+    set({ stage: 'dropped', trials: [...s.trials, trial], reacting: true, view: 'reaction' })
   },
 
-  nextMetal: () => set({ metal: null, stage: 'none', tool: null }),
+  finishReaction: (r) =>
+    set((s) => ({
+      reacting: false,
+      trials: s.trials.map((t, i) => (i === s.trials.length - 1 ? { ...t, result: r } : t)),
+    })),
 
-  resetAll: () => set({ ...initialRun, view: 'overview' }),
+  toggleSound: () =>
+    set((s) => {
+      setMuted(s.soundOn)
+      return { soundOn: !s.soundOn }
+    }),
+
+  nextMetal: () => {
+    if (get().reacting) return
+    set({ metal: null, stage: 'none', tool: null })
+  },
+
+  resetAll: () => {
+    if (get().reacting) return
+    set({ ...initialRun, view: 'overview' })
+  },
 }))
 
 /** Water height (scene units) inside the trough for a volume. */

@@ -297,5 +297,22 @@
   "ak.drop.noWater": "The trough is empty.",
   "ak.drop.soon": "The piece is in the water. (The reaction comes in the next step.)",
   "ak.next.btn": "Next metal",
-  "ak.reset": "Start again"
+  "ak.reset": "Start again",
+  "ak.react.watch": "Reacting… watch the metal carefully.",
+  "ak.obs.title": "Observation",
+  "ak.obs.melted": "Melted into a shiny silver ball.",
+  "ak.obs.notMelted": "Stayed solid (did not melt).",
+  "ak.obs.move.slow": "Floated and moved slowly on the water.",
+  "ak.obs.move.fast": "Darted quickly around on the surface.",
+  "ak.obs.move.veryFast": "Moved very fast across the surface.",
+  "ak.obs.sound.fizz": "Gentle fizzing (gas bubbles).",
+  "ak.obs.sound.hiss": "Hissing sound.",
+  "ak.obs.sound.crackle": "Crackling sound.",
+  "ak.obs.flame.lilac": "Burned with a lilac (light purple) flame.",
+  "ak.obs.flame.yellow": "Caught fire with a yellow flame.",
+  "ak.obs.flame.none": "No flame.",
+  "ak.obs.exploded": "Exploded at the end and spat hot alkali!",
+  "ak.obs.gone": "Became smaller until it disappeared.",
+  "ak.sound.on": "Turn sound on",
+  "ak.sound.off": "Turn sound off"
 }
