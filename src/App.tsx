@@ -1,0 +1,20 @@
+import { HashRouter, Route, Routes } from 'react-router-dom'
+import Layout from './components/Layout'
+import Home from './pages/Home'
+import Lab from './pages/Lab'
+import Report from './pages/Report'
+
+// HashRouter so links work on GitHub Pages and static preview hosting without server config
+export default function App() {
+  return (
+    <HashRouter>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route path="/" element={<Home />} />
+          <Route path="/lab/:experimentId" element={<Lab />} />
+          <Route path="/report" element={<Report />} />
+        </Route>
+      </Routes>
+    </HashRouter>
+  )
+}
