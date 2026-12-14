@@ -9,6 +9,7 @@ const PhGraph = lazy(() => import('../components/lab/PhGraph'))
 import Controls from '../components/lab/Controls'
 import MistakeAlerts from '../components/lab/MistakeAlerts'
 import ReadingCard from '../components/lab/ReadingCard'
+import GuideBar from '../components/lab/GuideBar'
 import ResultsTable from '../components/lab/ResultsTable'
 import { ConcordanceCard, DiagnosisPanel } from '../components/lab/DiagnosisPanel'
 
@@ -98,9 +99,11 @@ export default function Lab() {
   }
 
   return (
-    <div className="mx-auto grid max-w-7xl gap-4 px-4 py-4 md:px-8 lg:grid-cols-[minmax(0,1fr)_360px]">
+    <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-4 px-4 py-4 md:px-8 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <GuideBar />
+
       {/* 3D lab */}
-      <section className="relative h-[62vh] min-h-[420px] overflow-hidden rounded-3xl ring-1 ring-line lg:h-[calc(100vh-8.5rem)]">
+      <section className="relative h-[62vh] min-h-[420px] overflow-hidden rounded-3xl ring-1 ring-line lg:h-[calc(100vh-15rem)]">
         <Suspense fallback={<Loading />}>
           <LabScene />
         </Suspense>
@@ -115,7 +118,7 @@ export default function Lab() {
       </section>
 
       {/* Side panel */}
-      <aside className="flex flex-col gap-4 lg:max-h-[calc(100vh-8.5rem)] lg:overflow-y-auto lg:pr-1">
+      <aside className="flex flex-col gap-4 lg:max-h-[calc(100vh-15rem)] lg:overflow-y-auto lg:pr-1">
         <ReadingCard />
         <DiagnosisPanel />
         <Controls />

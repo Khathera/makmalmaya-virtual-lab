@@ -196,5 +196,18 @@
   "err.stoppedEarly.title": "Berhenti terlalu awal!",
   "err.stoppedEarly.body": "Takat akhir sebenar belum dicapai — warna merah jambu pudar awal kerana asid tidak bercampur.",
   "err.stoppedEarly.fix": "Lain kali, goncang dan tunggu beberapa saat sebelum memutuskan takat akhir.",
-  "read.viewReport": "Lihat laporan amali"
+  "read.viewReport": "Lihat laporan amali",
+  "guide.label": "Langkah pentitratan",
+  "guide.prep": "Sediakan kelalang",
+  "guide.initial": "Bacaan awal",
+  "guide.titrate": "Titrat & goncang",
+  "guide.final": "Bacaan akhir",
+  "guide.repeat": "Ulang",
+  "guide.prep.tip": "Pipet 25.00 cm³ NaOH ke dalam kelalang, kemudian tambah fenolftalein.",
+  "guide.initial.tip": "Tekan “Paras mata”, kemudian rekod bacaan awal buret.",
+  "guide.titrate.start": "Buka pili. Goncang kelalang semasa asid ditambah.",
+  "guide.titrate.tip": "Goncang sepanjang masa. Tukar kepada titis demi titis apabila warna merah jambu mula pudar, dan tutup pili apabila ia baru hilang.",
+  "guide.final.tip": "Pili ditutup. Pergi ke “Paras mata” dan rekod bacaan akhir.",
+  "guide.repeat.tip": "Mulakan percubaan baharu. Ulang sehingga dua percubaan tepat berbeza tidak lebih daripada 0.10 cm³.",
+  "guide.repeat.done": "Keputusan sepadan! Laporan amali anda sudah sedia."
 }

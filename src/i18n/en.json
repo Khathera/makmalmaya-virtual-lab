@@ -196,5 +196,18 @@
   "err.stoppedEarly.title": "Stopped too early!",
   "err.stoppedEarly.body": "The true end point hasn't been reached yet — the pink faded early because the acid wasn't mixed.",
   "err.stoppedEarly.fix": "Next time, swirl and wait a few seconds before deciding it's the end point.",
-  "read.viewReport": "View lab report"
+  "read.viewReport": "View lab report",
+  "guide.label": "Steps of the titration",
+  "guide.prep": "Prepare flask",
+  "guide.initial": "Initial reading",
+  "guide.titrate": "Titrate & swirl",
+  "guide.final": "Final reading",
+  "guide.repeat": "Repeat",
+  "guide.prep.tip": "Pipette 25.00 cm³ NaOH into the flask, then add phenolphthalein.",
+  "guide.initial.tip": "Tap “Eye level”, then record the initial burette reading.",
+  "guide.titrate.start": "Open the tap. Swirl the flask as the acid goes in.",
+  "guide.titrate.tip": "Swirl as you go. Switch to drop by drop when the pink starts to fade, and close the tap when it just disappears.",
+  "guide.final.tip": "Tap closed. Go to “Eye level” and record the final reading.",
+  "guide.repeat.tip": "Start a new trial. Repeat until two accurate trials agree within 0.10 cm³.",
+  "guide.repeat.done": "Concordant results! Your lab report is ready."
 }
