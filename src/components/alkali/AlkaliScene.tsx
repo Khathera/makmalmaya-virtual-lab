@@ -7,13 +7,20 @@ import { useT } from '../../i18n/useLang'
 import { useAlkali, type AlkaliView } from '../../store/alkali'
 import { Tag } from '../lab/Apparatus'
 import {
+  BenchGoggles,
+  LiveBottles,
+  LiveHeater,
+  LiveWater,
+  MetalLump,
+  MetalPiece,
+  OilStains,
+  WaterTag,
+} from './AlkaliDynamics'
+import {
   AK,
   AlkaliBench,
   FilterPapers,
-  Goggles,
-  Heater,
   LitmusBox,
-  ReagentBottle,
   SafetyScreen,
   Tile,
   Trough,
@@ -128,6 +135,7 @@ const LABELS: { key: string; pos: [number, number, number] }[] = [
 function Labels() {
   const t = useT()
   const show = useAlkali((s) => s.showLabels)
+  const wearing = useAlkali((s) => s.goggles)
   // Wait for the first frame so the canvas is attached before HTML labels mount
   const [ready, setReady] = useState(false)
   useFrame(() => {
@@ -136,7 +144,7 @@ function Labels() {
   if (!show || !ready) return null
   return (
     <group>
-      {LABELS.map((l) => (
+      {LABELS.filter((l) => !(wearing && l.key === 'ak.part.goggles')).map((l) => (
         <group key={l.key}>
           <Tag position={l.pos}>{t(l.key)}</Tag>
         </group>
@@ -184,18 +192,21 @@ export default function AlkaliScene() {
         <directionalLight position={[-6, 4, -4]} intensity={0.45} color="#ffe3ea" />
 
         <AlkaliBench />
-        <Trough />
+        <Trough waterHeight={0} />
+        <LiveWater />
         <SafetyScreen />
-        {AK.bottles.map((b) => (
-          <ReagentBottle key={b.id} id={b.id} x={b.x} z={b.z} />
-        ))}
+        <LiveBottles />
         <Tile />
         <FilterPapers />
+        <OilStains />
         <LitmusBox />
-        <Goggles />
-        <Heater />
+        <BenchGoggles />
+        <LiveHeater />
+        <MetalLump />
+        <MetalPiece />
         <ContactShadows position={[0, 0.005, 0]} scale={11} blur={2.4} opacity={0.35} far={4} frames={1} />
         <Labels />
+        <WaterTag />
 
         <OrbitControls
           ref={controls}

@@ -152,7 +152,19 @@ export function SafetyScreen() {
 
 const NAMES: Record<string, string> = { Li: 'Lithium', Na: 'Sodium', K: 'Potassium' }
 
-export function ReagentBottle({ id, x, z, lumps = 4 }: { id: string; x: number; z: number; lumps?: number }) {
+export function ReagentBottle({
+  id,
+  x,
+  z,
+  lumps = 4,
+  open = false,
+}: {
+  id: string
+  x: number
+  z: number
+  lumps?: number
+  open?: boolean
+}) {
   const label = useLabelTexture(id, NAMES[id] ?? id)
   const r = 0.3
   const bh = 0.82
@@ -197,7 +209,8 @@ export function ReagentBottle({ id, x, z, lumps = 4 }: { id: string; x: number; 
         <cylinderGeometry args={[0.2, r, 0.1, 32]} />
         <meshPhysicalMaterial color="#b0742f" transparent opacity={0.4} />
       </mesh>
-      <mesh position={[0, bh + 0.17, 0]} castShadow>
+      {/* lid: lifted off and set down beside the jar when the bottle is open */}
+      <mesh position={open ? [0.2, 0.08, -0.52] : [0, bh + 0.17, 0]} castShadow>
         <cylinderGeometry args={[0.22, 0.22, 0.16, 32]} />
         <meshStandardMaterial color="#1e1f26" roughness={0.6} />
       </mesh>

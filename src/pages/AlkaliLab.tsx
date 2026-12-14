@@ -1,6 +1,9 @@
 import { lazy, Suspense } from 'react'
 import { useT } from '../i18n/useLang'
 import { useAlkali, type AlkaliView } from '../store/alkali'
+import AlkaliGuide from '../components/alkali/AlkaliGuide'
+import ActionPanel from '../components/alkali/ActionPanel'
+import GogglesOverlay from '../components/alkali/GogglesOverlay'
 
 const AlkaliScene = lazy(() => import('../components/alkali/AlkaliScene'))
 
@@ -79,22 +82,20 @@ function ZoomButtons() {
 
 export default function AlkaliLab() {
   const t = useT()
-  const steps = t('ak.steps.list').split('|')
 
   return (
     <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-4 px-4 py-4 md:px-8 lg:grid-cols-[minmax(0,1fr)_360px]">
-      <div className="rounded-2xl bg-butter/50 px-4 py-2.5 text-sm font-semibold text-ink ring-1 ring-line lg:col-span-2">
-        🔥 {t('ak.preview')}
-      </div>
+      <AlkaliGuide />
 
       {/* 3D lab */}
-      <section className="relative h-[62vh] min-h-[420px] overflow-hidden rounded-3xl ring-1 ring-line lg:h-[calc(100vh-13rem)]">
+      <section className="relative h-[62vh] min-h-[420px] overflow-hidden rounded-3xl ring-1 ring-line lg:h-[calc(100vh-15rem)]">
         <Suspense fallback={<Loading />}>
           <AlkaliScene />
         </Suspense>
         <div className="pointer-events-none absolute inset-x-3 top-3 z-20 flex flex-wrap items-start justify-between gap-2">
           <ViewButtons />
         </div>
+        <GogglesOverlay />
         <ZoomButtons />
         <p className="pointer-events-none absolute right-32 bottom-3 left-3 text-left text-xs text-ink-soft md:text-center">
           {t('ak.hint')}
@@ -102,27 +103,14 @@ export default function AlkaliLab() {
       </section>
 
       {/* Side panel */}
-      <aside className="flex flex-col gap-4 lg:max-h-[calc(100vh-13rem)] lg:overflow-y-auto lg:pr-1">
+      <aside className="flex flex-col gap-4 lg:max-h-[calc(100vh-15rem)] lg:overflow-y-auto lg:pr-1">
+        <ActionPanel />
         <div className="rounded-3xl bg-white p-5 ring-1 ring-line">
           <div className="text-sm font-semibold text-gold">
             {t('subject.chemistry')} · {t('home.form')} 4
           </div>
           <h1 className="mt-1 text-2xl font-bold text-ink">{t('exp.alkali-metals.title')}</h1>
           <p className="mt-2 text-sm leading-relaxed text-ink-soft">{t('ak.aim')}</p>
-        </div>
-
-        <div className="rounded-3xl bg-white p-5 ring-1 ring-line">
-          <h2 className="font-bold text-ink">{t('ak.steps.title')}</h2>
-          <ol className="mt-3 space-y-2 text-sm text-ink">
-            {steps.map((s, i) => (
-              <li key={i} className="flex gap-3">
-                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-paper-2 text-xs font-bold text-ink-soft">
-                  {i + 1}
-                </span>
-                <span className="pt-0.5">{s}</span>
-              </li>
-            ))}
-          </ol>
         </div>
 
         <div className="rounded-3xl bg-pink/30 p-5 ring-1 ring-line">
