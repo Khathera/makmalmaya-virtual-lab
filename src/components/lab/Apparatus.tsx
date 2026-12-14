@@ -3,6 +3,7 @@ import { useMemo } from 'react'
 import * as THREE from 'three'
 import { LAYOUT, TITRATION, readingToY } from '../../config/titration'
 import { makeBuretteScaleTexture } from './BuretteScale'
+import { liquidOutline } from '../../sim/flaskShape'
 
 /* ---------- Shared materials ---------- */
 
@@ -169,11 +170,9 @@ export function Burette({ reading, flow = 'closed' }: { reading: number; flow?: 
 
 /* ---------- Conical flask with pink alkali ---------- */
 
-/** Height of the liquid surface inside the flask, relative to the flask base. */
-export const FLASK_LIQUID_TOP = LAYOUT.flaskHeight * 0.28
-
-export function ConicalFlask({ color = '#f27ca0' }: { color?: string }) {
-  const { glass, liquid } = useMemo(() => {
+/** Conical flask. `liquidHeight` is the liquid surface height from the flask base (0 = empty). */
+export function ConicalFlask({ color, liquidHeight }: { color: string; liquidHeight: number }) {
+  const glass = useMemo(() => {
     const H = LAYOUT.flaskHeight
     const outline: [number, number][] = [
       [0.0, 0.0],
@@ -184,31 +183,29 @@ export function ConicalFlask({ color = '#f27ca0' }: { color?: string }) {
       [0.19, H * 0.97],
       [0.23, H],
     ]
-    const glass = new THREE.LatheGeometry(
+    return new THREE.LatheGeometry(
       outline.map(([x, y]) => new THREE.Vector2(x, y)),
       48,
     )
-    // Liquid fills the bottom ~30% of the flask
-    const lh = H * 0.28
-    const liquidPts: [number, number][] = [
-      [0.0, 0.03],
-      [0.7, 0.03],
-      [0.71, 0.1],
-      [0.71 - (0.51 * (lh - 0.12)) / (H * 0.72 - 0.12), lh],
-      [0.0, lh],
-    ]
-    const liquid = new THREE.LatheGeometry(
-      liquidPts.map(([x, y]) => new THREE.Vector2(x, y)),
+  }, [])
+
+  // Rebuild the liquid shape only when the level changes noticeably
+  const level = Math.round(liquidHeight * 400) / 400
+  const liquid = useMemo(() => {
+    if (level <= 0.035) return null
+    return new THREE.LatheGeometry(
+      liquidOutline(level).map(([x, y]) => new THREE.Vector2(x, y)),
       48,
     )
-    return { glass, liquid }
-  }, [])
+  }, [level])
 
   return (
     <group>
-      <mesh geometry={liquid} renderOrder={1}>
-        <meshStandardMaterial color={color} transparent opacity={0.85} roughness={0.25} />
-      </mesh>
+      {liquid && (
+        <mesh geometry={liquid} renderOrder={1}>
+          <meshStandardMaterial color={color} transparent opacity={0.85} roughness={0.25} />
+        </mesh>
+      )}
       <mesh geometry={glass} renderOrder={2} castShadow>
         <Glass />
       </mesh>

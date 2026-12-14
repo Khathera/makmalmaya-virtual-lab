@@ -9,7 +9,69 @@ const FLOWS: { id: Flow; key: string; icon: string }[] = [
   { id: 'fast', key: 'ctl.flow.fast', icon: '•••' },
 ]
 
+function PrepCard() {
+  const t = useT()
+  const prep = useLab((s) => s.prep)
+  const alkaliFill = useLab((s) => s.alkaliFill)
+  const addAlkali = useLab((s) => s.addAlkali)
+  const addIndicator = useLab((s) => s.addIndicator)
+  const alkaliDone = prep !== 'empty' && alkaliFill >= 1
+
+  const steps = [
+    {
+      n: 1,
+      text: t('prep.step1'),
+      action: t('prep.step1.btn'),
+      done: prep !== 'empty',
+      busy: prep === 'alkali' && alkaliFill < 1,
+      enabled: prep === 'empty',
+      onClick: addAlkali,
+    },
+    {
+      n: 2,
+      text: t('prep.step2'),
+      action: t('prep.step2.btn'),
+      done: prep === 'ready',
+      busy: false,
+      enabled: alkaliDone && prep === 'alkali',
+      onClick: addIndicator,
+    },
+  ]
+
+  return (
+    <div className="rounded-3xl bg-white p-5 ring-1 ring-line">
+      <h2 className="font-bold text-ink">{t('prep.title')}</h2>
+      <p className="mt-1 text-sm text-ink-soft">{t('prep.sub')}</p>
+      <ol className="mt-4 space-y-3">
+        {steps.map((st) => (
+          <li key={st.n} className={`rounded-2xl p-3 ring-1 ${st.done ? 'bg-mint/30 ring-mint' : 'bg-paper ring-line'}`}>
+            <div className="flex items-start gap-3">
+              <span className="font-pen text-2xl leading-none font-bold text-gold">{st.done ? '✓' : st.n}</span>
+              <p className="text-sm text-ink">{st.text}</p>
+            </div>
+            {!st.done && (
+              <button
+                onClick={st.onClick}
+                disabled={!st.enabled}
+                className="mt-3 min-h-11 w-full rounded-full bg-ink px-4 text-sm font-semibold text-white enabled:hover:bg-ink/90 disabled:cursor-not-allowed disabled:opacity-35"
+              >
+                {st.busy ? t('prep.filling') : st.action}
+              </button>
+            )}
+          </li>
+        ))}
+      </ol>
+    </div>
+  )
+}
+
 export default function Controls() {
+  const prep = useLab((s) => s.prep)
+  if (prep !== 'ready') return <PrepCard />
+  return <TapControls />
+}
+
+function TapControls() {
   const t = useT()
   const flow = useLab((s) => s.flow)
   const setFlow = useLab((s) => s.setFlow)

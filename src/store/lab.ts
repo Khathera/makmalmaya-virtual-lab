@@ -4,36 +4,51 @@ import { FLOW_RATE, phAfter, type Flow } from '../sim/titration'
 
 export type CameraView = 'overview' | 'burette' | 'flask' | 'free'
 
+/** Preparing the flask: empty → alkali pipetted in → indicator added (ready to titrate). */
+export type Prep = 'empty' | 'alkali' | 'ready'
+
 export interface CurvePoint {
   v: number
   pH: number
 }
 
 interface LabState {
+  prep: Prep
+  /** 0→1 animation of the alkali being pipetted in */
+  alkaliFill: number
+  /** 0→1 animation of the indicator colour spreading */
+  indicatorFill: number
+
   /** Volume of acid run out of the burette (cm³) = the true burette reading. */
   reading: number
   flow: Flow
-  /** pH vs volume points for the live graph */
   curve: CurvePoint[]
-  /** Time (performance.now) of the last swirl, for the wobble animation */
   swirlAt: number
-  /** Volume added since the flask was last swirled */
   addedSinceSwirl: number
 
   view: CameraView
   showLabels: boolean
+  /** Bumped by the ＋/－ buttons; the scene zooms by this factor once */
+  zoomRequest: { factor: number; id: number }
 
+  addAlkali: () => void
+  addIndicator: () => void
   setFlow: (f: Flow) => void
   swirl: () => void
   tick: (dt: number) => void
   resetTrial: () => void
   setView: (v: CameraView) => void
   toggleLabels: () => void
+  zoom: (factor: number) => void
 }
 
 const startCurve = (): CurvePoint[] => [{ v: 0, pH: phAfter(0) }]
 
 export const useLab = create<LabState>((set, get) => ({
+  prep: 'empty',
+  alkaliFill: 0,
+  indicatorFill: 0,
+
   reading: 0,
   flow: 'closed',
   curve: startCurve(),
@@ -42,30 +57,61 @@ export const useLab = create<LabState>((set, get) => ({
 
   view: 'overview',
   showLabels: true,
+  zoomRequest: { factor: 1, id: 0 },
 
-  setFlow: (flow) => set({ flow }),
+  addAlkali: () => {
+    if (get().prep === 'empty') set({ prep: 'alkali', alkaliFill: 0.0001 })
+  },
+  addIndicator: () => {
+    const s = get()
+    if (s.prep === 'alkali' && s.alkaliFill >= 1) set({ prep: 'ready', indicatorFill: 0.0001 })
+  },
+
+  setFlow: (flow) => {
+    if (get().prep !== 'ready') return
+    set({ flow })
+  },
 
   swirl: () => set({ swirlAt: performance.now(), addedSinceSwirl: 0 }),
 
   tick: (dt) => {
-    const { flow, reading, curve, addedSinceSwirl } = get()
-    if (flow === 'closed') return
+    const s = get()
+    // preparation animations
+    if (s.alkaliFill > 0 && s.alkaliFill < 1) set({ alkaliFill: Math.min(1, s.alkaliFill + dt / 1.4) })
+    if (s.indicatorFill > 0 && s.indicatorFill < 1) set({ indicatorFill: Math.min(1, s.indicatorFill + dt / 1.0) })
+
+    if (s.flow === 'closed') return
     const cap = TITRATION.buretteCapacity
-    const added = Math.min(FLOW_RATE[flow] * dt, cap - reading)
+    const added = Math.min(FLOW_RATE[s.flow] * dt, cap - s.reading)
     if (added <= 0) {
       set({ flow: 'closed' })
       return
     }
-    const next = reading + added
-    const last = curve[curve.length - 1]
-    // record a graph point every 0.05 cm³ (finer near the end point is automatic at slow flow)
-    const newCurve = next - last.v >= 0.05 ? [...curve, { v: next, pH: phAfter(next) }] : curve
-    set({ reading: next, curve: newCurve, addedSinceSwirl: addedSinceSwirl + added })
+    const next = s.reading + added
+    const last = s.curve[s.curve.length - 1]
+    const curve = next - last.v >= 0.05 ? [...s.curve, { v: next, pH: phAfter(next) }] : s.curve
+    set({ reading: next, curve, addedSinceSwirl: s.addedSinceSwirl + added })
   },
 
+  // A new trial uses a fresh, empty flask (and the burette is refilled to 0.00)
   resetTrial: () =>
-    set({ reading: 0, flow: 'closed', curve: startCurve(), addedSinceSwirl: 0, swirlAt: 0 }),
+    set({
+      prep: 'empty',
+      alkaliFill: 0,
+      indicatorFill: 0,
+      reading: 0,
+      flow: 'closed',
+      curve: startCurve(),
+      addedSinceSwirl: 0,
+      swirlAt: 0,
+    }),
 
   setView: (view) => set({ view }),
   toggleLabels: () => set((s) => ({ showLabels: !s.showLabels })),
+  zoom: (factor) => set((s) => ({ zoomRequest: { factor, id: s.zoomRequest.id + 1 } })),
 }))
+
+/** Total liquid in the flask (cm³). */
+export function flaskVolume(s: { alkaliFill: number; reading: number }) {
+  return TITRATION.alkali.volume * s.alkaliFill + s.reading
+}

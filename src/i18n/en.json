@@ -51,9 +51,9 @@
   "lab.view.flask": "Look at flask",
   "lab.labels.show": "Show labels",
   "lab.labels.hide": "Hide labels",
-  "lab.hint": "Drag to rotate • Scroll or pinch to zoom • Right-drag to move",
+  "lab.hint": "Drag to rotate • Ctrl + scroll or pinch to zoom • Right-drag to move",
   "lab.tag.burette": "Burette (HCl)",
-  "lab.tag.flask": "Conical flask (NaOH + phenolphthalein)",
+  "lab.tag.flask": "Conical flask",
   "lab.tag.tap": "Tap (stopcock)",
   "lab.tag.tile": "White tile",
   "lab.aim": "Aim: find the volume of hydrochloric acid needed to exactly neutralise 25.00 cm³ of sodium hydroxide.",
@@ -78,5 +78,14 @@
   "ctl.colour.clear": "Colourless",
   "graph.title": "pH of the solution",
   "graph.sub": "Live",
-  "graph.x": "Volume of HCl added (cm³)"
+  "graph.x": "Volume of HCl added (cm³)",
+  "prep.title": "First, prepare the flask",
+  "prep.sub": "Just like in the real lab: the flask starts empty.",
+  "prep.step1": "Use a pipette to transfer 25.00 cm³ of 0.100 mol dm⁻³ sodium hydroxide into the conical flask.",
+  "prep.step1.btn": "Pipette 25.00 cm³ NaOH",
+  "prep.step2": "Add 2–3 drops of phenolphthalein indicator. Watch the colour!",
+  "prep.step2.btn": "Add phenolphthalein",
+  "prep.filling": "Filling…",
+  "lab.zoomIn": "Zoom in",
+  "lab.zoomOut": "Zoom out"
 }

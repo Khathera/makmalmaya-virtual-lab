@@ -54,6 +54,23 @@ function ViewButtons() {
   )
 }
 
+function ZoomButtons() {
+  const t = useT()
+  const zoom = useLab((s) => s.zoom)
+  const btn =
+    'grid h-11 w-11 place-items-center rounded-full bg-white/95 text-xl font-bold text-ink shadow-sm ring-1 ring-line hover:bg-white'
+  return (
+    <div className="absolute right-3 bottom-10 flex flex-col gap-2">
+      <button className={btn} onClick={() => zoom(0.75)} aria-label={t('lab.zoomIn')} title={t('lab.zoomIn')}>
+        ＋
+      </button>
+      <button className={btn} onClick={() => zoom(1.33)} aria-label={t('lab.zoomOut')} title={t('lab.zoomOut')}>
+        －
+      </button>
+    </div>
+  )
+}
+
 export default function Lab() {
   const t = useT()
   const { experimentId } = useParams()
@@ -80,6 +97,7 @@ export default function Lab() {
         <div className="pointer-events-none absolute inset-x-3 top-3 flex flex-wrap items-start justify-between gap-2">
           <ViewButtons />
         </div>
+        <ZoomButtons />
         <p className="pointer-events-none absolute right-3 bottom-3 left-3 text-center text-xs text-ink-soft">
           {t('lab.hint')}
         </p>

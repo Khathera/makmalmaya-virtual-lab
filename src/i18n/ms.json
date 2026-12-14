@@ -51,9 +51,9 @@
   "lab.view.flask": "Lihat kelalang",
   "lab.labels.show": "Tunjuk label",
   "lab.labels.hide": "Sembunyi label",
-  "lab.hint": "Seret untuk putar • Skrol atau cubit untuk zum • Seret kanan untuk alih",
+  "lab.hint": "Seret untuk putar • Ctrl + skrol atau cubit untuk zum • Seret kanan untuk alih",
   "lab.tag.burette": "Buret (HCl)",
-  "lab.tag.flask": "Kelalang kon (NaOH + fenolftalein)",
+  "lab.tag.flask": "Kelalang kon",
   "lab.tag.tap": "Pili (injap)",
   "lab.tag.tile": "Jubin putih",
   "lab.aim": "Tujuan: menentukan isi padu asid hidroklorik yang diperlukan untuk meneutralkan 25.00 cm³ natrium hidroksida dengan tepat.",
@@ -78,5 +78,14 @@
   "ctl.colour.clear": "Tidak berwarna",
   "graph.title": "pH larutan",
   "graph.sub": "Langsung",
-  "graph.x": "Isi padu HCl ditambah (cm³)"
+  "graph.x": "Isi padu HCl ditambah (cm³)",
+  "prep.title": "Mula-mula, sediakan kelalang",
+  "prep.sub": "Sama seperti makmal sebenar: kelalang bermula kosong.",
+  "prep.step1": "Gunakan pipet untuk memindahkan 25.00 cm³ natrium hidroksida 0.100 mol dm⁻³ ke dalam kelalang kon.",
+  "prep.step1.btn": "Pipet 25.00 cm³ NaOH",
+  "prep.step2": "Tambah 2–3 titis penunjuk fenolftalein. Perhatikan warnanya!",
+  "prep.step2.btn": "Tambah fenolftalein",
+  "prep.filling": "Sedang diisi…",
+  "lab.zoomIn": "Zum masuk",
+  "lab.zoomOut": "Zum keluar"
 }

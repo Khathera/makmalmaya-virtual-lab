@@ -3,8 +3,9 @@ import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { LAYOUT } from '../../config/titration'
 import { flaskColor, phAfter, pinkness } from '../../sim/titration'
-import { useLab } from '../../store/lab'
-import { ConicalFlask, FLASK_LIQUID_TOP } from './Apparatus'
+import { heightForVolume } from '../../sim/flaskShape'
+import { flaskVolume, useLab } from '../../store/lab'
+import { ConicalFlask } from './Apparatus'
 
 /** Advances the simulation every frame. */
 export function SimDriver() {
@@ -14,13 +15,24 @@ export function SimDriver() {
 }
 
 const FLASK_Y = LAYOUT.baseTopY + 0.04
-const SURFACE_Y = FLASK_Y + FLASK_LIQUID_TOP
+
+/** Current liquid surface height in scene coordinates (drops stop here). */
+function surfaceY() {
+  return FLASK_Y + heightForVolume(flaskVolume(useLab.getState()))
+}
 
 /** The flask: colour follows the pH, and it wobbles when swirled. */
 export function Flask() {
   const reading = useLab((s) => s.reading)
+  const alkaliFill = useLab((s) => s.alkaliFill)
+  const indicatorFill = useLab((s) => s.indicatorFill)
   const ref = useRef<THREE.Group>(null)
-  const color = useMemo(() => flaskColor(pinkness(phAfter(reading))), [reading])
+  // No indicator yet = colourless; with indicator, pink depends on pH
+  const color = useMemo(
+    () => flaskColor(indicatorFill * pinkness(phAfter(reading))),
+    [reading, indicatorFill],
+  )
+  const liquidHeight = heightForVolume(flaskVolume({ alkaliFill, reading }))
 
   useFrame(() => {
     const g = ref.current
@@ -39,7 +51,7 @@ export function Flask() {
 
   return (
     <group ref={ref} position={[LAYOUT.buretteX, FLASK_Y, LAYOUT.buretteZ]}>
-      <ConicalFlask color={color} />
+      <ConicalFlask color={color} liquidHeight={liquidHeight} />
     </group>
   )
 }
@@ -77,15 +89,20 @@ export function Drops() {
       if (d.alive) {
         d.v += G * dt
         d.y -= d.v * dt
-        if (d.y <= SURFACE_Y) d.alive = false
+        if (d.y <= surfaceY()) d.alive = false
       }
       m.visible = d.alive
       m.position.y = d.y
     })
-    if (stream.current) stream.current.visible = flow === 'fast'
+    if (stream.current) {
+      stream.current.visible = flow === 'fast'
+      const sy = surfaceY()
+      const len = LAYOUT.tipY - sy
+      stream.current.scale.y = len
+      stream.current.position.y = sy + len / 2
+    }
   })
 
-  const streamLen = LAYOUT.tipY - SURFACE_Y
   return (
     <group position={[LAYOUT.buretteX, 0, LAYOUT.buretteZ]}>
       {state.current.map((_, i) => (
@@ -94,8 +111,8 @@ export function Drops() {
           <meshStandardMaterial color="#bcdcf0" transparent opacity={0.85} roughness={0.1} />
         </mesh>
       ))}
-      <mesh ref={stream} position={[0, SURFACE_Y + streamLen / 2, 0]} visible={false}>
-        <cylinderGeometry args={[0.014, 0.02, streamLen, 10]} />
+      <mesh ref={stream} visible={false}>
+        <cylinderGeometry args={[0.014, 0.02, 1, 10]} />
         <meshStandardMaterial color="#bcdcf0" transparent opacity={0.75} roughness={0.1} />
       </mesh>
     </group>
