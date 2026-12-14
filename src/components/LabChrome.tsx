@@ -13,11 +13,14 @@ export function DrawerButtons({
   tab,
   count,
   onToggle,
+  resultsLabel,
 }: {
   open: boolean
   tab: 'guide' | 'results'
   count: number
   onToggle: (open: boolean, tab: 'guide' | 'results') => void
+  /** e.g. "Notebook" instead of "Results" */
+  resultsLabel?: string
 }) {
   const t = useT()
   const on = (k: 'guide' | 'results') => open && tab === k
@@ -31,7 +34,7 @@ export function DrawerButtons({
         {t('ak.guide.open')}
       </button>
       <button onClick={() => onToggle(!on('results'), 'results')} aria-expanded={on('results')} className={cls('results')}>
-        {t('ak.res.tab')}
+        {resultsLabel ?? t('ak.res.tab')}
         {count > 0 && <span className="ml-1.5 rounded-full bg-gold px-1.5 text-xs text-white">{count}</span>}
       </button>
     </div>
@@ -175,6 +178,7 @@ export function LabDrawer({
   onToggle,
   guide,
   results,
+  resultsLabel,
 }: {
   open: boolean
   tab: 'guide' | 'results'
@@ -182,6 +186,7 @@ export function LabDrawer({
   onToggle: (open: boolean, tab: 'guide' | 'results') => void
   guide: React.ReactNode
   results: React.ReactNode
+  resultsLabel?: string
 }) {
   const t = useT()
   useEffect(() => {
@@ -211,7 +216,7 @@ export function LabDrawer({
                 onClick={() => onToggle(true, k)}
                 className={`rounded-full px-3 py-1.5 text-sm font-semibold ${tab === k ? 'bg-ink text-white' : 'text-ink hover:bg-paper-2'}`}
               >
-                {k === 'guide' ? t('ak.guide.open') : `${t('ak.res.tab')}${count ? ` (${count})` : ''}`}
+                {k === 'guide' ? t('ak.guide.open') : `${resultsLabel ?? t('ak.res.tab')}${count ? ` (${count})` : ''}`}
               </button>
             ))}
           </div>

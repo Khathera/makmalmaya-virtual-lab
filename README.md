@@ -46,6 +46,8 @@ To make sure every Malaysian student can learn science practicals properly — e
 | Titration uses a different unknown NaOH sample every session (0.080–0.120 mol dm⁻³), so every student has their own answer | ✅ Done |
 | Hidden "Show answer" in the Guide (unlocks after an accurate trial; the report shows if it was opened) | ✅ Done |
 | Personal reports: "My performance" box, discussion and conclusion written from the student's own trials | ✅ Done |
+| Mystery Salt (Form 4 Chemistry): identify the cation of an unknown salt with NaOH, NH₃ and KI, hands-on with droppers and test tubes | ✅ Done |
+| Every Mystery Salt session is a real-world "case" (8 possible ions), with a detective notebook, a suspects board that crosses out ions from the student's own notes, and a "CASE SOLVED" stamp | ✅ Done |
 | Rate of reaction, free fall, radioactivity, microorganisms | 🗓️ Planned |
 | Teacher Monitor dashboard | 🗓️ Planned |
 
@@ -70,6 +72,16 @@ Everything is done with the objects on the bench. Hover to see what you can use;
 5. **Dry and drop** — with the forceps, put the piece on the filter paper, then click the water to drop it in.
 6. **Test and compare** — dip red litmus paper in the water, repeat with the other metals, then rank them and open the report.
 
+## How to use (Mystery Salt lab)
+
+Each session gives you a new unknown sample and a short real-world case (for example, clear water from a market roof tank).
+
+1. **Goggles** — click the goggles on the bench.
+2. **Sample** — click the sample bottle to take its dropper, then click three test tubes (1 click = 1 cm³).
+3. **Test** — take the NaOH dropper and click tube 1 once per drop. Click a tube with empty hands to shake it. Add a few drops first, then keep going to excess (about 10 drops). Repeat with NH₃ in tube 2 and KI in tube 3.
+4. **Notebook** — write what you saw. Suspects that don't match your notes are crossed out.
+5. **Solve** — pick the ion. If you're right, the case file is stamped **CASE SOLVED** and you can open your report.
+
 ## Mistakes the lab can detect
 
 | Mistake | Real effect in the lab |
@@ -86,6 +98,12 @@ Everything is done with the objects on the bench. Hover to see what you can use;
 | Hot water / trough too full | Reaction too violent / alkali splashes over the side |
 | Not drying off the paraffin oil | Smoke, and the observations are not accurate |
 | Changing size, water volume or temperature between metals | Unfair test: the metals can't be compared |
+| **Mystery Salt:** no goggles | NaOH and ammonia can splash into the eyes (red flash) |
+| Pressing and holding the dropper | Many drops squirt in at once, skipping the "few drops" stage |
+| Two reagents in one tube | The result is murky and can't be trusted |
+| Never shaking the tube | The precipitate only shows at the top and can be missed |
+| Too much sample in a tube | Hard to shake, and needs far more drops to reach excess |
+| Writing observations that don't match the test | Flagged in the report, which asks the student to repeat it |
 
 ## Why it's different
 

@@ -4,6 +4,7 @@ export const APP_NAME = 'MakmalMaya'
 export type ExperimentId =
   | 'titration'
   | 'alkali-metals'
+  | 'mystery-salt'
   | 'rate-of-reaction'
   | 'free-fall'
   | 'radioactivity'
@@ -31,6 +32,7 @@ export const SUBJECTS: Subject[] = ['chemistry', 'physics', 'biology']
 export const EXPERIMENTS: ExperimentCard[] = [
   { id: 'titration', status: 'ready', subject: 'chemistry', form: 4, why: 'noLab' },
   { id: 'alkali-metals', status: 'ready', subject: 'chemistry', form: 4, why: 'dangerous' },
+  { id: 'mystery-salt', status: 'ready', subject: 'chemistry', form: 4, why: 'dangerous' },
   { id: 'rate-of-reaction', status: 'soon', subject: 'chemistry', form: 5, why: 'noLab' },
   { id: 'free-fall', status: 'soon', subject: 'physics', form: 4, why: 'noLab' },
   { id: 'radioactivity', status: 'soon', subject: 'physics', form: 5, why: 'impossible' },

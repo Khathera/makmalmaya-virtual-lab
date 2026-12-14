@@ -8,10 +8,15 @@ import { useAlkali } from '../../store/alkali'
  * a light frame + badge so the lab stays easy to see. Never catches clicks or drags.
  */
 export default function GogglesOverlay() {
-  const t = useT()
   const on = useAlkali((s) => s.goggles)
   const putOnAt = useAlkali((s) => s.gogglesPutOnAt)
   const toggle = useAlkali((s) => s.toggleGoggles)
+  return <GogglesView on={on} putOnAt={putOnAt} onToggle={toggle} />
+}
+
+/** The goggles effect itself, usable by any lab. */
+export function GogglesView({ on, putOnAt, onToggle: toggle }: { on: boolean; putOnAt: number; onToggle: () => void }) {
+  const t = useT()
   const [phase, setPhase] = useState<'off' | 'sliding' | 'full' | 'light'>('off')
 
   useEffect(() => {

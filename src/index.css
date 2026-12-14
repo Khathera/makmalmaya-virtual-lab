@@ -80,3 +80,14 @@ html.motion-off *::after {
     transition: none !important;
   }
 }
+
+/* "CASE SOLVED" rubber stamp landing on the case file */
+@keyframes stamp-in {
+  0% { transform: rotate(-8deg) scale(2.4); opacity: 0; }
+  60% { transform: rotate(-8deg) scale(0.92); opacity: 1; }
+  100% { transform: rotate(-8deg) scale(1); opacity: 1; }
+}
+.stamp-in { animation: stamp-in 0.55s cubic-bezier(.2,.9,.3,1.2) both; }
+@media (prefers-reduced-motion: reduce) {
+  .stamp-in { animation: none; }
+}

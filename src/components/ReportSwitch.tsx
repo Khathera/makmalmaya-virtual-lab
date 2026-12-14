@@ -17,6 +17,9 @@ export default function ReportSwitch() {
       <NavLink to="/report/alkali-metals" className={cls}>
         {t('exp.alkali-metals.title')}
       </NavLink>
+      <NavLink to="/report/mystery-salt" className={cls}>
+        {t('exp.mystery-salt.title')}
+      </NavLink>
     </nav>
   )
 }
