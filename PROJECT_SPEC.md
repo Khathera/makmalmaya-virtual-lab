@@ -1,8 +1,8 @@
-# MakmalMaya 3D — Project Spec for Claude Code
+# MakmalMaya — Project Spec for Claude Code
 
 ## What we are building
 
-MakmalMaya 3D is a free, browser-based 3D virtual science lab for Malaysian KSSM students.
+MakmalMaya is a free, browser-based 3D virtual science lab for Malaysian KSSM students.
 Unlike normal virtual labs that play perfect animations, it has a **Real-World Error Engine**:
 if the student pours too fast or reads the burette from the wrong angle, their data actually
 goes wrong. The app then diagnoses the mistake, explains it, and generates a KSSM-style lab

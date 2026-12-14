@@ -1,5 +1,5 @@
 // Change the app name here and it updates everywhere.
-export const APP_NAME = 'MakmalMaya 3D'
+export const APP_NAME = 'MakmalMaya'
 
 export type ExperimentId = 'titration' | 'free-fall'
 
