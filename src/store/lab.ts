@@ -1,12 +1,33 @@
 import { create } from 'zustand'
 import { TITRATION } from '../config/titration'
 import { detectMistakes, type MistakeId } from '../sim/errors'
+import type { EyePosition } from '../sim/reading'
 import { FLOW_RATE, phAfter, type Flow } from '../sim/titration'
 
 export type CameraView = 'overview' | 'burette' | 'flask' | 'free'
 
 /** Preparing the flask: empty → alkali pipetted in → indicator added (ready to titrate). */
 export type Prep = 'empty' | 'alkali' | 'ready'
+
+export interface RecordedReading {
+  value: number
+  trueValue: number
+  eye: EyePosition
+}
+
+export interface TrialResult {
+  /** 0 = rough trial, then 1, 2, 3… */
+  n: number
+  initial: RecordedReading
+  final: RecordedReading
+  /** Volume used, from the recorded readings (what the student wrote down) */
+  volume: number
+  /** Volume actually added */
+  trueVolume: number
+  mistakes: MistakeId[]
+}
+
+export type AlertType = MistakeId | 'parallaxAbove' | 'parallaxBelow' | 'tooFar'
 
 export interface CurvePoint {
   v: number
@@ -30,7 +51,15 @@ interface LabState {
   /** Mistakes made in this trial (Real-World Error Engine) */
   mistakes: MistakeId[]
   /** Pop-up alerts waiting to be read */
-  alerts: { id: number; type: MistakeId }[]
+  alerts: { id: number; type: AlertType; detail?: string }[]
+
+  /** Trial number of the current trial (0 = rough) */
+  trialNo: number
+  initial: RecordedReading | null
+  final: RecordedReading | null
+  results: TrialResult[]
+  /** Teacher/demo option: show the true burette reading */
+  showTrue: boolean
 
   view: CameraView
   showLabels: boolean
@@ -46,6 +75,9 @@ interface LabState {
   tick: (dt: number) => void
   resetTrial: () => void
   dismissAlert: (id: number) => void
+  pushAlert: (type: AlertType, detail?: string) => void
+  recordReading: (rec: RecordedReading) => void
+  toggleShowTrue: () => void
   setView: (v: CameraView) => void
   toggleLabels: () => void
   zoom: (factor: number) => void
@@ -70,6 +102,12 @@ export const useLab = create<LabState>((set, get) => ({
   mistakes: [],
   alerts: [],
 
+  trialNo: 0,
+  initial: null,
+  final: null,
+  results: [],
+  showTrue: false,
+
   view: 'overview',
   showLabels: true,
   zoomRequest: { factor: 1, id: 0 },
@@ -84,7 +122,9 @@ export const useLab = create<LabState>((set, get) => ({
   },
 
   setFlow: (flow) => {
-    if (get().prep !== 'ready') return
+    const s = get()
+    // Real procedure: prepare the flask and record the initial reading before titrating
+    if (s.prep !== 'ready' || !s.initial || s.final) return
     set({ flow })
   },
 
@@ -119,7 +159,7 @@ export const useLab = create<LabState>((set, get) => ({
     const extra = found.length
       ? {
           mistakes: [...s.mistakes, ...found],
-          alerts: [...s.alerts, ...found.map((type) => ({ id: ++alertSeq, type }))],
+          alerts: [...s.alerts, ...found.map((type) => ({ id: ++alertSeq, type: type as AlertType }))],
         }
       : {}
     set({ reading: next, curve, addedSinceSwirl, ...extra })
@@ -127,7 +167,10 @@ export const useLab = create<LabState>((set, get) => ({
 
   // A new trial uses a fresh, empty flask (and the burette is refilled to 0.00)
   resetTrial: () =>
-    set({
+    set((s) => ({
+      trialNo: s.final ? s.trialNo + 1 : s.trialNo,
+      initial: null,
+      final: null,
       prep: 'empty',
       alkaliFill: 0,
       indicatorFill: 0,
@@ -138,9 +181,43 @@ export const useLab = create<LabState>((set, get) => ({
       swirlAt: 0,
       mistakes: [],
       alerts: [],
-    }),
+    })),
 
   dismissAlert: (id) => set((s) => ({ alerts: s.alerts.filter((a) => a.id !== id) })),
+  pushAlert: (type, detail) => set((s) => ({ alerts: [...s.alerts, { id: ++alertSeq, type, detail }] })),
+
+  recordReading: (rec) => {
+    const s = get()
+    const parallax = rec.eye !== 'level'
+    const mistakes = parallax && !s.mistakes.includes('parallax') ? [...s.mistakes, 'parallax' as MistakeId] : s.mistakes
+    const alerts = parallax
+      ? [
+          ...s.alerts,
+          {
+            id: ++alertSeq,
+            type: (rec.eye === 'above' ? 'parallaxAbove' : 'parallaxBelow') as AlertType,
+            detail: `${rec.value.toFixed(2)}|${rec.trueValue.toFixed(2)}`,
+          },
+        ]
+      : s.alerts
+
+    if (!s.initial) {
+      set({ initial: rec, mistakes, alerts })
+      return
+    }
+    if (s.final || s.flow !== 'closed' || s.reading <= 0) return
+    const result: TrialResult = {
+      n: s.trialNo,
+      initial: s.initial,
+      final: rec,
+      volume: Math.round((rec.value - s.initial.value) * 100) / 100,
+      trueVolume: s.reading,
+      mistakes,
+    }
+    set({ final: rec, mistakes, alerts, results: [...s.results, result] })
+  },
+
+  toggleShowTrue: () => set((s) => ({ showTrue: !s.showTrue })),
 
   setView: (view) => set({ view }),
   toggleLabels: () => set((s) => ({ showLabels: !s.showLabels })),

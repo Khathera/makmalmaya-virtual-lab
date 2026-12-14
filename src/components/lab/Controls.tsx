@@ -74,6 +74,9 @@ export default function Controls() {
 
 function TapControls() {
   const t = useT()
+  const initial = useLab((s) => s.initial)
+  const final = useLab((s) => s.final)
+  const locked = !initial || !!final
   const flow = useLab((s) => s.flow)
   const setFlow = useLab((s) => s.setFlow)
   const swirl = useLab((s) => s.swirl)
@@ -103,7 +106,8 @@ function TapControls() {
             role="radio"
             aria-checked={flow === f.id}
             onClick={() => setFlow(f.id)}
-            className={`flex min-h-12 flex-col items-center justify-center rounded-xl px-1 py-2 text-xs font-semibold transition ${
+            disabled={locked}
+            className={`flex disabled:cursor-not-allowed disabled:opacity-40 min-h-12 flex-col items-center justify-center rounded-xl px-1 py-2 text-xs font-semibold transition ${
               flow === f.id ? 'bg-ink text-white shadow' : 'text-ink hover:bg-white'
             }`}
           >
@@ -112,6 +116,10 @@ function TapControls() {
           </button>
         ))}
       </div>
+
+      {locked && (
+        <p className="mt-2 text-xs text-ink-soft">{!initial ? t('ctl.lockedInitial') : t('ctl.lockedDone')}</p>
+      )}
 
       <div className="mt-3 grid grid-cols-2 gap-2">
         <button

@@ -8,6 +8,7 @@ import { useT } from '../../i18n/useLang'
 import { useLab, type CameraView } from '../../store/lab'
 import { Bench, Burette, RetortStand, Tag } from './Apparatus'
 import { Drops, Flask, SimDriver } from './Dynamics'
+import { labCamera } from './cameraBridge'
 
 /** Camera position + look-at point for each preset view. */
 function viewTarget(view: CameraView, reading: number) {
@@ -135,6 +136,18 @@ function LiveBurette() {
   return <Burette reading={reading} flow={flow} />
 }
 
+/** Shares the camera with the UI outside the canvas (the "eye" for burette readings). */
+function CameraBridge() {
+  const { camera } = useThree()
+  useEffect(() => {
+    labCamera.current = camera
+    return () => {
+      labCamera.current = null
+    }
+  }, [camera])
+  return null
+}
+
 /** Points the controls at the start view once, on mount. */
 function InitTarget({ controls }: { controls: React.RefObject<OrbitControlsImpl | null> }) {
   useEffect(() => {
@@ -209,6 +222,7 @@ export default function LabScene() {
       <CameraRig controls={controls} />
       <ZoomHandler controls={controls} />
       <InitTarget controls={controls} />
+      <CameraBridge />
     </Canvas>
     </div>
   )

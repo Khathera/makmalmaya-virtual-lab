@@ -8,6 +8,8 @@ const LabScene = lazy(() => import('../components/lab/LabScene'))
 const PhGraph = lazy(() => import('../components/lab/PhGraph'))
 import Controls from '../components/lab/Controls'
 import MistakeAlerts from '../components/lab/MistakeAlerts'
+import ReadingCard from '../components/lab/ReadingCard'
+import ResultsTable from '../components/lab/ResultsTable'
 
 function Loading() {
   const t = useT()
@@ -82,7 +84,6 @@ function ZoomButtons() {
 export default function Lab() {
   const t = useT()
   const { experimentId } = useParams()
-  const reading = useLab((s) => s.reading)
 
   if (experimentId !== 'titration') {
     return (
@@ -114,16 +115,12 @@ export default function Lab() {
 
       {/* Side panel */}
       <aside className="flex flex-col gap-4 lg:max-h-[calc(100vh-8.5rem)] lg:overflow-y-auto lg:pr-1">
-        <div className="grid-paper rounded-3xl p-5 ring-1 ring-line">
-          <div className="text-sm font-semibold text-ink-soft">{t('lab.currentReading')}</div>
-          <div className="mt-1 font-hand text-4xl text-[#24408e]">{reading.toFixed(2)} cm³</div>
-          <p className="mt-2 text-xs text-ink-soft">{t('lab.readingNote')}</p>
-        </div>
-
+        <ReadingCard />
         <Controls />
         <Suspense fallback={<div className="h-64 rounded-3xl bg-white ring-1 ring-line" />}>
           <PhGraph />
         </Suspense>
+        <ResultsTable />
         <div className="rounded-3xl bg-white p-5 ring-1 ring-line">
           <div className="text-sm font-semibold text-gold">
             {t('subject.chemistry')} · {t('home.form')} 4
