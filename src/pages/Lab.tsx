@@ -112,7 +112,7 @@ export default function Lab() {
         </div>
         <ZoomButtons />
         <MistakeAlerts />
-        <p className="pointer-events-none absolute right-3 bottom-3 left-3 text-center text-xs text-ink-soft">
+        <p className="pointer-events-none absolute right-16 bottom-3 left-3 text-left text-xs text-ink-soft md:text-center">
           {t('lab.hint')}
         </p>
       </section>

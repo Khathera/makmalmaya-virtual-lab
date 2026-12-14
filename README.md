@@ -29,12 +29,38 @@ To make sure every Malaysian student can learn science practicals properly — e
 | Feature | Status |
 |---|---|
 | Home page, BM / English, accessibility controls (pause animations, larger text) | ✅ Done |
-| Acid–base titration (Form 4 Chemistry) in 3D | 🚧 In progress |
-| Real-World Error Engine (overshoot, parallax, not swirling, non-concordant results) | 🚧 In progress |
-| Diagnosis panel | 🚧 In progress |
-| One-click KSSM lab report | 🗓️ Planned |
-| Free fall (Form 4 Physics) | 🗓️ Planned |
+| Acid–base titration (Form 4 Chemistry) in 3D: burette with real scale and meniscus, flask, stand, tile | ✅ Done |
+| Prepare the flask (pipette NaOH, add phenolphthalein), tap control, drops, swirling, rising flask level | ✅ Done |
+| Live pH graph (titration curve) | ✅ Done |
+| Real-World Error Engine with instant red-pen alerts | ✅ Done |
+| Reading the burette from the camera "eye" — parallax error, too-far check | ✅ Done |
+| Diagnosis panel: technique score, every mistake explained, effect on the result | ✅ Done |
+| Concordant results check (KSSM 0.10 cm³ rule) and average titre | ✅ Done |
+| One-click KSSM-style lab report (BM / English, printable) | ✅ Done |
+| Guide bar: what to do next | ✅ Done |
+| Free fall (Form 4 Physics) and more Amali Wajib experiments | 🗓️ Planned |
 | Teacher Monitor dashboard | 🗓️ Planned |
+
+## How to use (titration lab)
+
+1. **Prepare the flask** — pipette 25.00 cm³ NaOH, then add phenolphthalein (it turns pink).
+2. **Record the initial reading** — tap *Eye level* so your eye is level with the meniscus, then record.
+3. **Titrate** — open the tap, swirl the flask, and go drop by drop when the pink starts to fade.
+4. **Record the final reading** — close the tap at the end point and read the burette again at eye level.
+5. **Repeat** — do a rough trial, then accurate trials until two agree within 0.10 cm³. Open the lab report.
+
+Controls in the 3D view: drag to rotate, scroll to move up/down the burette, Ctrl + scroll (or pinch) to zoom, or use the ▲ ▼ ＋ － buttons.
+
+## Mistakes the lab can detect
+
+| Mistake | Real effect in the lab |
+|---|---|
+| Not swirling the flask | The pink fades too early — a false end point |
+| Pouring fast near the end point | Usually leads to overshooting |
+| Overshooting the end point | Titre too high |
+| Stopping too early | Titre too low |
+| Parallax error (eye above or below the meniscus) | Recorded reading too low or too high |
+| Reading from too far away | Reading is not accepted |
 
 ## Why it's different
 
@@ -66,6 +92,10 @@ npm run dev
 ```
 
 Then open the link shown in the terminal (usually http://localhost:5173).
+
+### Live site
+
+Every push to `main` is built and published to GitHub Pages by `.github/workflows/deploy.yml`.
 
 To make a production build:
 

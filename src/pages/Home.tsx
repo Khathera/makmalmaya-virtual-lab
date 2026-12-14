@@ -22,10 +22,10 @@ export default function Home() {
   return (
     <div>
       {/* Hero */}
-      <section className="mx-auto grid max-w-7xl items-center gap-6 px-4 pt-10 pb-6 md:grid-cols-2 md:px-8 md:pt-16">
+      <section className="mx-auto grid max-w-7xl items-center gap-6 px-4 pt-10 pb-6 md:px-8 md:pt-16 lg:grid-cols-2">
         <div>
           <Label>{t('home.kicker')}</Label>
-          <h1 className="mt-5 text-5xl leading-[1.02] font-bold tracking-tight text-ink md:text-7xl">
+          <h1 className="mt-5 text-5xl leading-[1.02] font-bold tracking-tight text-ink md:text-6xl xl:text-7xl">
             {t('home.title1')} <span className="accent-word">{t('home.titleAccent')}</span>.
           </h1>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-soft">{t('home.sub')}</p>
@@ -49,7 +49,7 @@ export default function Home() {
           </div>
           <p className="mt-5 text-sm text-ink-soft">{t('home.trust')}</p>
         </div>
-        <div className="h-[360px] md:h-[520px]">
+        <div className="h-[340px] md:h-[440px] lg:h-[520px]">
           <Suspense fallback={<div className="h-full w-full" />}>
             <HeroGlassware />
           </Suspense>
