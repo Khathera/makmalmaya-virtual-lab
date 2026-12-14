@@ -1,11 +1,13 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { TITRATION } from '../config/titration'
+import { SAMPLE, TITRATION } from '../config/titration'
 import { useLangStore, useT } from '../i18n/useLang'
-import { concordance, diagnose } from '../sim/diagnosis'
+import { diagnose } from '../sim/diagnosis'
 import { REPORT } from '../sim/reportContent'
-import { useLab } from '../store/lab'
+import { analyseTitration } from '../sim/titrationAnalysis'
+import { useLab, type TrialResult } from '../store/lab'
 import ReportSwitch from '../components/ReportSwitch'
+import { PerformanceBox, ReportBackBar } from '../components/ReportParts'
 
 function Section({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
   return (
@@ -24,30 +26,29 @@ function todayLocal() {
   return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`
 }
 
+const fill = (s: string, v: Record<string, string | number>) =>
+  Object.entries(v).reduce((acc, [k, x]) => acc.split(`{${k}}`).join(String(x)), s)
+
+/** Why a trial was left out of the average, from its own mistakes. */
+function whyLeftOut(r: TrialResult): string {
+  if (r.mistakes.includes('overshoot')) return 'disc.why.overshoot'
+  if (r.mistakes.includes('stoppedEarly')) return 'disc.why.stoppedEarly'
+  if (r.initial.eye !== 'level' || r.final.eye !== 'level') return 'disc.why.parallax'
+  return 'disc.why.none'
+}
+
 export default function Report() {
   const t = useT()
   const lang = useLangStore((s) => s.lang)
   const R = REPORT[lang]
   const results = useLab((s) => s.results)
+  const answerViewed = useLab((s) => s.answerViewed)
+  const startedAt = useLab((s) => s.startedAt)
   const [name, setName] = useState('')
   const [klass, setKlass] = useState('')
   const inFrame = typeof window !== 'undefined' && window.self !== window.top
 
-  const analysis = useMemo(() => {
-    const accurate = results.filter((r) => r.n > 0)
-    if (accurate.length === 0) return null
-    const c = concordance(results)
-    const avg =
-      c.concordant && c.average !== null
-        ? c.average
-        : Math.round((accurate.reduce((a, r) => a + r.volume, 0) / accurate.length) * 100) / 100
-    const Ma = TITRATION.acid.concentration
-    const Vb = TITRATION.alkali.volume
-    const molAcid = (Ma * avg) / 1000
-    const molAlkali = (molAcid * TITRATION.ratio.alkali) / TITRATION.ratio.acid
-    const Mb = molAlkali / (Vb / 1000)
-    return { c, avg, molAcid, molAlkali, Mb, used: c.concordant && c.pair ? c.pair : accurate }
-  }, [results])
+  const analysis = useMemo(() => analyseTitration(results), [results])
 
   // Unique mistakes from accurate trials (rough-trial speed/overshoot is allowed)
   const errorList = useMemo(() => {
@@ -62,6 +63,52 @@ export default function Report() {
     return [...seen.entries()]
   }, [results])
 
+  // technique score over the accurate trials
+  const technique = useMemo(() => {
+    const acc = results.filter((r) => r.n > 0).map(diagnose)
+    const score = acc.reduce((a, d) => a + d.score, 0)
+    const outOf = acc.reduce((a, d) => a + d.outOf, 0)
+    return outOf ? `${score} / ${outOf}` : '—'
+  }, [results])
+
+  // the accuracy is shown once the work is finished (concordant) or the answer was opened
+  const showAccuracy = !!analysis && (analysis.concordant || answerViewed)
+
+  // discussion written from this student's own trials
+  const discussion = useMemo(() => {
+    const lines: string[] = []
+    const rough = results.find((r) => r.n === 0)
+    if (rough) lines.push(fill(t('disc.rough'), { v: rough.volume.toFixed(2) }))
+    if (!analysis) return lines
+    if (analysis.concordant) {
+      const [a, b] = analysis.used
+      lines.push(fill(t('disc.conc'), { a: a.n, b: b.n, d: Math.abs(a.volume - b.volume).toFixed(2) }))
+      for (const r of analysis.accurate) {
+        if (analysis.used.includes(r)) continue
+        lines.push(`${fill(t('disc.excluded'), { n: r.n, v: r.volume.toFixed(2) })} ${t(whyLeftOut(r))}`)
+      }
+    } else if (analysis.accurate.length > 1) {
+      lines.push(t('disc.notConc'))
+    } else {
+      lines.push(t('disc.oneTrial'))
+    }
+    for (const r of analysis.used) {
+      const bad = diagnose(r).findings.filter((f) => !f.allowedInRough)
+      if (bad.length) lines.push(fill(t('disc.usedErr'), { n: r.n, m: bad.map((f) => t(`dx.${f.id}.title`)).join(', ') }))
+    }
+    if (showAccuracy) {
+      lines.push(
+        fill(t('disc.acc'), {
+          mine: analysis.Mb.toFixed(3),
+          true: analysis.trueConc.toFixed(3),
+          e: analysis.percentError.toFixed(1),
+          verdict: t(`ans.acc.${analysis.accuracy}`),
+        }),
+      )
+    }
+    return lines
+  }, [results, analysis, showAccuracy, t])
+
   const print = () => {
     try {
       window.print()
@@ -73,6 +120,7 @@ export default function Report() {
   if (results.length === 0) {
     return (
       <div className="mx-auto max-w-4xl px-4 py-8">
+        <ReportBackBar to="/lab/titration" />
         <ReportSwitch />
         <div className="py-12 text-center">
           <p className="text-lg text-ink-soft">{R.empty}</p>
@@ -84,16 +132,17 @@ export default function Report() {
     )
   }
 
-  const hypothesisOk = analysis ? Math.abs(analysis.avg - 25) <= 0.1 : false
+  const hypothesisOk = !!analysis && analysis.concordant && analysis.percentError <= 3
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 print:max-w-none print:p-0">
+      <ReportBackBar to="/lab/titration" />
       <ReportSwitch />
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3 print:hidden">
         <p className="text-sm text-ink-soft">{R.template}</p>
         <div className="text-right">
           <button onClick={print} className="min-h-11 rounded-full bg-ink px-5 font-semibold text-white hover:bg-ink/90">
-            🖨 {R.print}
+            {R.print}
           </button>
           {inFrame && <p className="mt-1 max-w-xs text-xs text-ink-soft">{R.printBlocked}</p>}
         </div>
@@ -129,7 +178,25 @@ export default function Report() {
           </div>
         </header>
 
-        <div className="mt-6">
+        <PerformanceBox
+          rows={[
+            [t('perf.sample'), `${SAMPLE.code} (NaOH, ${t('tt.unknown')})`],
+            [t('perf.started'), new Date(startedAt).toLocaleString(lang === 'ms' ? 'ms-MY' : 'en-GB')],
+            [
+              t('perf.trials'),
+              fill(t('perf.trialsVal'), {
+                rough: results.some((r) => r.n === 0) ? 1 : 0,
+                acc: results.filter((r) => r.n > 0).length,
+              }),
+            ],
+            [t('perf.concordant'), analysis?.concordant ? t('perf.yes') : t('perf.no')],
+            [t('perf.technique'), technique],
+            [t('perf.mistakes'), String(errorList.length)],
+            [t('perf.answer'), answerViewed ? t('perf.yesViewed') : t('perf.no')],
+          ]}
+        />
+
+        <div className="mt-2">
           <Section n={1} title={R.aim[0]}>{R.aim[1]}</Section>
           <Section n={2} title={R.problem[0]}>{R.problem[1]}</Section>
           <Section n={3} title={R.hypothesis[0]}>{R.hypothesis[1]}</Section>
@@ -182,7 +249,7 @@ export default function Report() {
               <p className="text-ink-soft">{R.needAccurate}</p>
             ) : (
               <div className="space-y-2">
-                {!analysis.c.concordant && <p className="rounded-xl bg-paper p-3 text-sm text-ink-soft">{R.notConcordant}</p>}
+                {!analysis.concordant && <p className="rounded-xl bg-paper p-3 text-sm text-ink-soft">{R.notConcordant}</p>}
                 <ol className="list-decimal space-y-2 pl-5">
                   <li>
                     {lang === 'ms' ? 'Purata isi padu HCl' : 'Average volume of HCl'} ={' '}
@@ -207,7 +274,19 @@ export default function Report() {
             )}
           </Section>
 
-          <Section n={9} title={R.errors}>
+          <Section n={9} title={t('disc.title')}>
+            {discussion.length === 0 ? (
+              <p className="text-ink-soft">{R.needAccurate}</p>
+            ) : (
+              <ul className="list-disc space-y-1.5 pl-5">
+                {discussion.map((l) => (
+                  <li key={l}>{l}</li>
+                ))}
+              </ul>
+            )}
+          </Section>
+
+          <Section n={10} title={R.errors}>
             {errorList.length === 0 ? (
               <p>{R.noErrors}</p>
             ) : (
@@ -228,27 +307,20 @@ export default function Report() {
             )}
           </Section>
 
-          <Section n={10} title={R.precautions[0]}>
+          <Section n={11} title={R.precautions[0]}>
             <ul className="list-disc space-y-1 pl-5">{R.precautions[1].map((p) => <li key={p}>{p}</li>)}</ul>
           </Section>
 
-          <Section n={11} title={R.conclusion}>
+          <Section n={12} title={R.conclusion}>
             {analysis ? (
-              lang === 'ms' ? (
-                <p>
-                  Isi padu asid hidroklorik 0.100 mol dm⁻³ yang diperlukan untuk meneutralkan 25.00 cm³ larutan natrium
-                  hidroksida ialah <b>{analysis.avg.toFixed(2)} cm³</b>. Kepekatan larutan natrium hidroksida ialah{' '}
-                  <b>{analysis.Mb.toFixed(3)} mol dm⁻³</b>.{' '}
-                  {hypothesisOk ? 'Hipotesis diterima.' : 'Hipotesis tidak diterima — keputusan mungkin terjejas oleh ralat yang disenaraikan di atas.'}
-                </p>
-              ) : (
-                <p>
-                  The volume of 0.100 mol dm⁻³ hydrochloric acid needed to neutralise 25.00 cm³ of sodium hydroxide
-                  solution is <b>{analysis.avg.toFixed(2)} cm³</b>. The concentration of the sodium hydroxide solution is{' '}
-                  <b>{analysis.Mb.toFixed(3)} mol dm⁻³</b>.{' '}
-                  {hypothesisOk ? 'The hypothesis is accepted.' : 'The hypothesis is not accepted — the result may be affected by the errors listed above.'}
-                </p>
-              )
+              <p>
+                {fill(t('conc.tt'), { code: SAMPLE.code, v: analysis.avg.toFixed(2), c: analysis.Mb.toFixed(3) })}{' '}
+                {!analysis.concordant
+                  ? t('conc.tt.notConc')
+                  : hypothesisOk
+                    ? t('conc.tt.ok')
+                    : t('conc.tt.notOk')}
+              </p>
             ) : (
               <p className="text-ink-soft">{R.needAccurate}</p>
             )}

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useT } from '../../i18n/useLang'
-import { LIMITS, SUGGEST, useAlkali, type MetalId } from '../../store/alkali'
+import { LIMITS, useAlkali, type MetalId } from '../../store/alkali'
 import { AK_STEPS, useAkCurrentStep } from './AlkaliGuide'
 import { unlockAudio } from '../../sim/sound'
 import type { ReactionResult } from '../../sim/alkali'
@@ -65,7 +65,7 @@ function Slider({
   hint,
 }: {
   label: string
-  value: number
+  value: number | null
   unit: string
   min: number
   max: number
@@ -78,16 +78,14 @@ function Slider({
     <label className="block">
       <span className="flex items-baseline justify-between text-xs font-semibold text-ink-soft">
         {label}
-        <span className="font-pen text-xl text-ink">
-          {value} {unit}
-        </span>
+        <span className="font-pen text-xl text-ink">{value === null ? '—' : `${value} ${unit}`}</span>
       </span>
       <input
         type="range"
         min={min}
         max={max}
         step={step}
-        value={value}
+        value={value ?? min}
         disabled={disabled}
         onChange={(e) => onChange(Number(e.target.value))}
         className="mt-1 w-full accent-[#1f2547] disabled:opacity-40"
@@ -133,9 +131,10 @@ export default function ActionPanel() {
   const is = (k: (typeof AK_STEPS)[number]) => AK_STEPS[current] === k && !s.reacting
 
   // the student's own choices before they press the button
-  const [vol, setVol] = useState<number>(SUGGEST.volumeL)
-  const [temp, setTemp] = useState<number>(SUGGEST.tempC)
-  const [size, setSize] = useState<number>(SUGGEST.sizeMm)
+  // nothing is pre-set: the student chooses every value
+  const [vol, setVol] = useState<number | null>(null)
+  const [temp, setTemp] = useState<number | null>(null)
+  const [size, setSize] = useState<number | null>(null)
 
   const inWater = s.stage === 'dropped'
   const busyPiece = s.stage !== 'none' && s.stage !== 'inBottle' && !inWater
@@ -172,10 +171,14 @@ export default function ActionPanel() {
               {...LIMITS.tempC}
               onChange={setTemp}
               disabled={inWater}
-              hint={temp > 40 ? t('ak.water.hotHint') : t('ak.water.roomHint')}
+              hint={temp !== null && temp > 40 ? t('ak.water.hotHint') : t('ak.water.roomHint')}
             />
             <div className="flex flex-wrap gap-2">
-              <button onClick={() => s.fillTrough(vol, temp)} disabled={inWater} className={btn}>
+              <button
+                onClick={() => vol !== null && temp !== null && s.fillTrough(vol, temp)}
+                disabled={inWater || vol === null || temp === null}
+                className={btn}
+              >
                 {s.volumeL > 0 ? t('ak.water.refill') : t('ak.water.fill')}
               </button>
               {s.volumeL > 0 && (
@@ -230,9 +233,13 @@ export default function ActionPanel() {
               {...LIMITS.sizeMm}
               onChange={setSize}
               disabled={s.stage !== 'onTile'}
-              hint={t(`ak.cut.size.${sizeWord(size)}`)}
+              hint={size === null ? t('ak.choose') : t(`ak.cut.size.${sizeWord(size)}`)}
             />
-            <button onClick={() => s.cutPiece(size)} disabled={s.stage !== 'onTile'} className={btn}>
+            <button
+              onClick={() => size !== null && s.cutPiece(size)}
+              disabled={s.stage !== 'onTile' || size === null}
+              className={btn}
+            >
               {t('ak.cut.btn')}
             </button>
           </div>

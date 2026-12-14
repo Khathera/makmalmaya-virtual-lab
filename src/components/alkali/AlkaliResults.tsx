@@ -17,6 +17,7 @@ export function useObservationText() {
       t(`ak.obs.sound.${r.sound}`),
       r.flame === 'lilac' ? t('ak.obs.flame.lilac') : r.flame === 'yellow' ? t('ak.obs.flame.yellow') : t('ak.obs.flame.none'),
       r.exploded ? t('ak.obs.exploded') : t('ak.obs.gone'),
+      t('ak.obs.lasted').replace('{s}', String(r.durationS)),
     ].join(' ')
 }
 

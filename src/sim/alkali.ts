@@ -37,13 +37,14 @@ export const EXPLODE_AT = 14
 /** Sodium catches fire above this intensity. */
 export const NA_FLAME_AT = 7
 
-export function reactionFor(metal: MetalId, sizeMm: number, tempC: number): ReactionParams {
+export function reactionFor(metal: MetalId, sizeMm: number, tempC: number, vary = 1): ReactionParams {
   const info = METAL_INFO[metal]
   const sizeF = sizeMm / 3 // 3 mm (rice grain) is the "normal" size
   const tempF = Math.pow(2, (tempC - 27) / 20) // ~2× more vigorous every 20 °C hotter
   const intensity = info.base * Math.pow(sizeF, 1.3) * tempF
-  const duration = Math.min(40, Math.max(2, (info.time * Math.pow(sizeF, 0.8)) / Math.sqrt(tempF)))
-  const speed = info.speed * Math.min(1.8, Math.pow(sizeF, 0.4) * Math.sqrt(tempF))
+  // vary: natural differences between goes (shape of the piece, oxide layer, ...)
+  const duration = Math.min(40, Math.max(2, (vary * info.time * Math.pow(sizeF, 0.8)) / Math.sqrt(tempF)))
+  const speed = (info.speed * Math.min(1.8, Math.pow(sizeF, 0.4) * Math.sqrt(tempF))) / Math.sqrt(vary)
   const flame: Flame = metal === 'K' ? 'lilac' : metal === 'Na' && intensity >= NA_FLAME_AT ? 'yellow' : 'none'
   // lithium is never violent enough to explode in a school-sized piece
   const explodes = metal !== 'Li' && intensity >= EXPLODE_AT

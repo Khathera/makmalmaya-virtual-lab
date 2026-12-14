@@ -2,7 +2,7 @@ import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
-import { LAYOUT, readingToY } from '../../config/titration'
+import { LAYOUT, SAMPLE, readingToY } from '../../config/titration'
 import { useT } from '../../i18n/useLang'
 import { useLab } from '../../store/lab'
 import type { Flow } from '../../sim/titration'
@@ -174,7 +174,8 @@ export function NaohBeaker() {
   const t = useT()
   const held = useLab((s) => s.held)
   const fill = useLab((s) => s.fillPipette)
-  const tex = useMemo(() => labelTexture(['NaOH', '0.100 mol dm⁻³']), [])
+  const unknown = t('tt.unknown')
+  const tex = useMemo(() => labelTexture(['NaOH', `${unknown} · ${SAMPLE.code}`]), [unknown])
   const it = useInteractive(held === 'pipette', fill)
   const { x, z } = TB.naoh
   return (

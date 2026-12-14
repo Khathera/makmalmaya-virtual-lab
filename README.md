@@ -43,6 +43,9 @@ To make sure every Malaysian student can learn science practicals properly — e
 | Alkali reactions: Li fizzes, Na melts and darts, K burns lilac; size and temperature change how violent it is; big pieces explode | ✅ Done |
 | Safety Error Engine: no goggles (red flash), bare hands, piece too big, hot water, oil not dried, unfair test | ✅ Done |
 | Red litmus test, results table, reactivity ranking, safety score and KSSM-style report | ✅ Done |
+| Titration uses a different unknown NaOH sample every session (0.080–0.120 mol dm⁻³), so every student has their own answer | ✅ Done |
+| Hidden "Show answer" in the Guide (unlocks after an accurate trial; the report shows if it was opened) | ✅ Done |
+| Personal reports: "My performance" box, discussion and conclusion written from the student's own trials | ✅ Done |
 | Rate of reaction, free fall, radioactivity, microorganisms | 🗓️ Planned |
 | Teacher Monitor dashboard | 🗓️ Planned |
 

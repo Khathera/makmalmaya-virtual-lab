@@ -63,8 +63,8 @@ export default function Reaction() {
 
 function ReactionRun({ trial }: { trial: AlkaliTrial }) {
   const params: ReactionParams = useMemo(
-    () => reactionFor(trial.metal, trial.sizeMm, trial.tempC),
-    [trial.metal, trial.sizeMm, trial.tempC],
+    () => reactionFor(trial.metal, trial.sizeMm, trial.tempC, trial.vary ?? 1),
+    [trial.metal, trial.sizeMm, trial.tempC, trial.vary],
   )
   const finish = useAlkali((s) => s.finishReaction)
   const onSplash = useAlkali((s) => s.onSplash)

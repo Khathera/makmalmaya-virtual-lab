@@ -1,12 +1,13 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import ReportSwitch from '../components/ReportSwitch'
+import { PerformanceBox, ReportBackBar } from '../components/ReportParts'
 import { ResultsTable } from '../components/alkali/AlkaliResults'
 import { useLangStore, useT } from '../i18n/useLang'
 import { diagnoseAlkali, rankingCorrect } from '../sim/alkaliDiagnosis'
 import { ALKALI_REPORT } from '../sim/alkaliReport'
 import { REPORT } from '../sim/reportContent'
-import { useAlkali } from '../store/alkali'
+import { useAlkali, type MetalId } from '../store/alkali'
 
 function Section({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
   return (
@@ -33,6 +34,7 @@ export default function AlkaliReport() {
   const trials = useAlkali((s) => s.trials)
   const ranking = useAlkali((s) => s.ranking)
   const checked = useAlkali((s) => s.rankingChecked)
+  const startedAt = useAlkali((s) => s.startedAt)
   const [name, setName] = useState('')
   const [klass, setKlass] = useState('')
   const inFrame = typeof window !== 'undefined' && window.self !== window.top
@@ -49,6 +51,7 @@ export default function AlkaliReport() {
   if (d.testedMetals.length === 0) {
     return (
       <div className="mx-auto max-w-4xl px-4 py-8">
+        <ReportBackBar to="/lab/alkali-metals" />
         <ReportSwitch />
         <div className="py-12 text-center">
           <p className="text-lg text-ink-soft">{R.empty}</p>
@@ -61,16 +64,45 @@ export default function AlkaliReport() {
   }
 
   const ranked = ranking.length === 3 && checked
-  const conclusion = !d.allTested || !ranked ? R.conclusionIncomplete : rankingCorrect(ranking) ? R.conclusionOk : R.conclusionCheck
+  const fill = (str: string, v: Record<string, string | number>) =>
+    Object.entries(v).reduce((acc, [k, x]) => acc.split(`{${k}}`).join(String(x)), str)
+  const metalName = (m: MetalId) => t(`ak.metal.${m}`)
+  const done = trials.filter((x) => x.result)
+  // latest go for each metal
+  const latest = new Map<MetalId, (typeof done)[number]>()
+  for (const x of done) latest.set(x.metal, x)
+  const first = done[0]
+  const cond = first ? `${first.sizeMm} mm, ${first.volumeL.toFixed(1)} L, ${first.tempC} °C` : ''
+
+  const personal: string[] = []
+  if (done.length > 1) personal.push(d.fair ? fill(t('disc.ak.fair'), { cond }) : t('disc.ak.unfair'))
+  for (const x of latest.values()) {
+    const r = x.result!
+    personal.push(fill(t('disc.ak.fast'), { m: metalName(x.metal), s: r.durationS }))
+    if (r.flame !== 'none') personal.push(fill(t('disc.ak.flame'), { m: metalName(x.metal), c: t(`ak.flame.${r.flame}`) }))
+    if (r.exploded) personal.push(fill(t('disc.ak.exploded'), { m: metalName(x.metal), mm: x.sizeMm, t: x.tempC }))
+    else if (x.mistakes.includes('akTooBig')) personal.push(fill(t('disc.ak.big'), { m: metalName(x.metal), mm: x.sizeMm }))
+    if (x.mistakes.includes('akHotWater')) personal.push(fill(t('disc.ak.hot'), { m: metalName(x.metal), t: x.tempC }))
+  }
+  const blue = [...latest.values()].filter((x) => x.litmus === 'blue').map((x) => metalName(x.metal))
+  if (blue.length) personal.push(fill(t('disc.ak.litmus'), { list: blue.join(', ') }))
+  if (ranked) personal.push(fill(t('disc.ak.order'), { order: ranking.join(' > ') }))
+
+  let conclusion = t('conc.ak.incomplete')
+  if (d.allTested && ranked) {
+    conclusion = rankingCorrect(ranking) ? t('conc.ak.ok') : fill(t('conc.ak.check'), { order: ranking.join(' > ') })
+    if (!d.fair) conclusion += ` ${t('conc.ak.unfair')}`
+  }
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 print:max-w-none print:p-0">
+      <ReportBackBar to="/lab/alkali-metals" />
       <ReportSwitch />
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3 print:hidden">
         <p className="text-sm text-ink-soft">{C.template}</p>
         <div className="text-right">
           <button onClick={print} className="min-h-11 rounded-full bg-ink px-5 font-semibold text-white hover:bg-ink/90">
-            🖨 {C.print}
+            {C.print}
           </button>
           {inFrame && <p className="mt-1 max-w-xs text-xs text-ink-soft">{C.printBlocked}</p>}
         </div>
@@ -106,7 +138,18 @@ export default function AlkaliReport() {
           </div>
         </header>
 
-        <div className="mt-6">
+        <PerformanceBox
+          rows={[
+            [t('perf.started'), new Date(startedAt).toLocaleString(lang === 'ms' ? 'ms-MY' : 'en-GB')],
+            [t('perf.metals'), d.testedMetals.join(', ') || '—'],
+            [t('perf.safety'), `${d.score} / 100`],
+            [t('perf.mistakes'), String(d.mistakes.length)],
+            [t('perf.ranking'), !ranked ? t('perf.rankNone') : rankingCorrect(ranking) ? t('perf.rankRight') : t('perf.rankWrong')],
+            [t('perf.conditions'), cond || '—'],
+          ]}
+        />
+
+        <div className="mt-2">
           <Section n={1} title={R.aim[0]}>{R.aim[1]}</Section>
           <Section n={2} title={R.problem[0]}>{R.problem[1]}</Section>
           <Section n={3} title={R.hypothesis[0]}>{R.hypothesis[1]}</Section>
@@ -145,7 +188,14 @@ export default function AlkaliReport() {
             <pre className="font-sans whitespace-pre-wrap">{R.equations[1]}</pre>
           </Section>
           <Section n={9} title={R.discussion[0]}>
-            <ul className="list-disc space-y-1 pl-5">
+            {personal.length > 0 && (
+              <ul className="mb-3 list-disc space-y-1 pl-5">
+                {personal.map((p) => (
+                  <li key={p}>{p}</li>
+                ))}
+              </ul>
+            )}
+            <ul className="list-disc space-y-1 pl-5 text-ink-soft">
               {R.discussion[1].map((p) => (
                 <li key={p}>{p}</li>
               ))}

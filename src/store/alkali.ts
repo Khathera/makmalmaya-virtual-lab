@@ -77,6 +77,8 @@ export interface AlkaliTrial {
   changed?: ('size' | 'temp' | 'volume')[]
   /** red litmus dipped into the water after this metal reacted */
   litmus?: 'blue' | 'red'
+  /** natural variation of this go (0.85–1.15): no two reactions are exactly the same */
+  vary: number
 }
 
 /** Safe, KSSM-style choices the guide suggests (students may still pick others). */
@@ -127,6 +129,8 @@ interface AlkaliState {
   /** true while the student holds the beaker to pour */
   pouring: boolean
   tooFullWarned: boolean
+  /** when this lab session started (for the report) */
+  startedAt: number
   /** step-by-step guide drawer, and which tab it shows */
   panelOpen: boolean
   panelTab: 'guide' | 'results'
@@ -211,6 +215,7 @@ export const useAlkali = create<AlkaliState>((set, get) => ({
   zoomRequest: { factor: 1, id: 0 },
   panRequest: { dx: 0, id: 0 },
   soundOn: true,
+  startedAt: Date.now(),
   panelOpen: false,
   panelTab: 'guide' as const,
   ...initialRun,
@@ -310,6 +315,7 @@ export const useAlkali = create<AlkaliState>((set, get) => ({
     if (!s.goggles) newAlerts.push(mk('akNoGoggles'))
     if (changed.length) newAlerts.push(mk('akUnfair', changed.join(',')))
     const trial: AlkaliTrial = {
+      vary: 0.85 + Math.random() * 0.3,
       mistakes,
       changed: changed.length ? changed : undefined,
       n: s.trials.length + 1,

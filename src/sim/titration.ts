@@ -1,9 +1,9 @@
-import { TITRATION } from '../config/titration'
+import { SAMPLE, TITRATION } from '../config/titration'
 
-/** True end point (cm³ of acid) for the configured solutions. */
+/** True end point (cm³ of acid) for this session's unknown NaOH sample. */
 export function endPointVolume() {
   const { alkali, acid, ratio } = TITRATION
-  const molAlkali = (alkali.concentration * alkali.volume) / 1000
+  const molAlkali = (SAMPLE.concentration * alkali.volume) / 1000
   const molAcid = (molAlkali * ratio.acid) / ratio.alkali
   return (molAcid / acid.concentration) * 1000
 }
@@ -14,7 +14,7 @@ export function endPointVolume() {
  */
 export function phAfter(acidVolume: number) {
   const { alkali, acid } = TITRATION
-  const molOH = (alkali.concentration * alkali.volume) / 1000
+  const molOH = (SAMPLE.concentration * alkali.volume) / 1000
   const molH = (acid.concentration * Math.max(0, acidVolume)) / 1000
   const totalL = (alkali.volume + Math.max(0, acidVolume)) / 1000
   const diff = molOH - molH

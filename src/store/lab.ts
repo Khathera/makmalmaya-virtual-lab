@@ -78,6 +78,11 @@ interface LabState {
   notice: { key: string; at: number } | null
   panelOpen: boolean
   panelTab: 'guide' | 'results'
+  /** the student opened the hidden answer (shown in the report for the teacher) */
+  answerViewed: boolean
+  /** when this lab session started (for the report) */
+  startedAt: number
+  viewAnswer: () => void
   hold: (h: TitHeld) => void
   fillPipette: () => void
   notify: (key: string) => void
@@ -132,6 +137,9 @@ export const useLab = create<LabState>((set, get) => ({
   notice: null,
   panelOpen: false,
   panelTab: 'guide',
+  answerViewed: false,
+  startedAt: Date.now(),
+  viewAnswer: () => set({ answerViewed: true }),
   hold: (h) => set({ held: h }),
   fillPipette: () => {
     if (get().held === 'pipette') set({ held: 'pipetteFull' })

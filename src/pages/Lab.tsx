@@ -1,9 +1,10 @@
 import { lazy, Suspense } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { TITRATION } from '../config/titration'
+import { SAMPLE, TITRATION } from '../config/titration'
 import { useT } from '../i18n/useLang'
 import { useLab, type CameraView } from '../store/lab'
 import Controls from '../components/lab/Controls'
+import AnswerReveal from '../components/lab/AnswerReveal'
 import MistakeAlerts from '../components/lab/MistakeAlerts'
 import ReadingCard from '../components/lab/ReadingCard'
 import LabBackBar, { LabBackButton } from '../components/LabBackBar'
@@ -83,7 +84,7 @@ function AboutTitration() {
         <ul className="space-y-1 text-ink-soft">
           <li>
             <span className="font-semibold text-ink">{t('lab.flaskHas')}:</span> {TITRATION.alkali.volume.toFixed(2)} cm³{' '}
-            {TITRATION.alkali.name} {TITRATION.alkali.concentration.toFixed(3)} mol dm⁻³ + {t('lab.indicator')}
+            {TITRATION.alkali.name} ({t('tt.unknown')} · {t('tt.sample')} {SAMPLE.code}) + {t('lab.indicator')}
           </li>
           <li>
             <span className="font-semibold text-ink">{t('lab.buretteHas')}:</span> {TITRATION.acid.name}{' '}
@@ -193,6 +194,7 @@ export default function Lab() {
               <ReadingCard />
               <Controls />
               <AboutTitration />
+              <AnswerReveal />
             </>
           }
           results={<ResultsPanel />}

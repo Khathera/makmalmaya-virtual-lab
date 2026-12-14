@@ -38,8 +38,8 @@ const ms: ReportText = {
   className: 'Kelas',
   date: 'Tarikh',
   aim: ['Tujuan', 'Menentukan isi padu asid hidroklorik, HCl 0.100 mol dm⁻³ yang diperlukan untuk meneutralkan 25.00 cm³ larutan natrium hidroksida, NaOH dengan lengkap, dan seterusnya menentukan kepekatan NaOH.'],
-  problem: ['Pernyataan masalah', 'Berapakah isi padu asid hidroklorik yang diperlukan untuk meneutralkan 25.00 cm³ larutan natrium hidroksida dengan lengkap?'],
-  hypothesis: ['Hipotesis', 'Isi padu asid hidroklorik 0.100 mol dm⁻³ yang diperlukan untuk meneutralkan 25.00 cm³ natrium hidroksida 0.100 mol dm⁻³ dengan lengkap ialah 25.00 cm³.'],
+  problem: ['Pernyataan masalah', 'Berapakah kepekatan larutan natrium hidroksida yang tidak diketahui itu?'],
+  hypothesis: ['Hipotesis', 'Kepekatan larutan natrium hidroksida boleh ditentukan daripada isi padu asid hidroklorik 0.100 mol dm⁻³ yang diperlukan untuk meneutralkan 25.00 cm³ larutan itu dengan lengkap.'],
   variables: {
     title: 'Pemboleh ubah',
     manipulated: ['Dimanipulasikan', 'Isi padu asid hidroklorik yang ditambah'],
@@ -90,8 +90,8 @@ const en: ReportText = {
   className: 'Class',
   date: 'Date',
   aim: ['Aim', 'To determine the volume of 0.100 mol dm⁻³ hydrochloric acid, HCl, needed to completely neutralise 25.00 cm³ of sodium hydroxide solution, NaOH, and hence the concentration of the NaOH.'],
-  problem: ['Problem statement', 'What volume of hydrochloric acid is needed to completely neutralise 25.00 cm³ of sodium hydroxide solution?'],
-  hypothesis: ['Hypothesis', 'The volume of 0.100 mol dm⁻³ hydrochloric acid needed to completely neutralise 25.00 cm³ of 0.100 mol dm⁻³ sodium hydroxide is 25.00 cm³.'],
+  problem: ['Problem statement', 'What is the concentration of the unknown sodium hydroxide solution?'],
+  hypothesis: ['Hypothesis', 'The concentration of the sodium hydroxide solution can be found from the volume of 0.100 mol dm⁻³ hydrochloric acid needed to completely neutralise 25.00 cm³ of it.'],
   variables: {
     title: 'Variables',
     manipulated: ['Manipulated', 'Volume of hydrochloric acid added'],
