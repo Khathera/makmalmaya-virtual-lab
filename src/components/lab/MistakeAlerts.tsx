@@ -39,10 +39,29 @@ const isWide = () => typeof window !== 'undefined' && !!window.matchMedia?.('(mi
  * Red-pen alert for the latest mistake. Opens in full on bigger screens, then shrinks to a
  * small tag after a few seconds so it never hides the burette. Tap the tag to open it again.
  */
-function Alert({ id, type, detail, extra }: { id: number; type: string; detail?: string; extra: number }) {
+export function Alert({
+  id,
+  type,
+  detail,
+  detailText,
+  extra,
+  dismiss,
+  good = false,
+}: {
+  id: number
+  type: string
+  detail?: string
+  /** an extra line shown under the body (already translated) */
+  detailText?: string
+  extra: number
+  dismiss: (id: number) => void
+  /** green "well done" card instead of a red mistake card */
+  good?: boolean
+}) {
   const t = useT()
-  const dismiss = useLab((s) => s.dismissAlert)
   const [open, setOpen] = useState(isWide)
+  const ring = good ? 'ring-[#1f8a5b]/70' : 'ring-[#d8343f]/70'
+  const ink = good ? 'text-[#1f8a5b]' : 'text-[#d8343f]'
 
   // shrink after 4 s
   useEffect(() => {
@@ -71,14 +90,14 @@ function Alert({ id, type, detail, extra }: { id: number; type: string; detail?:
     return (
       <div
         role="alert"
-        className="pointer-events-auto flex max-w-full items-center gap-1 rounded-full bg-[#fffdf8] py-1 pr-1 pl-3 shadow-md ring-2 ring-[#d8343f]/70"
+        className={`pointer-events-auto flex max-w-full items-center gap-1 rounded-full bg-[#fffdf8] py-1 pr-1 pl-3 shadow-md ring-2 ${ring}`}
       >
         <button
           onClick={() => setOpen(true)}
-          className="min-w-0 truncate text-left font-pen text-lg leading-tight font-bold text-[#d8343f]"
+          className={`min-w-0 truncate text-left font-pen text-lg leading-tight font-bold ${ink}`}
           title={t('err.open')}
         >
-          ⚠ {t(`err.${type}.title`)}
+          {good ? '✓' : '⚠'} {t(`err.${type}.title`)}
           {extra > 0 && <span className="ml-1 rounded-full bg-[#d8343f] px-1.5 font-sans text-xs text-white">+{extra}</span>}
         </button>
         {close}
@@ -89,11 +108,12 @@ function Alert({ id, type, detail, extra }: { id: number; type: string; detail?:
   return (
     <div
       role="alert"
-      className="pointer-events-auto relative w-full rotate-[-0.6deg] rounded-xl bg-[#fffdf8] p-3 pr-9 shadow-[0_14px_30px_-12px_rgba(31,37,71,0.45)] ring-2 ring-[#d8343f]/70"
+      className={`pointer-events-auto relative w-full rotate-[-0.6deg] rounded-xl bg-[#fffdf8] p-3 pr-9 shadow-[0_14px_30px_-12px_rgba(31,37,71,0.45)] ring-2 ${ring}`}
     >
       <div className="absolute top-1 right-1">{close}</div>
-      <div className="font-pen text-xl leading-tight font-bold text-[#d8343f]">{t(`err.${type}.title`)}</div>
+      <div className={`font-pen text-xl leading-tight font-bold ${ink}`}>{t(`err.${type}.title`)}</div>
       <p className="mt-1 text-[13px] leading-snug text-ink">{t(`err.${type}.body`)}</p>
+      {detailText && <p className="mt-1 text-[13px] font-semibold text-ink">{detailText}</p>}
       {detail && type.startsWith('parallax') && (
         <p className="mt-1 text-[13px] text-ink">
           {t('err.parallax.youRead')} <b className="text-[#d8343f]">{detail.split('|')[0]} cm³</b> ·{' '}
@@ -109,12 +129,20 @@ function Alert({ id, type, detail, extra }: { id: number; type: string; detail?:
 
 export default function MistakeAlerts() {
   const alerts = useLab((s) => s.alerts)
+  const dismiss = useLab((s) => s.dismissAlert)
   if (alerts.length === 0) return null
   const latest = alerts[alerts.length - 1]
   return (
     // Left side only, and narrow, so the burette in the middle stays visible
     <div className="pointer-events-none absolute top-24 left-3 z-10 w-[min(18rem,36%)] md:top-16">
-      <Alert key={latest.id} id={latest.id} type={latest.type} detail={latest.detail} extra={alerts.length - 1} />
+      <Alert
+        key={latest.id}
+        id={latest.id}
+        type={latest.type}
+        detail={latest.detail}
+        extra={alerts.length - 1}
+        dismiss={dismiss}
+      />
     </div>
   )
 }

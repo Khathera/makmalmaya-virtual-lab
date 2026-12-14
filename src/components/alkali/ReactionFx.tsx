@@ -66,6 +66,7 @@ function ReactionRun({ trial }: { trial: AlkaliTrial }) {
     [trial.metal, trial.sizeMm, trial.tempC],
   )
   const finish = useAlkali((s) => s.finishReaction)
+  const onSplash = useAlkali((s) => s.onSplash)
   const alreadyDone = !!trial.result
 
   const piece = useRef<THREE.Group>(null)
@@ -124,6 +125,8 @@ function ReactionRun({ trial }: { trial: AlkaliTrial }) {
         s.phase = 'react'
         for (let i = 0; i < 3; i++) pool.spawn('ripple', s.pos.clone().setY(surf + 0.004), [0, 0, 0], 0.9 + i * 0.2, 0.05)
         hiss.current = startHiss(resultFor(trial.metal, params).sound, params.fizz)
+        // sodium and potassium spit drops of hot alkali as soon as they touch the water
+        if (trial.metal !== 'Li' && !trial.goggles) onSplash('spray')
       }
     } else if (s.phase === 'react') {
       s.rt += dt
@@ -205,6 +208,7 @@ function ReactionRun({ trial }: { trial: AlkaliTrial }) {
         s.flashI = 18
         s.puff = 0.001
         pop(Math.min(1.2, params.intensity / 14))
+        onSplash('explosion')
         for (let i = 0; i < 90; i++) {
           const a = Math.random() * Math.PI * 2
           const up = 1.2 + Math.random() * 2.2

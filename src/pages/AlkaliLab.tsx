@@ -4,6 +4,7 @@ import { useAlkali, type AlkaliView } from '../store/alkali'
 import AlkaliGuide from '../components/alkali/AlkaliGuide'
 import ActionPanel from '../components/alkali/ActionPanel'
 import GogglesOverlay from '../components/alkali/GogglesOverlay'
+import AlkaliAlerts, { HurtFlash } from '../components/alkali/AlkaliAlerts'
 
 const AlkaliScene = lazy(() => import('../components/alkali/AlkaliScene'))
 
@@ -114,6 +115,8 @@ export default function AlkaliLab() {
           <ViewButtons />
         </div>
         <GogglesOverlay />
+        <HurtFlash />
+        <AlkaliAlerts />
         <ZoomButtons />
         <p className="pointer-events-none absolute right-32 bottom-3 left-3 text-left text-xs text-ink-soft md:text-center">
           {t('ak.hint')}

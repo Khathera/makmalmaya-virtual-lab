@@ -17,6 +17,44 @@ export type PickTool = 'forceps' | 'hand'
  */
 export type PieceStage = 'none' | 'inBottle' | 'onTile' | 'cut' | 'dried' | 'dropped'
 
+/**
+ * Safety + method mistakes the Error Engine catches in this lab.
+ *  akHand      – picked the metal up with bare hands
+ *  akTooBig    – cut a piece bigger than a rice grain
+ *  akHotWater  – used hot water (reaction too violent; also not room temperature)
+ *  akTooFull   – trough filled almost to the rim (splashes over the side)
+ *  akNotDried  – dropped it in without drying off the paraffin oil
+ *  akNoGoggles – no goggles when the metal hit the water
+ *  akUnfair    – changed the size / water volume / temperature between metals
+ *  akExploded  – the piece exploded (result of the mistakes above)
+ */
+export type AkMistake =
+  | 'akHand'
+  | 'akTooBig'
+  | 'akHotWater'
+  | 'akTooFull'
+  | 'akNotDried'
+  | 'akNoGoggles'
+  | 'akUnfair'
+  | 'akExploded'
+
+export type AkAlertType = AkMistake | 'akSaved' | 'akEyes'
+
+export interface AkAlert {
+  id: number
+  type: AkAlertType
+  /** e.g. which variables changed for akUnfair: "size,temp" */
+  detail?: string
+  good?: boolean
+}
+
+/** Rules (kept in one place so the guide, alerts and report agree) */
+export const RULES = {
+  maxSizeMm: 4, // bigger than a rice grain
+  maxTempC: 40, // above this the water is "hot"
+  maxVolumeL: 4.5, // above this the trough is too full
+} as const
+
 /** One go with one metal: everything the student chose, for the Error Engine + report later. */
 export interface AlkaliTrial {
   n: number
@@ -29,6 +67,9 @@ export interface AlkaliTrial {
   volumeL: number
   /** filled in when the reaction has finished */
   result?: ReactionResult
+  mistakes: AkMistake[]
+  /** for akUnfair: which variables were changed compared with the first metal */
+  changed?: ('size' | 'temp' | 'volume')[]
 }
 
 /** Safe, KSSM-style choices the guide suggests (students may still pick others). */
@@ -65,6 +106,11 @@ interface AlkaliState {
   /** true while the piece is reacting on the water */
   reacting: boolean
   soundOn: boolean
+  /** mistakes made with the piece now on the bench (reset for each metal) */
+  runMistakes: AkMistake[]
+  alerts: AkAlert[]
+  /** time of the last "hurt" event (alkali in the eyes) → red flash */
+  hurtAt: number
 
   setView: (v: AlkaliView) => void
   toggleLabels: () => void
@@ -81,6 +127,10 @@ interface AlkaliState {
   dropPiece: () => void
   finishReaction: (r: ReactionResult) => void
   toggleSound: () => void
+  pushAlert: (type: AkAlertType, detail?: string, good?: boolean) => void
+  dismissAlert: (id: number) => void
+  /** called by the 3D reaction when spray/explosion happens */
+  onSplash: (kind: 'spray' | 'explosion') => void
   nextMetal: () => void
   resetAll: () => void
 }
@@ -97,7 +147,13 @@ const initialRun = {
   sizeMm: SUGGEST.sizeMm,
   trials: [] as AlkaliTrial[],
   reacting: false,
+  runMistakes: [] as AkMistake[],
+  alerts: [] as AkAlert[],
+  hurtAt: 0,
 }
+
+let alertSeq = 0
+const mk = (type: AkAlertType, detail?: string, good?: boolean): AkAlert => ({ id: ++alertSeq, type, detail, good })
 
 export const useAlkali = create<AlkaliState>((set, get) => ({
   view: 'overview',
@@ -118,7 +174,10 @@ export const useAlkali = create<AlkaliState>((set, get) => ({
   fillTrough: (volumeL, tempC) => {
     // can't change the water while a piece is in it
     if (get().stage === 'dropped') return
-    set((s) => ({ volumeL, tempC, fillId: s.fillId + 1, view: 'trough' }))
+    const found: AkAlert[] = []
+    if (tempC > RULES.maxTempC) found.push(mk('akHotWater'))
+    if (volumeL > RULES.maxVolumeL) found.push(mk('akTooFull'))
+    set((s) => ({ volumeL, tempC, fillId: s.fillId + 1, view: 'trough', alerts: [...s.alerts, ...found] }))
   },
   emptyTrough: () => {
     if (get().stage === 'dropped') return
@@ -133,11 +192,30 @@ export const useAlkali = create<AlkaliState>((set, get) => ({
 
   takeOut: (tool) => {
     if (get().stage !== 'inBottle') return
+    if (tool === 'hand') {
+      set((s) => ({
+        stage: 'onTile',
+        tool,
+        view: 'tile',
+        runMistakes: [...s.runMistakes, 'akHand'],
+        alerts: [...s.alerts, mk('akHand')],
+      }))
+      return
+    }
     set({ stage: 'onTile', tool, view: 'tile' })
   },
 
   cutPiece: (sizeMm) => {
     if (get().stage !== 'onTile') return
+    if (sizeMm > RULES.maxSizeMm) {
+      set((s) => ({
+        stage: 'cut',
+        sizeMm,
+        runMistakes: [...s.runMistakes, 'akTooBig'],
+        alerts: [...s.alerts, mk('akTooBig')],
+      }))
+      return
+    }
     set({ stage: 'cut', sizeMm })
   },
 
@@ -149,7 +227,27 @@ export const useAlkali = create<AlkaliState>((set, get) => ({
   dropPiece: () => {
     const s = get()
     if ((s.stage !== 'cut' && s.stage !== 'dried') || !s.metal || s.volumeL <= 0) return
+    const mistakes: AkMistake[] = [...s.runMistakes]
+    if (s.tempC > RULES.maxTempC) mistakes.push('akHotWater')
+    if (s.volumeL > RULES.maxVolumeL) mistakes.push('akTooFull')
+    if (s.stage !== 'dried') mistakes.push('akNotDried')
+    if (!s.goggles) mistakes.push('akNoGoggles')
+    // fair test: compare with the first metal tested
+    const first = s.trials[0]
+    const changed: ('size' | 'temp' | 'volume')[] = []
+    if (first) {
+      if (first.sizeMm !== s.sizeMm) changed.push('size')
+      if (first.tempC !== s.tempC) changed.push('temp')
+      if (first.volumeL !== s.volumeL) changed.push('volume')
+      if (changed.length) mistakes.push('akUnfair')
+    }
+    const newAlerts: AkAlert[] = []
+    if (s.stage !== 'dried') newAlerts.push(mk('akNotDried'))
+    if (!s.goggles) newAlerts.push(mk('akNoGoggles'))
+    if (changed.length) newAlerts.push(mk('akUnfair', changed.join(',')))
     const trial: AlkaliTrial = {
+      mistakes,
+      changed: changed.length ? changed : undefined,
       n: s.trials.length + 1,
       metal: s.metal,
       tool: s.tool ?? 'forceps',
@@ -159,14 +257,41 @@ export const useAlkali = create<AlkaliState>((set, get) => ({
       tempC: s.tempC,
       volumeL: s.volumeL,
     }
-    set({ stage: 'dropped', trials: [...s.trials, trial], reacting: true, view: 'reaction' })
+    set({
+      stage: 'dropped',
+      trials: [...s.trials, trial],
+      reacting: true,
+      view: 'reaction',
+      alerts: [...s.alerts, ...newAlerts],
+    })
   },
 
   finishReaction: (r) =>
     set((s) => ({
       reacting: false,
-      trials: s.trials.map((t, i) => (i === s.trials.length - 1 ? { ...t, result: r } : t)),
+      trials: s.trials.map((t, i) =>
+        i === s.trials.length - 1
+          ? { ...t, result: r, mistakes: r.exploded ? [...t.mistakes, 'akExploded' as AkMistake] : t.mistakes }
+          : t,
+      ),
     })),
+
+  pushAlert: (type, detail, good) => set((s) => ({ alerts: [...s.alerts, mk(type, detail, good)] })),
+  dismissAlert: (id) => set((s) => ({ alerts: s.alerts.filter((a) => a.id !== id) })),
+
+  onSplash: (kind) => {
+    const s = get()
+    const found: AkAlert[] = []
+    if (kind === 'explosion') found.push(mk('akExploded'))
+    if (s.goggles) {
+      // goggles did their job: say so
+      if (kind === 'explosion') found.push(mk('akSaved', undefined, true))
+      set({ alerts: [...s.alerts, ...found] })
+    } else {
+      found.push(mk('akEyes'))
+      set({ alerts: [...s.alerts, ...found], hurtAt: Date.now() })
+    }
+  },
 
   toggleSound: () =>
     set((s) => {
@@ -176,7 +301,7 @@ export const useAlkali = create<AlkaliState>((set, get) => ({
 
   nextMetal: () => {
     if (get().reacting) return
-    set({ metal: null, stage: 'none', tool: null })
+    set({ metal: null, stage: 'none', tool: null, runMistakes: [] })
   },
 
   resetAll: () => {
