@@ -91,8 +91,8 @@ export default function Lab() {
     return (
       <div className="mx-auto max-w-3xl px-4 py-20 text-center">
         <p className="text-lg text-ink-soft">{t('lab.notReady')}</p>
-        <Link to="/lab/titration" className="mt-6 inline-block rounded-full bg-ink px-5 py-2.5 font-semibold text-white">
-          {t('exp.titration.title')}
+        <Link to="/labs" className="mt-6 inline-block rounded-full bg-ink px-5 py-2.5 font-semibold text-white">
+          {t('home.viewAll')}
         </Link>
       </div>
     )

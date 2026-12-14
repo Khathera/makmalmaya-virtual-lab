@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { Link } from 'react-router-dom'
 import { EXPERIMENTS } from '../config/app'
+import ExperimentCardView from '../components/ExperimentCardView'
 import { useT } from '../i18n/useLang'
 import NotebookExample from '../components/NotebookExample'
 
@@ -31,7 +32,7 @@ export default function Home() {
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-soft">{t('home.sub')}</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
-              to="/lab/titration"
+              to="/labs"
               className="rounded-full bg-ink px-6 py-3 font-semibold text-white shadow hover:bg-ink/90"
             >
               {t('home.cta')}
@@ -71,36 +72,17 @@ export default function Home() {
       <section className="mx-auto max-w-7xl px-4 py-14 md:px-8">
         <Label>{t('home.experiments.label')}</Label>
         <h2 className="mt-4 text-3xl font-bold tracking-tight text-ink md:text-4xl">{t('home.experiments.title')}</h2>
-        <div className="mt-8 grid gap-4 md:grid-cols-2">
-          {EXPERIMENTS.map((exp) => (
-            <div
-              key={exp.id}
-              className={`flex flex-col justify-between gap-6 rounded-3xl p-6 ring-1 ring-line ${
-                exp.available ? 'bg-white shadow-sm' : 'bg-paper-2/60'
-              }`}
-            >
-              <div>
-                <div className="text-sm font-semibold text-gold">
-                  {t(`subject.${exp.subject}`)} · {t('home.form')} {exp.form}
-                </div>
-                <h3 className="mt-1 text-2xl font-bold text-ink">{t(`exp.${exp.id}.title`)}</h3>
-                <p className="mt-2 text-ink-soft">{t(`exp.${exp.id}.desc`)}</p>
-              </div>
-              {exp.available ? (
-                <Link
-                  to={`/lab/${exp.id}`}
-                  className="self-start rounded-full bg-ink px-5 py-2.5 font-semibold text-white hover:bg-ink/90"
-                >
-                  {t('home.start')} →
-                </Link>
-              ) : (
-                <span className="self-start rounded-full bg-white px-4 py-2 text-sm font-semibold text-ink-soft ring-1 ring-line">
-                  {t('home.comingSoon')}
-                </span>
-              )}
-            </div>
+        <div className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {EXPERIMENTS.slice(0, 3).map((exp) => (
+            <ExperimentCardView key={exp.id} exp={exp} />
           ))}
         </div>
+        <Link
+          to="/labs"
+          className="mt-6 inline-block rounded-full bg-white px-5 py-2.5 font-semibold text-ink ring-1 ring-line hover:bg-paper-2"
+        >
+          {t('home.viewAll')} →
+        </Link>
       </section>
 
       {/* Teachers */}

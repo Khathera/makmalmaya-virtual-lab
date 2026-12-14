@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from 'react-router-dom'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { APP_NAME } from '../config/app'
 import { useLangStore, useT } from '../i18n/useLang'
 import { useUi } from '../store/ui'
@@ -22,6 +22,7 @@ export default function Layout() {
   const toggleLang = useLangStore((s) => s.toggle)
   const { motionOff, largeText, toggleMotion, toggleLargeText } = useUi()
 
+  const location = useLocation()
   const linkClass = ({ isActive }: { isActive: boolean }) =>
     `rounded-full px-4 py-2 text-sm font-semibold transition ${
       isActive ? 'bg-ink text-white' : 'text-ink-soft hover:bg-white'
@@ -38,7 +39,7 @@ export default function Layout() {
 
           <nav className="order-3 flex w-full items-center gap-1 md:order-2 md:w-auto">
             <NavLink to="/" end className={linkClass}>{t('nav.home')}</NavLink>
-            <NavLink to="/lab/titration" className={linkClass}>{t('nav.lab')}</NavLink>
+            <NavLink to="/labs" className={({ isActive }) => linkClass({ isActive: isActive || location.pathname.startsWith('/lab/') })}>{t('nav.lab')}</NavLink>
             <NavLink to="/report" className={linkClass}>{t('nav.report')}</NavLink>
           </nav>
 
