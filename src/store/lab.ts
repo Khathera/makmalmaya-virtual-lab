@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { TITRATION } from '../config/titration'
+import { makeSample, SAMPLE, TITRATION } from '../config/titration'
 import { stoppedEarly } from '../sim/diagnosis'
 import { detectMistakes, type MistakeId } from '../sim/errors'
 import type { EyePosition } from '../sim/reading'
@@ -94,6 +94,8 @@ interface LabState {
   swirl: () => void
   tick: (dt: number) => void
   resetTrial: () => void
+  /** start the whole lab again with a new unknown sample */
+  resetAll: () => void
   dismissAlert: (id: number) => void
   pushAlert: (type: AlertType, detail?: string) => void
   recordReading: (rec: RecordedReading) => void
@@ -221,6 +223,32 @@ export const useLab = create<LabState>((set, get) => ({
       alerts: [],
       held: null,
     })),
+
+  resetAll: () => {
+    Object.assign(SAMPLE, makeSample())
+    set({
+      prep: 'empty',
+      alkaliFill: 0,
+      indicatorFill: 0,
+      reading: 0,
+      flow: 'closed',
+      curve: startCurve(),
+      swirlAt: 0,
+      addedSinceSwirl: 0,
+      mistakes: [],
+      alerts: [],
+      trialNo: 0,
+      initial: null,
+      final: null,
+      results: [],
+      showTrue: false,
+      view: 'bench',
+      held: null,
+      notice: null,
+      answerViewed: false,
+      startedAt: Date.now(),
+    })
+  },
 
   dismissAlert: (id) => set((s) => ({ alerts: s.alerts.filter((a) => a.id !== id) })),
   pushAlert: (type, detail) => set((s) => ({ alerts: [...s.alerts, { id: ++alertSeq, type, detail }] })),

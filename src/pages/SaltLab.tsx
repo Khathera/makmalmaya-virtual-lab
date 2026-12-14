@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { useT } from '../i18n/useLang'
 import { useSalt, type SaltView } from '../store/salt'
 import LabBackBar, { LabBackButton } from '../components/LabBackBar'
-import { CameraMenu, DrawerButtons, IntroCard, LabDrawer, StatusChip, ZoomPad } from '../components/LabChrome'
+import { CameraMenu, DrawerButtons, IntroCard, LabDrawer, RestartButton, StatusChip, ZoomPad } from '../components/LabChrome'
 import { Alert } from '../components/lab/MistakeAlerts'
 import { GogglesView } from '../components/alkali/GogglesOverlay'
 import SaltNotebook, { SaltGuide } from '../components/salt/SaltNotebook'
@@ -91,6 +91,7 @@ export default function SaltLab() {
   const goggles = useSalt((s) => s.goggles)
   const putOnAt = useSalt((s) => s.gogglesPutOnAt)
   const toggleGoggles = useSalt((s) => s.toggleGoggles)
+  const resetAll = useSalt((s) => s.resetAll)
   const notebookCount = useSalt((s) => Object.values(s.notebook).filter((r) => r?.few).length)
 
   const views: { id: SaltView; label: string }[] = [
@@ -123,7 +124,8 @@ export default function SaltLab() {
               resultsLabel={t('sl.notebook')}
             />
           </div>
-          <div className={`pointer-events-auto ${panelOpen ? 'max-lg:hidden' : ''}`}>
+          <div className={`pointer-events-auto flex gap-2 ${panelOpen ? 'max-lg:hidden' : ''}`}>
+            <RestartButton onRestart={resetAll} question={t('sl.restart.q')} />
             <CameraMenu views={views} view={view} onView={setView} showLabels={showLabels} onToggleLabels={toggleLabels} />
           </div>
         </div>

@@ -378,7 +378,7 @@ export const useAlkali = create<AlkaliState>((set, get) => ({
 
   resetAll: () => {
     if (get().reacting) return
-    set({ ...initialRun, view: 'overview' })
+    set({ ...initialRun, view: 'overview', startedAt: Date.now() })
   },
 
   /* ---------- hands-on actions ---------- */

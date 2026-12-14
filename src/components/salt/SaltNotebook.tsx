@@ -162,6 +162,12 @@ function SolvedCard() {
         {t('sl.itWas')} <span className="text-lg">{ION_LABEL[ion]}</span> · {t(`sl.ion.${ion}`)}
       </p>
       <p className="mt-2 text-sm leading-relaxed text-ink">{t(`sl.fact.${ion}`)}</p>
+      <button
+        onClick={useSalt.getState().resetAll}
+        className="mt-3 min-h-10 rounded-full bg-ink px-4 text-sm font-semibold text-white hover:bg-ink/90"
+      >
+        {t('sl.newCase')}
+      </button>
     </div>
   )
 }

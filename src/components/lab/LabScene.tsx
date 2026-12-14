@@ -1,3 +1,4 @@
+import { LabLabel } from '../alkali/AlkaliInteract'
 import { ContactShadows, OrbitControls } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useRef, useState } from 'react'
@@ -6,7 +7,7 @@ import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import { LAYOUT, readingToY } from '../../config/titration'
 import { useT } from '../../i18n/useLang'
 import { useLab, type CameraView } from '../../store/lab'
-import { Bench, Burette, RetortStand, Tag } from './Apparatus'
+import { Bench, Burette, RetortStand } from './Apparatus'
 import { Drops, Flask, SimDriver } from './Dynamics'
 import { labCamera } from './cameraBridge'
 import {
@@ -147,7 +148,7 @@ function Labels() {
     <group>
       {LABELS.map((l) => (
         <group key={l.key}>
-          <Tag position={l.pos}>{t(l.key)}</Tag>
+          <LabLabel position={l.pos}>{t(l.key)}</LabLabel>
         </group>
       ))}
     </group>

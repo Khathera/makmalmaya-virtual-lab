@@ -321,3 +321,59 @@ export function StatusChip({ text, action }: { text: string; action?: { label: s
     </div>
   )
 }
+
+/* ---------- Restart (asks first, so nobody loses their work by accident) ---------- */
+
+export function RestartButton({ onRestart, question }: { onRestart: () => void; question: string }) {
+  const t = useT()
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const close = (e: PointerEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false)
+    }
+    window.addEventListener('pointerdown', close)
+    return () => window.removeEventListener('pointerdown', close)
+  }, [open])
+  return (
+    <div ref={ref} className="relative">
+      <button
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-label={t('lab.restart')}
+        title={t('lab.restart')}
+        className="flex h-10 items-center gap-1.5 rounded-full bg-white/95 px-3 text-sm font-semibold text-ink shadow-sm ring-1 ring-line hover:bg-white"
+      >
+        <Icon name="restart" className="h-[18px] w-[18px]" />
+        <span className="hidden xl:inline">{t('lab.restart')}</span>
+      </button>
+      {open && (
+        <div
+          role="dialog"
+          aria-label={t('lab.restart')}
+          className="absolute top-12 right-0 z-30 w-64 rounded-2xl bg-white p-4 shadow-[0_14px_30px_-12px_rgba(31,37,71,0.45)] ring-1 ring-line"
+        >
+          <p className="text-sm leading-snug text-ink">{question}</p>
+          <div className="mt-3 flex gap-2">
+            <button
+              onClick={() => {
+                setOpen(false)
+                onRestart()
+              }}
+              className="min-h-10 rounded-full bg-ink px-4 text-sm font-semibold text-white hover:bg-ink/90"
+            >
+              {t('lab.restart.yes')}
+            </button>
+            <button
+              onClick={() => setOpen(false)}
+              className="min-h-10 rounded-full px-4 text-sm font-semibold text-ink ring-1 ring-line hover:bg-paper"
+            >
+              {t('lab.restart.no')}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}

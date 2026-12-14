@@ -6,7 +6,6 @@ import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import { useT } from '../../i18n/useLang'
 import { unlockAudio } from '../../sim/sound'
 import { useAlkali, type AlkaliView } from '../../store/alkali'
-import { Tag } from '../lab/Apparatus'
 import { LiveWater, OilStains, WaterTag } from './AlkaliDynamics'
 import {
   CursorTracker,
@@ -19,6 +18,7 @@ import {
   HandsTargets,
   HandsTile,
   HeldTool,
+  LabLabel,
 } from './AlkaliInteract'
 import Reaction from './ReactionFx'
 import {
@@ -188,7 +188,7 @@ function Labels() {
     <group>
       {LABELS.filter((l) => !(wearing && l.key === 'ak.part.goggles')).map((l) => (
         <group key={l.key}>
-          <Tag position={l.pos}>{t(l.key)}</Tag>
+          <LabLabel position={l.pos}>{t(l.key)}</LabLabel>
         </group>
       ))}
     </group>

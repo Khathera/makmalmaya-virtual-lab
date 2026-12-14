@@ -7,8 +7,7 @@ import { useT } from '../../i18n/useLang'
 import { appearance, type Reagent } from '../../sim/salt'
 import { TUBE_COUNT, tubeVolume, useSalt, type SaltHeld, type SaltView } from '../../store/salt'
 import { AlkaliBench, Goggles } from '../alkali/AlkaliApparatus'
-import { HoverRing, useInteractive } from '../alkali/AlkaliInteract'
-import { Tag } from '../lab/Apparatus'
+import { HoverRing, LabLabel, useInteractive } from '../alkali/AlkaliInteract'
 
 /* =====================================================================
    Layout (scene units, bench top y = 0)
@@ -645,7 +644,7 @@ function Labels() {
     <group>
       {LABELS.map((l) => (
         <group key={l.key}>
-          <Tag position={l.pos}>{t(l.key)}</Tag>
+          <LabLabel position={l.pos}>{t(l.key)}</LabLabel>
         </group>
       ))}
     </group>

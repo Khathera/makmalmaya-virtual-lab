@@ -1,3 +1,4 @@
+import { RestartButton } from '../components/LabChrome'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import Icon from '../components/Icon'
 import { useT } from '../i18n/useLang'
@@ -196,6 +197,7 @@ export default function AlkaliLab() {
             <GuideButton />
           </div>
           <div className={`pointer-events-auto flex gap-2 ${panelOpen ? 'max-lg:hidden' : ''}`}>
+            <RestartButton onRestart={() => useAlkali.getState().resetAll()} question={t('ak.restart.q')} />
             <CameraMenu />
             <SoundButton />
           </div>

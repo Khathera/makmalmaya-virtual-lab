@@ -18,7 +18,7 @@ export const TITRATION = {
  * concentration (0.080–0.120 mol dm⁻³, never exactly 0.100), so every student has their
  * own end point and has to calculate the concentration themselves.
  */
-function makeSample() {
+export function makeSample() {
   let milli = 80 + Math.floor(Math.random() * 41) // 80..120 → 0.080..0.120
   if (milli === 100) milli = 104
   const letter = 'ABCDEFGHJK'[Math.floor(Math.random() * 10)]

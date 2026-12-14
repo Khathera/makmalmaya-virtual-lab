@@ -695,5 +695,12 @@
   "sl.conc.incomplete": "Ujian belum selesai, jadi kation belum dapat dikenal pasti.",
   "sl.perf.case": "Kod kes",
   "sl.perf.answer": "Jawapan saya",
-  "sl.perf.guesses": "Jawapan dicuba"
+  "sl.perf.guesses": "Jawapan dicuba",
+  "lab.restart": "Mula semula",
+  "lab.restart.yes": "Mula semula",
+  "lab.restart.no": "Batal",
+  "sl.restart.q": "Mula semula dengan kes baharu? Tabung dan buku nota anda akan dikosongkan.",
+  "tt.restart.q": "Mula semula dengan sampel NaOH baharu? Semua percubaan anda akan dikosongkan.",
+  "ak.restart.q": "Mula semula? Air, logam dan semua keputusan anda akan dikosongkan.",
+  "sl.newCase": "Cuba kes baharu"
 }

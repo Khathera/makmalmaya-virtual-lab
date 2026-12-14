@@ -695,5 +695,12 @@
   "sl.conc.incomplete": "The tests are not finished, so the cation could not be identified yet.",
   "sl.perf.case": "Case code",
   "sl.perf.answer": "My answer",
-  "sl.perf.guesses": "Answers tried"
+  "sl.perf.guesses": "Answers tried",
+  "lab.restart": "Restart",
+  "lab.restart.yes": "Start over",
+  "lab.restart.no": "Cancel",
+  "sl.restart.q": "Start over with a new case? Your tubes and notebook will be cleared.",
+  "tt.restart.q": "Start over with a new unknown NaOH sample? All your trials will be cleared.",
+  "ak.restart.q": "Start over? The water, metals and all your results will be cleared.",
+  "sl.newCase": "Try a new case"
 }

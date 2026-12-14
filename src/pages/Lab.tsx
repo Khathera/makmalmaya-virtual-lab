@@ -11,7 +11,7 @@ import LabBackBar, { LabBackButton } from '../components/LabBackBar'
 import GuideBar from '../components/lab/GuideBar'
 import ResultsTable from '../components/lab/ResultsTable'
 import { ConcordanceCard, DiagnosisPanel } from '../components/lab/DiagnosisPanel'
-import { CameraMenu, DrawerButtons, IntroCard, LabDrawer, StatusChip, ZoomPad } from '../components/LabChrome'
+import { CameraMenu, DrawerButtons, IntroCard, LabDrawer, RestartButton, StatusChip, ZoomPad } from '../components/LabChrome'
 
 const LabScene = lazy(() => import('../components/lab/LabScene'))
 const PhGraph = lazy(() => import('../components/lab/PhGraph'))
@@ -166,7 +166,8 @@ export default function Lab() {
             <LabBackButton />
             <DrawerButtons open={panelOpen} tab={panelTab} count={count} onToggle={onToggle} />
           </div>
-          <div className={`pointer-events-auto ${panelOpen ? 'max-lg:hidden' : ''}`}>
+          <div className={`pointer-events-auto flex gap-2 ${panelOpen ? 'max-lg:hidden' : ''}`}>
+            <RestartButton onRestart={() => useLab.getState().resetAll()} question={t('tt.restart.q')} />
             <CameraMenu views={views} view={view} onView={setView} showLabels={showLabels} onToggleLabels={toggleLabels} />
           </div>
         </div>

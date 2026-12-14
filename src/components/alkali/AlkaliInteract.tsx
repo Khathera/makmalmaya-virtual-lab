@@ -1,3 +1,4 @@
+import { create } from 'zustand'
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
@@ -79,6 +80,17 @@ export function useInteractive(enabled: boolean, onClick?: () => void) {
 }
 
 /** Glowing gold ring on the bench + a hint label, shown while hovering something you can use. */
+/** Where on the bench the pointer is hovering something usable (x, z), so fixed labels there can step aside. */
+export const useHoverSpot = create<{ spot: { x: number; z: number; id: number } | null }>(() => ({ spot: null }))
+let spotSeq = 0
+
+/** A "show all labels" name tag that hides while the same object shows its hover hint (no double names). */
+export function LabLabel({ position, children }: { position: [number, number, number]; children: React.ReactNode }) {
+  const near = useHoverSpot((s) => !!s.spot && Math.hypot(s.spot.x - position[0], s.spot.z - position[2]) < 1.0)
+  if (near) return null
+  return <Tag position={position}>{children}</Tag>
+}
+
 export function HoverRing({
   show,
   x,
@@ -95,6 +107,14 @@ export function HoverRing({
   labelY?: number
 }) {
   const ring = useRef<THREE.Mesh>(null)
+  useEffect(() => {
+    if (!show) return
+    const id = ++spotSeq
+    useHoverSpot.setState({ spot: { x, z, id } })
+    return () => {
+      if (useHoverSpot.getState().spot?.id === id) useHoverSpot.setState({ spot: null })
+    }
+  }, [show, x, z])
   useFrame(({ clock }) => {
     if (ring.current) ring.current.scale.setScalar(1 + Math.sin(clock.elapsedTime * 6) * 0.04)
   })
