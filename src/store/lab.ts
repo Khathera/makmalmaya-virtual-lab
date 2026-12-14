@@ -5,7 +5,10 @@ import { detectMistakes, type MistakeId } from '../sim/errors'
 import type { EyePosition } from '../sim/reading'
 import { FLOW_RATE, phAfter, type Flow } from '../sim/titration'
 
-export type CameraView = 'overview' | 'burette' | 'flask' | 'free'
+export type CameraView = 'overview' | 'burette' | 'flask' | 'bench' | 'free'
+
+/** Hands-on: what the student is holding. */
+export type TitHeld = 'pipette' | 'pipetteFull' | 'dropper' | null
 
 /** Preparing the flask: empty → alkali pipetted in → indicator added (ready to titrate). */
 export type Prep = 'empty' | 'alkali' | 'ready'
@@ -69,6 +72,17 @@ interface LabState {
   /** Bumped by the ▲/▼ buttons; the scene moves the view up/down by dy once */
   panRequest: { dy: number; id: number }
 
+  /** hands-on */
+  held: TitHeld
+  /** a short hint shown for a few seconds (e.g. "Record the initial reading first") */
+  notice: { key: string; at: number } | null
+  panelOpen: boolean
+  panelTab: 'guide' | 'results'
+  hold: (h: TitHeld) => void
+  fillPipette: () => void
+  notify: (key: string) => void
+  togglePanel: (open?: boolean, tab?: 'guide' | 'results') => void
+
   addAlkali: () => void
   addIndicator: () => void
   setFlow: (f: Flow) => void
@@ -109,10 +123,25 @@ export const useLab = create<LabState>((set, get) => ({
   results: [],
   showTrue: false,
 
-  view: 'overview',
-  showLabels: true,
+  view: 'bench',
+  showLabels: false,
   zoomRequest: { factor: 1, id: 0 },
   panRequest: { dy: 0, id: 0 },
+
+  held: null,
+  notice: null,
+  panelOpen: false,
+  panelTab: 'guide',
+  hold: (h) => set({ held: h }),
+  fillPipette: () => {
+    if (get().held === 'pipette') set({ held: 'pipetteFull' })
+  },
+  notify: (key) => set({ notice: { key, at: Date.now() } }),
+  togglePanel: (open, tab) =>
+    set((s) => ({
+      panelOpen: open ?? (tab && tab !== s.panelTab ? true : !s.panelOpen),
+      panelTab: tab ?? s.panelTab,
+    })),
 
   addAlkali: () => {
     if (get().prep === 'empty') set({ prep: 'alkali', alkaliFill: 0.0001 })
@@ -182,6 +211,7 @@ export const useLab = create<LabState>((set, get) => ({
       swirlAt: 0,
       mistakes: [],
       alerts: [],
+      held: null,
     })),
 
   dismissAlert: (id) => set((s) => ({ alerts: s.alerts.filter((a) => a.id !== id) })),

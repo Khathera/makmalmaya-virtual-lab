@@ -9,9 +9,31 @@ import { useLab, type CameraView } from '../../store/lab'
 import { Bench, Burette, RetortStand, Tag } from './Apparatus'
 import { Drops, Flask, SimDriver } from './Dynamics'
 import { labCamera } from './cameraBridge'
+import {
+  BenchPipette,
+  BuretteTarget,
+  FlaskTarget,
+  HandTracker,
+  HeldItem,
+  IndicatorBottle,
+  NaohBeaker,
+  NoticeTimer,
+  TapTarget,
+} from './TitrationInteract'
 
-/** Camera position + look-at point for each preset view. */
-function viewTarget(view: CameraView, reading: number) {
+/**
+ * Camera position + look-at point for each preset view.
+ * On narrow (portrait) screens the camera steps back so things still fit (aspect = width / height).
+ */
+function viewTarget(view: CameraView, reading: number, aspect = 1.6) {
+  const base = baseView(view, reading)
+  const wide = view === 'overview' || view === 'bench'
+  const k = THREE.MathUtils.clamp((wide ? 1.4 : 1.1) / aspect, 1, wide ? 2.2 : 1.5)
+  if (k === 1) return base
+  return { pos: base.look.clone().add(base.pos.clone().sub(base.look).multiplyScalar(k)), look: base.look }
+}
+
+function baseView(view: CameraView, reading: number) {
   const levelY = readingToY(reading)
   switch (view) {
     case 'burette':
@@ -19,6 +41,9 @@ function viewTarget(view: CameraView, reading: number) {
       return { pos: new THREE.Vector3(0, levelY, 1.35), look: new THREE.Vector3(0, levelY, 0) }
     case 'flask':
       return { pos: new THREE.Vector3(1.4, 2.4, 4.4), look: new THREE.Vector3(0, 1.0, 0) }
+    case 'bench':
+      // flask, NaOH beaker, pipette and indicator together (for preparing the flask)
+      return { pos: new THREE.Vector3(0.6, 4.2, 7.4), look: new THREE.Vector3(0.1, 0.7, 0.6) }
     default:
       return { pos: new THREE.Vector3(6.4, 6.6, 12.2), look: new THREE.Vector3(0, 4.0, 0) }
   }
@@ -29,7 +54,7 @@ function CameraRig({ controls }: { controls: React.RefObject<OrbitControlsImpl |
   const view = useLab((s) => s.view)
   const reading = useLab((s) => s.reading)
   const setView = useLab((s) => s.setView)
-  const { camera } = useThree()
+  const { camera, size } = useThree()
   const flying = useRef(false)
 
   useEffect(() => {
@@ -38,7 +63,7 @@ function CameraRig({ controls }: { controls: React.RefObject<OrbitControlsImpl |
 
   useFrame((_, dt) => {
     if (!flying.current || view === 'free' || !controls.current) return
-    const { pos, look } = viewTarget(view, reading)
+    const { pos, look } = viewTarget(view, reading, size.width / Math.max(1, size.height))
     const k = 1 - Math.exp(-dt * 4)
     camera.position.lerp(pos, k)
     controls.current.target.lerp(look, k)
@@ -148,12 +173,32 @@ function CameraBridge() {
   return null
 }
 
+/** Test helper: where a 3D point is on the screen (used by automated checks only). */
+function ScreenProbe() {
+  const { camera, gl } = useThree()
+  useEffect(() => {
+    const w = window as unknown as { __ttScreen?: (x: number, y: number, z: number) => [number, number] }
+    w.__ttScreen = (x, y, z) => {
+      const v = new THREE.Vector3(x, y, z).project(camera)
+      const r = gl.domElement.getBoundingClientRect()
+      return [r.left + ((v.x + 1) / 2) * r.width, r.top + ((1 - v.y) / 2) * r.height]
+    }
+    return () => {
+      delete w.__ttScreen
+    }
+  }, [camera, gl])
+  return null
+}
+
 /** Points the controls at the start view once, on mount. */
 function InitTarget({ controls }: { controls: React.RefObject<OrbitControlsImpl | null> }) {
+  const { size } = useThree()
   useEffect(() => {
     const c = controls.current
     if (!c) return
-    c.target.copy(viewTarget('overview', 0).look)
+    const v = viewTarget('bench', 0, size.width / Math.max(1, size.height))
+    c.target.copy(v.look)
+    c.object.position.copy(v.pos)
     c.update()
   }, [controls])
   return null
@@ -161,7 +206,7 @@ function InitTarget({ controls }: { controls: React.RefObject<OrbitControlsImpl 
 
 export default function LabScene() {
   const controls = useRef<OrbitControlsImpl | null>(null)
-  const start = viewTarget('overview', 0)
+  const start = viewTarget('bench', 0)
 
   // Plain wheel slides the view up/down the burette; Ctrl/⌘ + wheel (or trackpad pinch) zooms
   const wrap = useRef<HTMLDivElement>(null)
@@ -190,7 +235,7 @@ export default function LabScene() {
       gl={{ antialias: true }}
     >
       <color attach="background" args={['#f5f1ea']} />
-      <fog attach="fog" args={['#f5f1ea', 18, 34]} />
+      <fog attach="fog" args={['#f5f1ea', 30, 60]} />
 
       <ambientLight intensity={0.75} />
       <directionalLight
@@ -207,6 +252,15 @@ export default function LabScene() {
       <Flask />
       <Drops />
       <LiveBurette />
+      <BenchPipette />
+      <NaohBeaker />
+      <IndicatorBottle />
+      <FlaskTarget />
+      <TapTarget />
+      <BuretteTarget />
+      <HeldItem />
+      <HandTracker />
+      <NoticeTimer />
       <ContactShadows position={[0, 0.005, 0]} scale={10} blur={2.4} opacity={0.35} far={4} frames={1} />
       <Labels />
 
@@ -215,7 +269,7 @@ export default function LabScene() {
         makeDefault
         enableDamping
         minDistance={0.8}
-        maxDistance={16}
+        maxDistance={32}
         minPolarAngle={0.15}
         maxPolarAngle={Math.PI / 2 - 0.04}
       />
@@ -223,6 +277,7 @@ export default function LabScene() {
       <ZoomHandler controls={controls} />
       <InitTarget controls={controls} />
       <CameraBridge />
+      <ScreenProbe />
     </Canvas>
     </div>
   )

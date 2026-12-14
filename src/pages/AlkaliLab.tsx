@@ -195,7 +195,7 @@ export default function AlkaliLab() {
             <LabBackButton />
             <GuideButton />
           </div>
-          <div className="pointer-events-auto flex gap-2">
+          <div className={`pointer-events-auto flex gap-2 ${panelOpen ? 'max-lg:hidden' : ''}`}>
             <CameraMenu />
             <SoundButton />
           </div>

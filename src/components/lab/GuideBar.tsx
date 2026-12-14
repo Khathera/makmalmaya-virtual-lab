@@ -7,7 +7,7 @@ import { useLab } from '../../store/lab'
 const STEPS = ['prep', 'initial', 'titrate', 'final', 'repeat'] as const
 
 /** "What to do next" bar: shows the real titration order and highlights the current step. */
-export default function GuideBar() {
+export default function GuideBar({ compact = false }: { compact?: boolean }) {
   const t = useT()
   const prep = useLab((s) => s.prep)
   const initial = useLab((s) => s.initial)
@@ -33,7 +33,7 @@ export default function GuideBar() {
   if (step === 'repeat') tip = conc.concordant ? t('guide.repeat.done') : t('guide.repeat.tip')
 
   return (
-    <div className="rounded-3xl bg-white px-4 py-3 ring-1 ring-line lg:col-span-2">
+    <div className={`rounded-3xl bg-white ring-1 ring-line ${compact ? 'px-3 py-2.5' : 'px-4 py-3 lg:col-span-2'}`}>
       <ol className="relative flex items-center gap-1 overflow-x-auto pb-1" aria-label={t('guide.label')}>
         {STEPS.map((s, i) => {
           const done = i < current || (i === 4 && conc.concordant)
@@ -68,7 +68,7 @@ export default function GuideBar() {
         <p className="font-pen text-xl leading-snug font-semibold text-[#24408e]">→ {tip}</p>
         {step === 'repeat' && conc.concordant && (
           <Link to="/report" className="rounded-full bg-gold px-3 py-1 text-sm font-semibold text-white hover:bg-gold/90">
-            📄 {t('read.viewReport')}
+            {t('read.viewReport')} →
           </Link>
         )}
       </div>

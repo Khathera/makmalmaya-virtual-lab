@@ -126,7 +126,7 @@ function TapControls() {
           onClick={swirl}
           className="min-h-11 rounded-full bg-pink/60 px-4 font-semibold text-ink ring-1 ring-pink hover:bg-pink"
         >
-          ↻ {t('ctl.swirl')}
+          {t('ctl.swirl')}
         </button>
         <button
           onClick={resetTrial}

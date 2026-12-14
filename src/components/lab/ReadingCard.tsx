@@ -4,6 +4,26 @@ import { takeReading } from '../../sim/reading'
 import { useLab } from '../../store/lab'
 import { labCamera } from './cameraBridge'
 
+/**
+ * Record the initial or final reading from where the student's "eye" (the camera) is.
+ * Used by the 3D burette (click it) and the Guide button. Returns false if nothing was recorded.
+ */
+export function recordFromEye(): boolean {
+  const s = useLab.getState()
+  const cam = labCamera.current
+  if (!cam) return false
+  const canInitial = s.prep === 'ready' && !s.initial
+  const canFinal = !!s.initial && !s.final && s.flow === 'closed' && s.reading > 0
+  if (!canInitial && !canFinal) return false
+  const res = takeReading(s.reading, cam.position)
+  if (res.status === 'tooFar') {
+    s.pushAlert('tooFar')
+    return false
+  }
+  s.recordReading({ value: res.value, trueValue: res.trueValue, eye: res.eye })
+  return true
+}
+
 /** Record the initial / final burette reading from where the student's "eye" (camera) is. */
 export default function ReadingCard() {
   const t = useT()
@@ -15,8 +35,6 @@ export default function ReadingCard() {
   const trialNo = useLab((s) => s.trialNo)
   const showTrue = useLab((s) => s.showTrue)
   const toggleShowTrue = useLab((s) => s.toggleShowTrue)
-  const recordReading = useLab((s) => s.recordReading)
-  const pushAlert = useLab((s) => s.pushAlert)
   const setView = useLab((s) => s.setView)
 
   const trialName = trialNo === 0 ? t('trial.rough') : `${t('trial.trial')} ${trialNo}`
@@ -24,16 +42,7 @@ export default function ReadingCard() {
   const canRecordFinal = !!initial && !final && flow === 'closed' && reading > 0
   const waitingToPour = !!initial && !final && reading === 0
 
-  const record = () => {
-    const cam = labCamera.current
-    if (!cam) return
-    const res = takeReading(reading, cam.position)
-    if (res.status === 'tooFar') {
-      pushAlert('tooFar')
-      return
-    }
-    recordReading({ value: res.value, trueValue: res.trueValue, eye: res.eye })
-  }
+  const record = () => void recordFromEye()
 
   let instruction = t('read.prepFirst')
   if (canRecordInitial) instruction = t('read.recordInitial')
@@ -70,14 +79,14 @@ export default function ReadingCard() {
             onClick={record}
             className="min-h-11 rounded-full bg-ink px-4 text-sm font-semibold text-white hover:bg-ink/90"
           >
-            ✎ {canRecordInitial ? t('read.btnInitial') : t('read.btnFinal')}
+            {canRecordInitial ? t('read.btnInitial') : t('read.btnFinal')}
           </button>
           <button
             onClick={() => setView('burette')}
             className="min-h-11 rounded-full bg-white px-3 text-sm font-semibold text-ink ring-1 ring-line hover:bg-paper"
             title={t('read.eyeLevelTip')}
           >
-            👁 {t('read.eyeLevel')}
+            {t('read.eyeLevel')}
           </button>
         </div>
       )}
@@ -87,7 +96,7 @@ export default function ReadingCard() {
           to="/report"
           className="mt-3 flex min-h-11 items-center justify-center rounded-full bg-gold px-4 text-sm font-semibold text-white hover:bg-gold/90"
         >
-          📄 {t('read.viewReport')}
+          {t('read.viewReport')} →
         </Link>
       )}
 
