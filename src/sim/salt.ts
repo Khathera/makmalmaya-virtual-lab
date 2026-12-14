@@ -136,7 +136,7 @@ export function stillPossible(nb: Notebook): Ion[] {
       if (!rec) return true
       const tr = TRUTH[ion][r]
       if (rec.few && rec.few !== tr.few) return false
-      if (r !== 'KI' && rec.excess && tr.few !== 'none' && rec.excess !== tr.excess) return false
+      if (r !== 'KI' && rec.excess && rec.excess !== tr.excess) return false
       return true
     }),
   )
@@ -146,7 +146,7 @@ export function stillPossible(nb: Notebook): Ion[] {
 export function recordCorrect(ion: Ion, r: Reagent, rec: Record_): boolean {
   const tr = TRUTH[ion][r]
   if (rec.few && rec.few !== tr.few) return false
-  if (r !== 'KI' && rec.excess && tr.few !== 'none' && rec.excess !== tr.excess) return false
+  if (r !== 'KI' && rec.excess && rec.excess !== tr.excess) return false
   return true
 }
 
