@@ -209,5 +209,6 @@
   "guide.titrate.tip": "Swirl as you go. Switch to drop by drop when the pink starts to fade, and close the tap when it just disappears.",
   "guide.final.tip": "Tap closed. Go to “Eye level” and record the final reading.",
   "guide.repeat.tip": "Start a new trial. Repeat until two accurate trials agree within 0.10 cm³.",
-  "guide.repeat.done": "Concordant results! Your lab report is ready."
+  "guide.repeat.done": "Concordant results! Your lab report is ready.",
+  "err.open": "Tap to read more"
 }

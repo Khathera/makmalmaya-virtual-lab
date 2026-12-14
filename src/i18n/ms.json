@@ -209,5 +209,6 @@
   "guide.titrate.tip": "Goncang sepanjang masa. Tukar kepada titis demi titis apabila warna merah jambu mula pudar, dan tutup pili apabila ia baru hilang.",
   "guide.final.tip": "Pili ditutup. Pergi ke “Paras mata” dan rekod bacaan akhir.",
   "guide.repeat.tip": "Mulakan percubaan baharu. Ulang sehingga dua percubaan tepat berbeza tidak lebih daripada 0.10 cm³.",
-  "guide.repeat.done": "Keputusan sepadan! Laporan amali anda sudah sedia."
+  "guide.repeat.done": "Keputusan sepadan! Laporan amali anda sudah sedia.",
+  "err.open": "Tekan untuk baca lagi"
 }

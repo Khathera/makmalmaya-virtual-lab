@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useT } from '../../i18n/useLang'
 import { useLab } from '../../store/lab'
 
@@ -10,8 +10,7 @@ function EyeDiagram({ eye }: { eye: 'above' | 'below' }) {
     { y: 66, key: 'below', ok: false },
   ]
   return (
-    <svg viewBox="0 0 150 80" className="mt-2 h-20 w-full max-w-[200px]" aria-hidden="true">
-      {/* burette tube with meniscus */}
+    <svg viewBox="0 0 150 80" className="mt-2 h-16 w-full max-w-[180px]" aria-hidden="true">
       <rect x="104" y="2" width="22" height="76" rx="4" fill="#eaf4fa" stroke="#1f2547" strokeWidth="1.5" />
       <rect x="105" y="40" width="20" height="37" fill="#cfe6f5" />
       <path d="M105 37 Q115 46 125 37" fill="#6f9cc0" />
@@ -34,39 +33,76 @@ function EyeDiagram({ eye }: { eye: 'above' | 'below' }) {
   )
 }
 
-/** Red-pen style pop-up that appears the moment the Error Engine spots a mistake. */
-function Alert({ id, type, detail }: { id: number; type: string; detail?: string }) {
+const isWide = () => typeof window !== 'undefined' && !!window.matchMedia?.('(min-width: 768px)').matches
+
+/**
+ * Red-pen alert for the latest mistake. Opens in full on bigger screens, then shrinks to a
+ * small tag after a few seconds so it never hides the burette. Tap the tag to open it again.
+ */
+function Alert({ id, type, detail, extra }: { id: number; type: string; detail?: string; extra: number }) {
   const t = useT()
   const dismiss = useLab((s) => s.dismissAlert)
+  const [open, setOpen] = useState(isWide)
 
+  // shrink after 4 s
   useEffect(() => {
-    const timer = setTimeout(() => dismiss(id), 12000)
+    if (!open) return
+    const timer = setTimeout(() => setOpen(false), 4000)
+    return () => clearTimeout(timer)
+  }, [open, id])
+
+  // remove the tag completely after 20 s
+  useEffect(() => {
+    const timer = setTimeout(() => dismiss(id), 20000)
     return () => clearTimeout(timer)
   }, [id, dismiss])
+
+  const close = (
+    <button
+      onClick={() => dismiss(id)}
+      className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-ink-soft hover:bg-paper"
+      aria-label={t('err.dismiss')}
+    >
+      ✕
+    </button>
+  )
+
+  if (!open) {
+    return (
+      <div
+        role="alert"
+        className="pointer-events-auto flex max-w-full items-center gap-1 rounded-full bg-[#fffdf8] py-1 pr-1 pl-3 shadow-md ring-2 ring-[#d8343f]/70"
+      >
+        <button
+          onClick={() => setOpen(true)}
+          className="min-w-0 truncate text-left font-pen text-lg leading-tight font-bold text-[#d8343f]"
+          title={t('err.open')}
+        >
+          ⚠ {t(`err.${type}.title`)}
+          {extra > 0 && <span className="ml-1 rounded-full bg-[#d8343f] px-1.5 font-sans text-xs text-white">+{extra}</span>}
+        </button>
+        {close}
+      </div>
+    )
+  }
 
   return (
     <div
       role="alert"
-      className="pointer-events-auto relative w-full max-w-sm rotate-[-0.6deg] rounded-xl bg-[#fffdf8] p-4 pr-10 shadow-[0_14px_30px_-12px_rgba(31,37,71,0.45)] ring-2 ring-[#d8343f]/70"
+      className="pointer-events-auto relative w-full rotate-[-0.6deg] rounded-xl bg-[#fffdf8] p-3 pr-9 shadow-[0_14px_30px_-12px_rgba(31,37,71,0.45)] ring-2 ring-[#d8343f]/70"
     >
-      <button
-        onClick={() => dismiss(id)}
-        className="absolute top-2 right-2 grid h-8 w-8 place-items-center rounded-full text-ink-soft hover:bg-paper"
-        aria-label={t('err.dismiss')}
-      >
-        ✕
-      </button>
-      <div className="font-pen text-2xl leading-tight font-bold text-[#d8343f]">{t(`err.${type}.title`)}</div>
-      <p className="mt-1 text-sm leading-snug text-ink">{t(`err.${type}.body`)}</p>
+      <div className="absolute top-1 right-1">{close}</div>
+      <div className="font-pen text-xl leading-tight font-bold text-[#d8343f]">{t(`err.${type}.title`)}</div>
+      <p className="mt-1 text-[13px] leading-snug text-ink">{t(`err.${type}.body`)}</p>
       {detail && type.startsWith('parallax') && (
-        <p className="mt-1 text-sm text-ink">
+        <p className="mt-1 text-[13px] text-ink">
           {t('err.parallax.youRead')} <b className="text-[#d8343f]">{detail.split('|')[0]} cm³</b> ·{' '}
           {t('err.parallax.trueWas')} <b>{detail.split('|')[1]} cm³</b>
         </p>
       )}
       {type === 'parallaxAbove' && <EyeDiagram eye="above" />}
       {type === 'parallaxBelow' && <EyeDiagram eye="below" />}
-      <p className="mt-2 font-pen text-lg leading-snug font-semibold text-[#24408e]">→ {t(`err.${type}.fix`)}</p>
+      <p className="mt-1.5 font-pen text-base leading-snug font-semibold text-[#24408e]">→ {t(`err.${type}.fix`)}</p>
     </div>
   )
 }
@@ -74,11 +110,11 @@ function Alert({ id, type, detail }: { id: number; type: string; detail?: string
 export default function MistakeAlerts() {
   const alerts = useLab((s) => s.alerts)
   if (alerts.length === 0) return null
+  const latest = alerts[alerts.length - 1]
   return (
-    <div className="pointer-events-none absolute inset-x-3 top-16 z-10 flex flex-col items-center gap-2 md:items-start">
-      {alerts.slice(-2).map((a) => (
-        <Alert key={a.id} id={a.id} type={a.type} detail={a.detail} />
-      ))}
+    // Left side only, and narrow, so the burette in the middle stays visible
+    <div className="pointer-events-none absolute top-24 left-3 z-10 w-[min(18rem,36%)] md:top-16">
+      <Alert key={latest.id} id={latest.id} type={latest.type} detail={latest.detail} extra={alerts.length - 1} />
     </div>
   )
 }
