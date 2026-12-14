@@ -181,7 +181,7 @@ export default function AlkaliLab() {
       <LabBackBar title={t('exp.alkali-metals.title')} subject={`${t('subject.chemistry')} · ${t('home.form')} 4`} />
 
       {/* The lab itself: only the bench and a few quiet controls */}
-      <section className="relative h-[74vh] min-h-[460px] overflow-hidden rounded-3xl ring-1 ring-line lg:h-[calc(100vh-9.5rem)]">
+      <section className="relative isolate h-[74vh] min-h-[460px] overflow-hidden rounded-3xl ring-1 ring-line lg:h-[calc(100vh-9.5rem)]">
         <Suspense fallback={<Loading />}>
           <AlkaliScene />
         </Suspense>

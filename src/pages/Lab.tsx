@@ -105,7 +105,7 @@ export default function Lab() {
       <GuideBar />
 
       {/* 3D lab */}
-      <section className="relative h-[62vh] min-h-[420px] overflow-hidden rounded-3xl ring-1 ring-line lg:h-[calc(100vh-15rem)]">
+      <section className="relative isolate h-[62vh] min-h-[420px] overflow-hidden rounded-3xl ring-1 ring-line lg:h-[calc(100vh-15rem)]">
         <Suspense fallback={<Loading />}>
           <LabScene />
         </Suspense>

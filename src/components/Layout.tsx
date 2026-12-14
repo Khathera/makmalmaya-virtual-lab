@@ -30,7 +30,7 @@ export default function Layout() {
 
   return (
     <div className="flex min-h-full flex-col">
-      <header className="sticky top-0 z-20 print:hidden border-b border-line/70 bg-paper/90 backdrop-blur">
+      <header className="sticky top-0 z-40 print:hidden border-b border-line/70 bg-paper/90 backdrop-blur">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 md:px-8">
           <NavLink to="/" className="flex items-center gap-2">
             <Logo />
