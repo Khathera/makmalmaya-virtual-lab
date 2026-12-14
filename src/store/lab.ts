@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { TITRATION } from '../config/titration'
+import { detectMistakes, type MistakeId } from '../sim/errors'
 import { FLOW_RATE, phAfter, type Flow } from '../sim/titration'
 
 export type CameraView = 'overview' | 'burette' | 'flask' | 'free'
@@ -26,6 +27,11 @@ interface LabState {
   swirlAt: number
   addedSinceSwirl: number
 
+  /** Mistakes made in this trial (Real-World Error Engine) */
+  mistakes: MistakeId[]
+  /** Pop-up alerts waiting to be read */
+  alerts: { id: number; type: MistakeId }[]
+
   view: CameraView
   showLabels: boolean
   /** Bumped by the ＋/－ buttons; the scene zooms by this factor once */
@@ -39,11 +45,14 @@ interface LabState {
   swirl: () => void
   tick: (dt: number) => void
   resetTrial: () => void
+  dismissAlert: (id: number) => void
   setView: (v: CameraView) => void
   toggleLabels: () => void
   zoom: (factor: number) => void
   pan: (dy: number) => void
 }
+
+let alertSeq = 0
 
 const startCurve = (): CurvePoint[] => [{ v: 0, pH: phAfter(0) }]
 
@@ -57,6 +66,9 @@ export const useLab = create<LabState>((set, get) => ({
   curve: startCurve(),
   swirlAt: 0,
   addedSinceSwirl: 0,
+
+  mistakes: [],
+  alerts: [],
 
   view: 'overview',
   showLabels: true,
@@ -92,9 +104,25 @@ export const useLab = create<LabState>((set, get) => ({
       return
     }
     const next = s.reading + added
+    const addedSinceSwirl = s.addedSinceSwirl + added
     const last = s.curve[s.curve.length - 1]
     const curve = next - last.v >= 0.05 ? [...s.curve, { v: next, pH: phAfter(next) }] : s.curve
-    set({ reading: next, curve, addedSinceSwirl: s.addedSinceSwirl + added })
+
+    // Real-World Error Engine
+    const found = detectMistakes({
+      prevReading: s.reading,
+      reading: next,
+      flow: s.flow,
+      addedSinceSwirl,
+      already: new Set(s.mistakes),
+    })
+    const extra = found.length
+      ? {
+          mistakes: [...s.mistakes, ...found],
+          alerts: [...s.alerts, ...found.map((type) => ({ id: ++alertSeq, type }))],
+        }
+      : {}
+    set({ reading: next, curve, addedSinceSwirl, ...extra })
   },
 
   // A new trial uses a fresh, empty flask (and the burette is refilled to 0.00)
@@ -108,7 +136,11 @@ export const useLab = create<LabState>((set, get) => ({
       curve: startCurve(),
       addedSinceSwirl: 0,
       swirlAt: 0,
+      mistakes: [],
+      alerts: [],
     }),
+
+  dismissAlert: (id) => set((s) => ({ alerts: s.alerts.filter((a) => a.id !== id) })),
 
   setView: (view) => set({ view }),
   toggleLabels: () => set((s) => ({ showLabels: !s.showLabels })),

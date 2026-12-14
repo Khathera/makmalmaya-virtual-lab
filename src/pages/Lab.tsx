@@ -7,6 +7,7 @@ import { useLab, type CameraView } from '../store/lab'
 const LabScene = lazy(() => import('../components/lab/LabScene'))
 const PhGraph = lazy(() => import('../components/lab/PhGraph'))
 import Controls from '../components/lab/Controls'
+import MistakeAlerts from '../components/lab/MistakeAlerts'
 
 function Loading() {
   const t = useT()
@@ -105,6 +106,7 @@ export default function Lab() {
           <ViewButtons />
         </div>
         <ZoomButtons />
+        <MistakeAlerts />
         <p className="pointer-events-none absolute right-3 bottom-3 left-3 text-center text-xs text-ink-soft">
           {t('lab.hint')}
         </p>

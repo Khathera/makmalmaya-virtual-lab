@@ -1,5 +1,6 @@
 import { useT } from '../../i18n/useLang'
 import { flaskColor, phAfter, pinkness, type Flow } from '../../sim/titration'
+import { apparentVolume } from '../../sim/errors'
 import { useLab } from '../../store/lab'
 
 const FLOWS: { id: Flow; key: string; icon: string }[] = [
@@ -78,7 +79,8 @@ function TapControls() {
   const swirl = useLab((s) => s.swirl)
   const resetTrial = useLab((s) => s.resetTrial)
   const reading = useLab((s) => s.reading)
-  const pH = phAfter(reading)
+  const unmixed = useLab((s) => s.addedSinceSwirl)
+  const pH = phAfter(apparentVolume(reading, unmixed))
   const color = flaskColor(pinkness(pH))
 
   return (

@@ -89,5 +89,15 @@
   "lab.zoomIn": "Zum masuk",
   "lab.zoomOut": "Zum keluar",
   "lab.moveUp": "Alih pandangan ke atas",
-  "lab.moveDown": "Alih pandangan ke bawah"
+  "lab.moveDown": "Alih pandangan ke bawah",
+  "err.dismiss": "Tutup",
+  "err.fastNearEnd.title": "Perlahankan — takat akhir sudah dekat!",
+  "err.fastNearEnd.body": "Anda masih menuang laju walaupun tinggal kurang daripada 2 cm³. Dalam makmal sebenar, satu saat tambahan boleh menambah 2 cm³ asid.",
+  "err.fastNearEnd.fix": "Tukar kepada titis demi titis apabila warna merah jambu mula pudar.",
+  "err.overshoot.title": "Terlepas takat akhir!",
+  "err.overshoot.body": "Anda menambah asid lebih daripada yang diperlukan. Bacaan akhir kini terlalu tinggi, jadi kepekatan yang dikira akan salah.",
+  "err.overshoot.fix": "Mulakan percubaan baharu. Tutup pili sebaik sahaja warna berubah secara kekal.",
+  "err.noSwirl.title": "Goncang kelalang!",
+  "err.noSwirl.body": "Asid tidak bercampur. Bahagian atas larutan hilang warna merah jambu lebih awal, jadi anda mungkin sangka takat akhir sudah dicapai walaupun belum.",
+  "err.noSwirl.fix": "Goncang selepas setiap beberapa cm³, dan sentiasa goncang berhampiran takat akhir."
 }

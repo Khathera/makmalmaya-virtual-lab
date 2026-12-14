@@ -89,5 +89,15 @@
   "lab.zoomIn": "Zoom in",
   "lab.zoomOut": "Zoom out",
   "lab.moveUp": "Move view up",
-  "lab.moveDown": "Move view down"
+  "lab.moveDown": "Move view down",
+  "err.dismiss": "Close",
+  "err.fastNearEnd.title": "Slow down — the end point is close!",
+  "err.fastNearEnd.body": "You're still pouring fast with less than 2 cm³ to go. In a real lab, one extra second can add 2 cm³ of acid.",
+  "err.fastNearEnd.fix": "Switch to drop by drop when the pink starts to fade.",
+  "err.overshoot.title": "Overshot the end point!",
+  "err.overshoot.body": "You added more acid than needed. Your final reading is now too high, so the concentration you calculate will be wrong.",
+  "err.overshoot.fix": "Start a new trial. Close the tap at the first permanent colour change.",
+  "err.noSwirl.title": "Swirl the flask!",
+  "err.noSwirl.body": "The acid isn't mixing. The top of the solution loses its pink early, so you may think you've reached the end point when you haven't.",
+  "err.noSwirl.fix": "Swirl after every few cm³, and all the time near the end point."
 }

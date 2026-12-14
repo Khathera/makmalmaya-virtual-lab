@@ -3,6 +3,7 @@ import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { LAYOUT } from '../../config/titration'
 import { flaskColor, phAfter, pinkness } from '../../sim/titration'
+import { apparentVolume } from '../../sim/errors'
 import { heightForVolume } from '../../sim/flaskShape'
 import { flaskVolume, useLab } from '../../store/lab'
 import { ConicalFlask } from './Apparatus'
@@ -26,11 +27,13 @@ export function Flask() {
   const reading = useLab((s) => s.reading)
   const alkaliFill = useLab((s) => s.alkaliFill)
   const indicatorFill = useLab((s) => s.indicatorFill)
+  const unmixed = useLab((s) => s.addedSinceSwirl)
   const ref = useRef<THREE.Group>(null)
-  // No indicator yet = colourless; with indicator, pink depends on pH
+  // No indicator yet = colourless; with indicator, pink depends on the pH the student can see
+  // (unswirled acid makes the colour fade too early)
   const color = useMemo(
-    () => flaskColor(indicatorFill * pinkness(phAfter(reading))),
-    [reading, indicatorFill],
+    () => flaskColor(indicatorFill * pinkness(phAfter(apparentVolume(reading, unmixed)))),
+    [reading, indicatorFill, unmixed],
   )
   const liquidHeight = heightForVolume(flaskVolume({ alkaliFill, reading }))
 
