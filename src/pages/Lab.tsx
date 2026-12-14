@@ -9,7 +9,7 @@ const PhGraph = lazy(() => import('../components/lab/PhGraph'))
 import Controls from '../components/lab/Controls'
 import MistakeAlerts from '../components/lab/MistakeAlerts'
 import ReadingCard from '../components/lab/ReadingCard'
-import LabBackBar from '../components/LabBackBar'
+import LabBackBar, { LabBackButton } from '../components/LabBackBar'
 import GuideBar from '../components/lab/GuideBar'
 import ResultsTable from '../components/lab/ResultsTable'
 import { ConcordanceCard, DiagnosisPanel } from '../components/lab/DiagnosisPanel'
@@ -109,7 +109,8 @@ export default function Lab() {
         <Suspense fallback={<Loading />}>
           <LabScene />
         </Suspense>
-        <div className="pointer-events-none absolute inset-x-3 top-3 flex flex-wrap items-start justify-between gap-2">
+        <div className="pointer-events-none absolute inset-x-3 top-3 flex flex-wrap items-start gap-2">
+          <LabBackButton />
           <ViewButtons />
         </div>
         <ZoomButtons />

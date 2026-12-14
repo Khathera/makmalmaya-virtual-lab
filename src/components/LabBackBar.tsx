@@ -1,20 +1,27 @@
 import { Link } from 'react-router-dom'
 import { useT } from '../i18n/useLang'
 
-/** Top row on every lab page: a clear way back to the lab list, plus the lab's name. */
+/** Small line above a lab with the lab's name (the back button lives inside the lab). */
 export default function LabBackBar({ title, subject }: { title: string; subject: string }) {
+  return (
+    <p className="text-sm text-ink-soft lg:col-span-2">
+      <span className="font-semibold text-gold">{subject}</span> · <span className="font-semibold text-ink">{title}</span>
+    </p>
+  )
+}
+
+/** "← All labs" button shown inside the 3D lab, so it is always in view while working. */
+export function LabBackButton() {
   const t = useT()
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 lg:col-span-2">
-      <Link
-        to="/labs"
-        className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-white px-4 text-sm font-semibold text-ink shadow-sm ring-1 ring-line hover:bg-paper-2"
-      >
-        <span aria-hidden="true">←</span> {t('lab.back')}
-      </Link>
-      <span className="text-sm text-ink-soft">
-        <span className="font-semibold text-gold">{subject}</span> · <span className="font-semibold text-ink">{title}</span>
-      </span>
-    </div>
+    <Link
+      to="/labs"
+      aria-label={t('lab.back')}
+      title={t('lab.back')}
+      className="pointer-events-auto inline-flex h-10 items-center gap-1.5 rounded-full bg-white/95 px-3.5 text-sm font-semibold text-ink shadow-sm ring-1 ring-line hover:bg-white"
+    >
+      <span aria-hidden="true">←</span>
+      <span className="hidden sm:inline">{t('lab.back')}</span>
+    </Link>
   )
 }

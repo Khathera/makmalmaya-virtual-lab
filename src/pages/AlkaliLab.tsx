@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import Icon from '../components/Icon'
 import { useT } from '../i18n/useLang'
 import { useAlkali, type AlkaliView } from '../store/alkali'
-import LabBackBar from '../components/LabBackBar'
+import LabBackBar, { LabBackButton } from '../components/LabBackBar'
 import { GuideDrawer, HandChip, HandsIntro } from '../components/alkali/HandsUI'
 import GogglesOverlay from '../components/alkali/GogglesOverlay'
 import AlkaliAlerts, { HurtFlash } from '../components/alkali/AlkaliAlerts'
@@ -185,14 +185,16 @@ export default function AlkaliLab() {
         <Suspense fallback={<Loading />}>
           <AlkaliScene />
         </Suspense>
-        <div className="pointer-events-none absolute top-3 left-3 z-20">
-          <div className="pointer-events-auto">
+        {/* one row of quiet controls; wraps to two lines on narrow phones */}
+        <div
+          className={`pointer-events-none absolute top-3 left-3 z-20 flex flex-wrap items-start justify-between gap-2 ${
+            panelOpen ? 'right-3 max-md:hidden md:right-[384px]' : 'right-3'
+          }`}
+        >
+          <div className="pointer-events-auto flex gap-2">
+            <LabBackButton />
             <GuideButton />
           </div>
-        </div>
-        <div
-          className={`pointer-events-none absolute top-3 right-3 z-20 flex gap-2 ${panelOpen ? 'max-md:hidden md:right-[384px]' : ''}`}
-        >
           <div className="pointer-events-auto flex gap-2">
             <CameraMenu />
             <SoundButton />
