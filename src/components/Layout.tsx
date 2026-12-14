@@ -1,50 +1,83 @@
 import { NavLink, Outlet } from 'react-router-dom'
 import { APP_NAME } from '../config/app'
 import { useLangStore, useT } from '../i18n/useLang'
+import { useUi } from '../store/ui'
 
-function FlaskIcon() {
+function Logo() {
   return (
-    <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="1.8">
-      <path d="M9 3h6M10 3v6L4.5 18.5A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-2.5L14 9V3" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M7 15h10" strokeLinecap="round" />
+    <svg viewBox="0 0 32 32" className="h-8 w-8" aria-hidden="true">
+      <path d="M12 4h8M13.5 4v8L6.2 25.2A2.2 2.2 0 0 0 8.1 28.5h15.8a2.2 2.2 0 0 0 1.9-3.3L18.5 12V4" fill="#fbf8f3" stroke="#1f2547" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+      <path d="M9.4 20.5h13.2l2.4 4.6a1.6 1.6 0 0 1-1.4 2.4H8.4A1.6 1.6 0 0 1 7 25.1z" fill="#f2a5b8" />
+      <circle cx="14" cy="17" r="1.2" fill="#c98b2b" />
+      <circle cx="17.5" cy="15" r="0.9" fill="#a9d3b8" />
     </svg>
   )
 }
 
+const pill =
+  'grid h-10 min-w-10 place-items-center rounded-full bg-white px-3 text-sm font-semibold text-ink shadow-sm ring-1 ring-line hover:bg-paper-2'
+
 export default function Layout() {
   const t = useT()
-  const toggle = useLangStore((s) => s.toggle)
+  const toggleLang = useLangStore((s) => s.toggle)
+  const { motionOff, largeText, toggleMotion, toggleLargeText } = useUi()
 
   const linkClass = ({ isActive }: { isActive: boolean }) =>
-    `rounded-lg px-3 py-1.5 text-sm font-medium transition ${
-      isActive ? 'bg-lab-100 text-lab-700' : 'text-slate-600 hover:bg-slate-100'
+    `rounded-full px-4 py-2 text-sm font-semibold transition ${
+      isActive ? 'bg-ink text-white' : 'text-ink-soft hover:bg-white'
     }`
 
   return (
     <div className="flex min-h-full flex-col">
-      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3">
-          <NavLink to="/" className="flex items-center gap-2 text-lab-700">
-            <FlaskIcon />
-            <span className="text-lg font-bold tracking-tight">{APP_NAME}</span>
+      <header className="sticky top-0 z-20 border-b border-line/70 bg-paper/90 backdrop-blur">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 md:px-8">
+          <NavLink to="/" className="flex items-center gap-2">
+            <Logo />
+            <span className="text-xl font-extrabold tracking-tight text-ink">{APP_NAME}</span>
           </NavLink>
-          <nav className="flex items-center gap-1">
+
+          <nav className="order-3 flex w-full items-center gap-1 md:order-2 md:w-auto">
             <NavLink to="/" end className={linkClass}>{t('nav.home')}</NavLink>
             <NavLink to="/lab/titration" className={linkClass}>{t('nav.lab')}</NavLink>
             <NavLink to="/report" className={linkClass}>{t('nav.report')}</NavLink>
+          </nav>
+
+          <div className="order-2 flex items-center gap-2 md:order-3">
             <button
-              onClick={toggle}
-              className="ml-2 rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-100"
-              aria-label="Switch language"
+              onClick={toggleMotion}
+              className={pill}
+              aria-pressed={motionOff}
+              title={motionOff ? t('ui.play') : t('ui.pause')}
+              aria-label={motionOff ? t('ui.play') : t('ui.pause')}
             >
+              {motionOff ? '▶' : '❚❚'}
+            </button>
+            <button
+              onClick={toggleLargeText}
+              className={`${pill} ${largeText ? 'bg-butter' : ''}`}
+              aria-pressed={largeText}
+              title={t('ui.textSize')}
+              aria-label={t('ui.textSize')}
+            >
+              A+
+            </button>
+            <button onClick={toggleLang} className={pill} aria-label={t('lang.label')} title={t('lang.label')}>
               {t('lang.toggle')}
             </button>
-          </nav>
+          </div>
         </div>
       </header>
+
       <main className="flex-1">
         <Outlet />
       </main>
+
+      <footer className="border-t border-line bg-paper-2/60">
+        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-2 px-4 py-6 text-sm text-ink-soft md:flex-row md:items-center md:px-8">
+          <span className="font-bold text-ink">{APP_NAME}</span>
+          <span>{t('home.footer')}</span>
+        </div>
+      </footer>
     </div>
   )
 }
