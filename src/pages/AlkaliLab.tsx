@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { useT } from '../i18n/useLang'
 import { useAlkali, type AlkaliView } from '../store/alkali'
+import LabBackBar from '../components/LabBackBar'
 import AlkaliGuide from '../components/alkali/AlkaliGuide'
 import ActionPanel from '../components/alkali/ActionPanel'
 import GogglesOverlay from '../components/alkali/GogglesOverlay'
@@ -104,6 +105,7 @@ export default function AlkaliLab() {
 
   return (
     <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-4 px-4 py-4 md:px-8 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <LabBackBar title={t('exp.alkali-metals.title')} subject={`${t('subject.chemistry')} · ${t('home.form')} 4`} />
       <AlkaliGuide />
 
       {/* 3D lab */}

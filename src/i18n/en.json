@@ -348,5 +348,6 @@
   "err.akExploded.fix": "Use a smaller piece and water at room temperature, and always work behind the safety screen.",
   "err.akSaved.title": "Your goggles protected you",
   "err.akSaved.body": "Drops of hot alkali flew out, but your eyes were safe because you wore goggles.",
-  "err.akSaved.fix": "Good habit. Keep them on until you finish."
+  "err.akSaved.fix": "Good habit. Keep them on until you finish.",
+  "lab.back": "All labs"
 }

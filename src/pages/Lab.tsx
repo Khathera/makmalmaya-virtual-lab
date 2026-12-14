@@ -9,6 +9,7 @@ const PhGraph = lazy(() => import('../components/lab/PhGraph'))
 import Controls from '../components/lab/Controls'
 import MistakeAlerts from '../components/lab/MistakeAlerts'
 import ReadingCard from '../components/lab/ReadingCard'
+import LabBackBar from '../components/LabBackBar'
 import GuideBar from '../components/lab/GuideBar'
 import ResultsTable from '../components/lab/ResultsTable'
 import { ConcordanceCard, DiagnosisPanel } from '../components/lab/DiagnosisPanel'
@@ -100,6 +101,7 @@ export default function Lab() {
 
   return (
     <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-4 px-4 py-4 md:px-8 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <LabBackBar title={t('exp.titration.title')} subject={`${t('subject.chemistry')} · ${t('home.form')} 4`} />
       <GuideBar />
 
       {/* 3D lab */}
