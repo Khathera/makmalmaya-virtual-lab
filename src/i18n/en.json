@@ -7,7 +7,6 @@
   "ui.textSize": "Larger text",
   "lang.toggle": "BM",
   "lang.label": "Tukar ke Bahasa Melayu",
-
   "home.kicker": "Free 3D virtual lab for KSSM practicals",
   "home.title1": "Every mistake teaches a",
   "home.titleAccent": "lesson",
@@ -15,35 +14,36 @@
   "home.cta": "Start the titration lab",
   "home.cta2": "How it works",
   "home.trust": "Free • No login • No student data collected",
-
   "home.how.label": "How it works",
   "home.how.title": "Try it. Get it wrong. Understand why.",
-  "home.how.1.title": "Do the practical",
-  "home.how.1.body": "Handle real-looking apparatus in 3D: open the tap, swirl the flask, read the scale.",
-  "home.how.2.title": "Make real mistakes",
-  "home.how.2.body": "Our Real-World Error Engine lets mistakes like overshooting or parallax change your results.",
-  "home.how.3.title": "Learn from them",
-  "home.how.3.body": "See what went wrong, why it matters and how to fix it — then get your lab report in one click.",
-
   "home.experiments.label": "Experiments",
   "home.experiments.title": "Amali Wajib, ready when you are",
   "home.comingSoon": "Coming soon",
   "home.start": "Start",
   "home.form": "Form",
-
   "home.teachers.label": "For teachers",
   "home.teachers.title": "See where your class needs help",
   "home.teachers.body": "Every student gets the practical, even without a full lab. Teachers see which mistakes come up most, and lab reports arrive already structured.",
-
   "home.footer": "Made by Team United, Albukhary International University, for YTAC 2027.",
-
   "subject.chemistry": "Chemistry",
   "subject.physics": "Physics",
   "exp.titration.title": "Acid–Base Titration",
   "exp.titration.desc": "Find the end point of HCl + NaOH with phenolphthalein.",
   "exp.free-fall.title": "Free Fall",
   "exp.free-fall.desc": "Measure gravitational acceleration from a falling object.",
-
   "lab.placeholder": "The 3D lab is being built (next step).",
-  "report.placeholder": "Your lab report will appear here after you finish the experiment."
+  "report.placeholder": "Your lab report will appear here after you finish the experiment.",
+  "nb.heading": "Titration results",
+  "nb.subheading": "HCl vs 25.00 cm³ NaOH",
+  "nb.col.trial": "Trial",
+  "nb.col.initial": "Initial reading (cm³)",
+  "nb.col.final": "Final reading (cm³)",
+  "nb.col.volume": "Volume of acid (cm³)",
+  "nb.row.rough": "Rough",
+  "nb.average": "Average",
+  "nb.note1": "Overshot the end point! You poured too fast. Go drop by drop when the pink starts to fade.",
+  "nb.note2": "Eye above the meniscus, so you read too low (parallax). Keep your eye level with the bottom of the curve.",
+  "nb.note3": "Nice! Trials 1 and 2 agree within 0.10 cm³, so you can use their average.",
+  "nb.sticky": "This is MakmalMaya: you make the mistake yourself, and the lab shows you why it happened.",
+  "nb.example": "Example page showing how the lab marks mistakes."
 }

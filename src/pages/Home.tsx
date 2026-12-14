@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { Link } from 'react-router-dom'
 import { EXPERIMENTS } from '../config/app'
 import { useT } from '../i18n/useLang'
+import NotebookExample from '../components/NotebookExample'
 
 // Loaded separately so the text shows instantly, even on slow connections
 const HeroGlassware = lazy(() => import('../components/HeroGlassware'))
@@ -14,12 +15,6 @@ function Label({ children }: { children: React.ReactNode }) {
     </span>
   )
 }
-
-const steps = [
-  { n: '1', color: 'bg-mint', key: 'home.how.1' },
-  { n: '2', color: 'bg-pink', key: 'home.how.2' },
-  { n: '3', color: 'bg-butter', key: 'home.how.3' },
-]
 
 export default function Home() {
   const t = useT()
@@ -67,16 +62,8 @@ export default function Home() {
         <h2 className="mt-4 max-w-2xl text-3xl font-bold tracking-tight text-ink md:text-4xl">
           {t('home.how.title')}
         </h2>
-        <div className="grid-paper mt-8 grid gap-4 rounded-3xl p-4 ring-1 ring-line md:grid-cols-3 md:p-6">
-          {steps.map((s) => (
-            <div key={s.key} className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-line">
-              <div className={`grid h-11 w-11 place-items-center rounded-full ${s.color} text-lg font-bold text-ink`}>
-                {s.n}
-              </div>
-              <h3 className="mt-4 text-xl font-bold text-ink">{t(`${s.key}.title`)}</h3>
-              <p className="mt-2 leading-relaxed text-ink-soft">{t(`${s.key}.body`)}</p>
-            </div>
-          ))}
+        <div className="mt-10">
+          <NotebookExample />
         </div>
       </section>
 

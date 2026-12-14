@@ -13,8 +13,10 @@
   --color-butter: #f5cf73;
   --color-line: #ddd5c7;
 
-  --font-sans: "Figtree", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Figtree Variable", "Figtree", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
+  --font-hand: "Patrick Hand", "Comic Sans MS", cursive;
+  --font-pen: "Caveat", "Segoe Print", cursive;
 }
 
 html {

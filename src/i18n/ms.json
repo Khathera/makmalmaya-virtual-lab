@@ -7,7 +7,6 @@
   "ui.textSize": "Teks lebih besar",
   "lang.toggle": "EN",
   "lang.label": "Switch to English",
-
   "home.kicker": "Makmal maya 3D percuma untuk amali KSSM",
   "home.title1": "Setiap kesilapan mengajar satu",
   "home.titleAccent": "pelajaran",
@@ -15,35 +14,36 @@
   "home.cta": "Mula makmal pentitratan",
   "home.cta2": "Cara ia berfungsi",
   "home.trust": "Percuma • Tiada log masuk • Tiada data murid dikumpul",
-
   "home.how.label": "Cara ia berfungsi",
   "home.how.title": "Cuba. Buat silap. Faham sebabnya.",
-  "home.how.1.title": "Jalankan amali",
-  "home.how.1.body": "Kendalikan radas seperti sebenar dalam 3D: buka pili, goncang kelalang, baca skala.",
-  "home.how.2.title": "Buat kesilapan sebenar",
-  "home.how.2.body": "Enjin Ralat Dunia Sebenar membolehkan kesilapan seperti melepasi takat akhir atau ralat paralaks mengubah keputusan anda.",
-  "home.how.3.title": "Belajar daripadanya",
-  "home.how.3.body": "Lihat apa yang salah, mengapa ia penting dan cara membetulkannya — kemudian dapatkan laporan amali dengan satu klik.",
-
   "home.experiments.label": "Eksperimen",
   "home.experiments.title": "Amali Wajib, sedia bila anda sedia",
   "home.comingSoon": "Akan datang",
   "home.start": "Mula",
   "home.form": "Tingkatan",
-
   "home.teachers.label": "Untuk guru",
   "home.teachers.title": "Lihat di mana kelas anda perlukan bantuan",
   "home.teachers.body": "Setiap murid dapat menjalankan amali, walaupun tanpa makmal lengkap. Guru dapat melihat kesilapan yang paling kerap berlaku, dan laporan amali sudah tersusun.",
-
   "home.footer": "Dibina oleh Team United, Albukhary International University, untuk YTAC 2027.",
-
   "subject.chemistry": "Kimia",
   "subject.physics": "Fizik",
   "exp.titration.title": "Pentitratan Asid–Bes",
   "exp.titration.desc": "Tentukan takat akhir HCl + NaOH dengan fenolftalein.",
   "exp.free-fall.title": "Jatuh Bebas",
   "exp.free-fall.desc": "Ukur pecutan graviti daripada objek yang jatuh.",
-
   "lab.placeholder": "Makmal 3D sedang dibina (langkah seterusnya).",
-  "report.placeholder": "Laporan amali anda akan dipaparkan di sini selepas eksperimen selesai."
+  "report.placeholder": "Laporan amali anda akan dipaparkan di sini selepas eksperimen selesai.",
+  "nb.heading": "Keputusan pentitratan",
+  "nb.subheading": "HCl lawan 25.00 cm³ NaOH",
+  "nb.col.trial": "Percubaan",
+  "nb.col.initial": "Bacaan awal (cm³)",
+  "nb.col.final": "Bacaan akhir (cm³)",
+  "nb.col.volume": "Isi padu asid (cm³)",
+  "nb.row.rough": "Kasar",
+  "nb.average": "Purata",
+  "nb.note1": "Terlepas takat akhir! Anda tuang terlalu laju. Titis demi titis apabila warna merah jambu mula pudar.",
+  "nb.note2": "Mata di atas meniskus, jadi bacaan terlalu rendah (ralat paralaks). Pastikan mata selari dengan bahagian bawah meniskus.",
+  "nb.note3": "Bagus! Percubaan 1 dan 2 berbeza kurang daripada 0.10 cm³, jadi purata boleh digunakan.",
+  "nb.sticky": "Inilah MakmalMaya: anda sendiri buat kesilapan, dan makmal tunjukkan sebabnya.",
+  "nb.example": "Contoh halaman yang menunjukkan cara makmal menanda kesilapan."
 }
