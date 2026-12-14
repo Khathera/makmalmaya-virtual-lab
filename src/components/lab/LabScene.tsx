@@ -6,7 +6,8 @@ import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import { LAYOUT, readingToY } from '../../config/titration'
 import { useT } from '../../i18n/useLang'
 import { useLab, type CameraView } from '../../store/lab'
-import { Bench, Burette, ConicalFlask, RetortStand, Tag } from './Apparatus'
+import { Bench, Burette, RetortStand, Tag } from './Apparatus'
+import { Drops, Flask, SimDriver } from './Dynamics'
 
 /** Camera position + look-at point for each preset view. */
 function viewTarget(view: CameraView, reading: number) {
@@ -92,6 +93,7 @@ function Labels() {
 
 export default function LabScene() {
   const reading = useLab((s) => s.reading)
+  const flow = useLab((s) => s.flow)
   const controls = useRef<OrbitControlsImpl | null>(null)
   const start = viewTarget('overview', 0)
 
@@ -116,8 +118,10 @@ export default function LabScene() {
 
       <Bench />
       <RetortStand />
-      <ConicalFlask />
-      <Burette reading={reading} />
+      <SimDriver />
+      <Flask />
+      <Drops />
+      <Burette reading={reading} flow={flow} />
       <ContactShadows position={[0, 0.005, 0]} scale={10} blur={2.4} opacity={0.35} far={4} frames={1} />
       <Labels />
 

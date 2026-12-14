@@ -1,0 +1,103 @@
+import { useFrame } from '@react-three/fiber'
+import { useMemo, useRef } from 'react'
+import * as THREE from 'three'
+import { LAYOUT } from '../../config/titration'
+import { flaskColor, phAfter, pinkness } from '../../sim/titration'
+import { useLab } from '../../store/lab'
+import { ConicalFlask, FLASK_LIQUID_TOP } from './Apparatus'
+
+/** Advances the simulation every frame. */
+export function SimDriver() {
+  const tick = useLab((s) => s.tick)
+  useFrame((_, dt) => tick(Math.min(dt, 0.1)))
+  return null
+}
+
+const FLASK_Y = LAYOUT.baseTopY + 0.04
+const SURFACE_Y = FLASK_Y + FLASK_LIQUID_TOP
+
+/** The flask: colour follows the pH, and it wobbles when swirled. */
+export function Flask() {
+  const reading = useLab((s) => s.reading)
+  const ref = useRef<THREE.Group>(null)
+  const color = useMemo(() => flaskColor(pinkness(phAfter(reading))), [reading])
+
+  useFrame(() => {
+    const g = ref.current
+    if (!g) return
+    const t = (performance.now() - useLab.getState().swirlAt) / 1000
+    if (t >= 0 && t < 1.6) {
+      const damp = Math.exp(-t * 2.2)
+      g.rotation.x = 0.1 * Math.sin(t * 14) * damp
+      g.rotation.z = 0.1 * Math.cos(t * 14) * damp
+      g.position.x = LAYOUT.buretteX + 0.06 * Math.sin(t * 14) * damp
+    } else {
+      g.rotation.set(0, 0, 0)
+      g.position.x = LAYOUT.buretteX
+    }
+  })
+
+  return (
+    <group ref={ref} position={[LAYOUT.buretteX, FLASK_Y, LAYOUT.buretteZ]}>
+      <ConicalFlask color={color} />
+    </group>
+  )
+}
+
+const MAX_DROPS = 14
+const DROP_INTERVAL = { closed: Infinity, drop: 0.5, slow: 0.1, fast: Infinity } as const
+const G = 9.8 * 0.6 // scene gravity, slowed a little so drops are visible
+
+/** Falling drops (drop-by-drop and slow) or a thin stream (fast). */
+export function Drops() {
+  const flow = useLab((s) => s.flow)
+  const meshes = useRef<(THREE.Mesh | null)[]>([])
+  const state = useRef(
+    Array.from({ length: MAX_DROPS }, () => ({ alive: false, y: 0, v: 0 })),
+  )
+  const sinceLast = useRef(0)
+  const stream = useRef<THREE.Mesh>(null)
+
+  useFrame((_, rawDt) => {
+    const dt = Math.min(rawDt, 0.05)
+    const interval = DROP_INTERVAL[flow]
+    sinceLast.current += dt
+    if (sinceLast.current >= interval) {
+      sinceLast.current = 0
+      const free = state.current.find((d) => !d.alive)
+      if (free) {
+        free.alive = true
+        free.y = LAYOUT.tipY - 0.04
+        free.v = 0
+      }
+    }
+    state.current.forEach((d, i) => {
+      const m = meshes.current[i]
+      if (!m) return
+      if (d.alive) {
+        d.v += G * dt
+        d.y -= d.v * dt
+        if (d.y <= SURFACE_Y) d.alive = false
+      }
+      m.visible = d.alive
+      m.position.y = d.y
+    })
+    if (stream.current) stream.current.visible = flow === 'fast'
+  })
+
+  const streamLen = LAYOUT.tipY - SURFACE_Y
+  return (
+    <group position={[LAYOUT.buretteX, 0, LAYOUT.buretteZ]}>
+      {state.current.map((_, i) => (
+        <mesh key={i} ref={(m) => (meshes.current[i] = m)} visible={false} scale={[1, 1.35, 1]}>
+          <sphereGeometry args={[0.028, 12, 12]} />
+          <meshStandardMaterial color="#bcdcf0" transparent opacity={0.85} roughness={0.1} />
+        </mesh>
+      ))}
+      <mesh ref={stream} position={[0, SURFACE_Y + streamLen / 2, 0]} visible={false}>
+        <cylinderGeometry args={[0.014, 0.02, streamLen, 10]} />
+        <meshStandardMaterial color="#bcdcf0" transparent opacity={0.75} roughness={0.1} />
+      </mesh>
+    </group>
+  )
+}

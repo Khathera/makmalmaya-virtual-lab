@@ -91,7 +91,9 @@ export function RetortStand() {
 
 /* ---------- Burette ---------- */
 
-export function Burette({ reading }: { reading: number }) {
+const TAP_ANGLE = { closed: Math.PI / 2, drop: Math.PI / 2.6, slow: Math.PI / 4, fast: 0 } as const
+
+export function Burette({ reading, flow = 'closed' }: { reading: number; flow?: keyof typeof TAP_ANGLE }) {
   const { buretteRadius: r, scaleTopY, scaleBottomY, tubeTopY, tapY, tipY } = LAYOUT
   const scale = useMemo(() => makeBuretteScaleTexture(), [])
 
@@ -145,14 +147,17 @@ export function Burette({ reading }: { reading: number }) {
         <cylinderGeometry args={[0.07, 0.07, 0.3, 16]} />
         <Glass />
       </mesh>
-      <mesh position={[0, tapY, 0]} rotation={[0, 0, Math.PI / 2]}>
-        <cylinderGeometry args={[0.055, 0.055, 0.62, 16]} />
-        <meshStandardMaterial color="#1f2547" roughness={0.4} />
-      </mesh>
-      <mesh position={[0.34, tapY, 0]}>
-        <boxGeometry args={[0.06, 0.24, 0.1]} />
-        <meshStandardMaterial color="#1f2547" roughness={0.4} />
-      </mesh>
+      {/* the key turns: handle along the tube = fully open, across = closed */}
+      <group position={[0, tapY, 0]} rotation={[TAP_ANGLE[flow], 0, 0]}>
+        <mesh rotation={[0, 0, Math.PI / 2]}>
+          <cylinderGeometry args={[0.055, 0.055, 0.62, 16]} />
+          <meshStandardMaterial color="#1f2547" roughness={0.4} />
+        </mesh>
+        <mesh position={[0.34, 0, 0]}>
+          <boxGeometry args={[0.06, 0.3, 0.1]} />
+          <meshStandardMaterial color={flow === 'closed' ? '#1f2547' : '#c98b2b'} roughness={0.4} />
+        </mesh>
+      </group>
       {/* tip */}
       <mesh position={[0, (tapY - 0.15 + tipY) / 2, 0]}>
         <cylinderGeometry args={[0.05, 0.018, tapY - 0.15 - tipY, 16]} />
@@ -163,6 +168,9 @@ export function Burette({ reading }: { reading: number }) {
 }
 
 /* ---------- Conical flask with pink alkali ---------- */
+
+/** Height of the liquid surface inside the flask, relative to the flask base. */
+export const FLASK_LIQUID_TOP = LAYOUT.flaskHeight * 0.28
 
 export function ConicalFlask({ color = '#f27ca0' }: { color?: string }) {
   const { glass, liquid } = useMemo(() => {
@@ -197,7 +205,7 @@ export function ConicalFlask({ color = '#f27ca0' }: { color?: string }) {
   }, [])
 
   return (
-    <group position={[LAYOUT.buretteX, LAYOUT.baseTopY + 0.04, LAYOUT.buretteZ]}>
+    <group>
       <mesh geometry={liquid} renderOrder={1}>
         <meshStandardMaterial color={color} transparent opacity={0.85} roughness={0.25} />
       </mesh>
