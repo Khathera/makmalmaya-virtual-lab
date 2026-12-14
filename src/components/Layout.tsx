@@ -29,7 +29,7 @@ export default function Layout() {
 
   return (
     <div className="flex min-h-full flex-col">
-      <header className="sticky top-0 z-20 border-b border-line/70 bg-paper/90 backdrop-blur">
+      <header className="sticky top-0 z-20 print:hidden border-b border-line/70 bg-paper/90 backdrop-blur">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 md:px-8">
           <NavLink to="/" className="flex items-center gap-2">
             <Logo />
@@ -72,7 +72,7 @@ export default function Layout() {
         <Outlet />
       </main>
 
-      <footer className="border-t border-line bg-paper-2/60">
+      <footer className="border-t border-line bg-paper-2/60 print:hidden">
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-2 px-4 py-6 text-sm text-ink-soft md:flex-row md:items-center md:px-8">
           <span className="font-bold text-ink">{APP_NAME}</span>
           <span>{t('home.footer')}</span>

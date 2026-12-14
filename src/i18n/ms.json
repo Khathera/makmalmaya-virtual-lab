@@ -31,7 +31,6 @@
   "exp.titration.desc": "Tentukan takat akhir HCl + NaOH dengan fenolftalein.",
   "exp.free-fall.title": "Jatuh Bebas",
   "exp.free-fall.desc": "Ukur pecutan graviti daripada objek yang jatuh.",
-  "report.placeholder": "Laporan amali anda akan dipaparkan di sini selepas eksperimen selesai.",
   "nb.heading": "Keputusan pentitratan",
   "nb.subheading": "HCl lawan 25.00 cm³ NaOH",
   "nb.col.trial": "Percubaan",
@@ -196,5 +195,6 @@
   "cc.repeat": "Buat percubaan lagi.",
   "err.stoppedEarly.title": "Berhenti terlalu awal!",
   "err.stoppedEarly.body": "Takat akhir sebenar belum dicapai — warna merah jambu pudar awal kerana asid tidak bercampur.",
-  "err.stoppedEarly.fix": "Lain kali, goncang dan tunggu beberapa saat sebelum memutuskan takat akhir."
+  "err.stoppedEarly.fix": "Lain kali, goncang dan tunggu beberapa saat sebelum memutuskan takat akhir.",
+  "read.viewReport": "Lihat laporan amali"
 }

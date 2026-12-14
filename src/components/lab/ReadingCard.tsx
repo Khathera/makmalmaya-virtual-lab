@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useT } from '../../i18n/useLang'
 import { takeReading } from '../../sim/reading'
 import { useLab } from '../../store/lab'
@@ -79,6 +80,15 @@ export default function ReadingCard() {
             👁 {t('read.eyeLevel')}
           </button>
         </div>
+      )}
+
+      {final && (
+        <Link
+          to="/report"
+          className="mt-3 flex min-h-11 items-center justify-center rounded-full bg-gold px-4 text-sm font-semibold text-white hover:bg-gold/90"
+        >
+          📄 {t('read.viewReport')}
+        </Link>
       )}
 
       <button onClick={toggleShowTrue} className="mt-3 text-xs font-semibold text-ink-soft underline underline-offset-2">

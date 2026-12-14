@@ -31,7 +31,6 @@
   "exp.titration.desc": "Find the end point of HCl + NaOH with phenolphthalein.",
   "exp.free-fall.title": "Free Fall",
   "exp.free-fall.desc": "Measure gravitational acceleration from a falling object.",
-  "report.placeholder": "Your lab report will appear here after you finish the experiment.",
   "nb.heading": "Titration results",
   "nb.subheading": "HCl vs 25.00 cm³ NaOH",
   "nb.col.trial": "Trial",
@@ -196,5 +195,6 @@
   "cc.repeat": "Do another trial.",
   "err.stoppedEarly.title": "Stopped too early!",
   "err.stoppedEarly.body": "The true end point hasn't been reached yet — the pink faded early because the acid wasn't mixed.",
-  "err.stoppedEarly.fix": "Next time, swirl and wait a few seconds before deciding it's the end point."
+  "err.stoppedEarly.fix": "Next time, swirl and wait a few seconds before deciding it's the end point.",
+  "read.viewReport": "View lab report"
 }
