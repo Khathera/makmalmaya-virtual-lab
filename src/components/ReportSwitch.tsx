@@ -12,10 +12,10 @@ export default function ReportSwitch() {
     <nav aria-label={t('report.choose')} className="mb-4 flex flex-wrap items-center gap-2 print:hidden">
       <span className="mr-1 text-sm text-ink-soft">{t('report.choose')}:</span>
       <NavLink to="/report" end className={cls}>
-        🧪 {t('exp.titration.title')}
+        {t('exp.titration.title')}
       </NavLink>
       <NavLink to="/report/alkali-metals" className={cls}>
-        🔥 {t('exp.alkali-metals.title')}
+        {t('exp.alkali-metals.title')}
       </NavLink>
     </nav>
   )

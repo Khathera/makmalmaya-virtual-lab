@@ -24,18 +24,17 @@ export interface ExperimentCard {
   /** Subject shown on the card, e.g. Kimia / Sains */
   form: number
   why: WhyVirtual
-  emoji: string
 }
 
 export const SUBJECTS: Subject[] = ['chemistry', 'physics', 'biology']
 
 export const EXPERIMENTS: ExperimentCard[] = [
-  { id: 'titration', status: 'ready', subject: 'chemistry', form: 4, why: 'noLab', emoji: '🧪' },
-  { id: 'alkali-metals', status: 'ready', subject: 'chemistry', form: 4, why: 'dangerous', emoji: '🔥' },
-  { id: 'rate-of-reaction', status: 'soon', subject: 'chemistry', form: 5, why: 'noLab', emoji: '⏱️' },
-  { id: 'free-fall', status: 'soon', subject: 'physics', form: 4, why: 'noLab', emoji: '🌍' },
-  { id: 'radioactivity', status: 'soon', subject: 'physics', form: 5, why: 'impossible', emoji: '☢️' },
-  { id: 'microorganisms', status: 'soon', subject: 'biology', form: 5, why: 'slow', emoji: '🦠' },
+  { id: 'titration', status: 'ready', subject: 'chemistry', form: 4, why: 'noLab' },
+  { id: 'alkali-metals', status: 'ready', subject: 'chemistry', form: 4, why: 'dangerous' },
+  { id: 'rate-of-reaction', status: 'soon', subject: 'chemistry', form: 5, why: 'noLab' },
+  { id: 'free-fall', status: 'soon', subject: 'physics', form: 4, why: 'noLab' },
+  { id: 'radioactivity', status: 'soon', subject: 'physics', form: 5, why: 'impossible' },
+  { id: 'microorganisms', status: 'soon', subject: 'biology', form: 5, why: 'slow' },
 ]
 
 export const isPlayable = (e: ExperimentCard) => e.status !== 'soon'

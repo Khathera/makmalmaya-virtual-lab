@@ -3,8 +3,6 @@ import ExperimentCardView from '../components/ExperimentCardView'
 import { EXPERIMENTS, SUBJECTS, type Subject } from '../config/app'
 import { useT } from '../i18n/useLang'
 
-const SUBJECT_EMOJI: Record<Subject, string> = { chemistry: '🧪', physics: '⚛️', biology: '🦠' }
-
 export default function Labs() {
   const t = useT()
   const [subject, setSubject] = useState<Subject | 'all'>('all')
@@ -31,7 +29,7 @@ export default function Labs() {
               subject === s ? 'bg-ink text-white' : 'bg-white text-ink hover:bg-paper-2'
             }`}
           >
-            {s === 'all' ? `${t('labs.all')}` : `${SUBJECT_EMOJI[s]} ${t(`subject.${s}`)}`}
+            {s === 'all' ? t('labs.all') : t(`subject.${s}`)}
           </button>
         ))}
       </div>
@@ -42,7 +40,7 @@ export default function Labs() {
           <section key={s} className="mt-10">
             <div className="flex items-baseline gap-3 border-b border-line pb-2">
               <h2 className="text-2xl font-bold text-ink">
-                {SUBJECT_EMOJI[s]} {t(`subject.${s}`)}
+                {t(`subject.${s}`)}
               </h2>
               <span className="font-pen text-xl text-ink-soft">
                 {t('labs.count').replace('{n}', String(list.length))}

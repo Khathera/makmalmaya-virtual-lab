@@ -19,13 +19,8 @@ export default function ExperimentCardView({ exp }: { exp: ExperimentCard }) {
       }`}
     >
       <div>
-        <div className="flex items-start justify-between gap-3">
-          <div className="text-sm font-semibold text-gold">
-            {t(`subject.${exp.subject}`)} · {t('home.form')} {exp.form}
-          </div>
-          <span className="text-3xl leading-none" aria-hidden>
-            {exp.emoji}
-          </span>
+        <div className="text-sm font-semibold text-gold">
+          {t(`subject.${exp.subject}`)} · {t('home.form')} {exp.form}
         </div>
         <h3 className="mt-1 text-2xl font-bold text-ink">{t(`exp.${exp.id}.title`)}</h3>
         <p className="mt-2 text-ink-soft">{t(`exp.${exp.id}.desc`)}</p>
