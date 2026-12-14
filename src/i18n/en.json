@@ -702,5 +702,8 @@
   "sl.restart.q": "Start over with a new case? Your tubes and notebook will be cleared.",
   "tt.restart.q": "Start over with a new unknown NaOH sample? All your trials will be cleared.",
   "ak.restart.q": "Start over? The water, metals and all your results will be cleared.",
-  "sl.newCase": "Try a new case"
+  "sl.newCase": "Try a new case",
+  "sl.board.none": "Every suspect is crossed out, so one of your notes doesn't match what really happened.",
+  "sl.board.check": "Look again at your {list} test: repeat it in a clean tube, shake, and compare with the dark band behind the tubes.",
+  "sl.board.checkAll": "Check your notes one by one: repeat each test in a clean tube and look closely."
 }

@@ -702,5 +702,8 @@
   "sl.restart.q": "Mula semula dengan kes baharu? Tabung dan buku nota anda akan dikosongkan.",
   "tt.restart.q": "Mula semula dengan sampel NaOH baharu? Semua percubaan anda akan dikosongkan.",
   "ak.restart.q": "Mula semula? Air, logam dan semua keputusan anda akan dikosongkan.",
-  "sl.newCase": "Cuba kes baharu"
+  "sl.newCase": "Cuba kes baharu",
+  "sl.board.none": "Semua suspek telah dipangkah, jadi salah satu nota anda tidak sepadan dengan apa yang berlaku.",
+  "sl.board.check": "Lihat semula ujian {list} anda: ulang dalam tabung bersih, goncang, dan bandingkan dengan jalur gelap di belakang tabung.",
+  "sl.board.checkAll": "Semak nota anda satu demi satu: ulang setiap ujian dalam tabung bersih dan lihat dengan teliti."
 }

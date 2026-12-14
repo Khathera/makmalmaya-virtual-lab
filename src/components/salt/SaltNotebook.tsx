@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useEffect, useRef, useState } from 'react'
 import { useT } from '../../i18n/useLang'
-import { IONS, ION_LABEL, REAGENTS, stillPossible, type ExcessObs, type FewObs, type Ion, type Reagent } from '../../sim/salt'
+import { IONS, ION_LABEL, REAGENTS, stillPossible, type ExcessObs, type FewObs, type Ion, type Notebook, type Reagent } from '../../sim/salt'
 import { diagnoseSalt } from '../../sim/saltDiagnosis'
 import { TUBE_COUNT, useSalt } from '../../store/salt'
 import Icon from '../Icon'
@@ -116,6 +116,7 @@ function EliminationBoard() {
           )
         })}
       </div>
+      {possible.length === 0 && <Contradiction />}
       <p className="mt-2 text-xs text-ink-soft">
         {t('sl.board.left')}: {possible.length ? possible.map((i) => ION_LABEL[i]).join(', ') : '—'}
       </p>
@@ -133,6 +134,28 @@ function EliminationBoard() {
           {t('sl.wrong').replace('{ion}', ION_LABEL[last])}
         </p>
       )}
+    </div>
+  )
+}
+
+/** Every suspect crossed out: one note must be wrong. Point to the test(s) to repeat. */
+function Contradiction() {
+  const t = useT()
+  const nb = useSalt((s) => s.notebook)
+  const suspects = REAGENTS.filter((r) => {
+    if (!nb[r]) return false
+    const rest: Notebook = { ...nb }
+    delete rest[r]
+    return stillPossible(rest).length > 0
+  })
+  return (
+    <div className="mt-3 rounded-xl bg-butter/40 p-3 text-sm text-ink ring-1 ring-gold/60">
+      <p className="font-semibold">{t('sl.board.none')}</p>
+      <p className="mt-1">
+        {suspects.length
+          ? t('sl.board.check').replace('{list}', suspects.map((r) => t(`sl.r.${r}`)).join(' / '))
+          : t('sl.board.checkAll')}
+      </p>
     </div>
   )
 }

@@ -383,7 +383,8 @@ function TestTube({ i }: { i: number }) {
   const pptOpacity = look.murky ? 0.85 : Math.min(0.95, look.amount * 1.05)
   // once shaken, the precipitate is spread through the whole tube: the liquid itself looks that colour
   const liquidColour = look.ppt && tube.shaken ? mix(look.solution, look.ppt, Math.min(0.85, look.amount)) : look.solution
-  const liquidOpacity = 0.72 + (look.ppt && tube.shaken ? 0.25 * look.amount : 0)
+  // a clear solution stays see-through; only a precipitate makes it cloudy
+  const liquidOpacity = look.ppt && look.amount > 0.05 ? 0.6 + (tube.shaken ? 0.35 * look.amount : 0) : look.murky ? 0.85 : 0.42
   return (
     <group>
       <group position={[x, TUBE.baseY, TUBE_Z]}>
