@@ -95,7 +95,7 @@ Then open the link shown in the terminal (usually http://localhost:5173).
 
 ### Live site
 
-Every push to `main` is built and published to GitHub Pages by `.github/workflows/deploy.yml`.
+Every push to `main` is built and published automatically by Vercel.
 
 To make a production build:
 
