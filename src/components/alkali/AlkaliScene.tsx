@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import { useT } from '../../i18n/useLang'
+import { unlockAudio } from '../../sim/sound'
 import { useAlkali, type AlkaliView } from '../../store/alkali'
 import { Tag } from '../lab/Apparatus'
 import { LiveWater, OilStains, WaterTag } from './AlkaliDynamics'
@@ -214,7 +215,13 @@ export default function AlkaliScene() {
       useAlkali.getState().setView('free')
     }
     el.addEventListener('wheel', onWheel, { passive: false, capture: true })
-    return () => el.removeEventListener('wheel', onWheel, { capture: true })
+    // browsers only allow sound after a tap/click, so unlock it on any touch of the lab
+    const unlockEvents = ['pointerdown', 'touchend', 'click'] as const
+    unlockEvents.forEach((ev) => el.addEventListener(ev, unlockAudio, { capture: true }))
+    return () => {
+      el.removeEventListener('wheel', onWheel, { capture: true })
+      unlockEvents.forEach((ev) => el.removeEventListener(ev, unlockAudio, { capture: true }))
+    }
   }, [])
 
   return (
