@@ -40,7 +40,7 @@ export default function Layout() {
           <nav className="order-3 flex w-full items-center gap-1 md:order-2 md:w-auto">
             <NavLink to="/" end className={linkClass}>{t('nav.home')}</NavLink>
             <NavLink to="/labs" className={({ isActive }) => linkClass({ isActive: isActive || location.pathname.startsWith('/lab/') })}>{t('nav.lab')}</NavLink>
-            <NavLink to="/report" className={linkClass}>{t('nav.report')}</NavLink>
+            <NavLink to="/report" className={({ isActive }) => linkClass({ isActive: isActive || location.pathname.startsWith('/report') })}>{t('nav.report')}</NavLink>
           </nav>
 
           <div className="order-2 flex items-center gap-2 md:order-3">

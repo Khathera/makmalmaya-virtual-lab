@@ -14,6 +14,7 @@ import {
   Heater,
   KNIFE_REST,
   Knife,
+  LitmusBox,
   ReagentBottle,
   TileBase,
 } from './AlkaliApparatus'
@@ -252,14 +253,21 @@ export function HeldTool() {
   const pieceBy = useAlkali((s) => s.pieceBy)
   const g = useRef<THREE.Group>(null)
   useNoRaycast(g)
-  const show = held === 'forceps' || held === 'knife' || (held === 'piece' && pieceBy === 'forceps')
+  const show =
+    held === 'forceps' || held === 'knife' || held === 'litmus' || (held === 'piece' && pieceBy === 'forceps')
   useFrame(() => {
     if (g.current) g.current.position.copy(cursor3d)
   })
   if (!show) return null
   return (
     <group ref={g}>
-      {held === 'knife' ? (
+      {held === 'litmus' ? (
+        // a red litmus strip held upright
+        <mesh position={[0, 0.2, 0]} rotation={[0, 0.4, 0.15]}>
+          <boxGeometry args={[0.07, 0.42, 0.012]} />
+          <meshStandardMaterial color="#d9475a" roughness={0.9} />
+        </mesh>
+      ) : held === 'knife' ? (
         // blade pointing down to the bench
         <group rotation={[0, 0.3, -1.05]} position={[0.32, 0.12, 0]}>
           <Knife />
@@ -408,7 +416,11 @@ export function HandsTargets() {
   const place = useAlkali((s) => s.placePiece)
   const empty = useAlkali((s) => s.emptyTrough)
 
-  const water = useInteractive(held === 'piece', () => place('water'))
+  const dip = useAlkali((s) => s.dipLitmus)
+  const reacting = useAlkali((s) => s.reacting)
+  const water = useInteractive(held === 'piece' || (held === 'litmus' && !reacting), () =>
+    held === 'litmus' ? dip() : place('water'),
+  )
   const filter = useInteractive(held === 'piece', () => place('filter'))
   const drain = useInteractive(volumeL > 0 && stage !== 'dropped' && !pouring && held === null, empty)
 
@@ -424,7 +436,7 @@ export function HandsTargets() {
         x={x}
         z={z}
         r={1.0}
-        label={volumeL > 0 ? t('ak.hand.drop') : t('ak.drop.noWater')}
+        label={volumeL <= 0 ? t('ak.drop.noWater') : held === 'litmus' ? t('ak.hand.dip') : t('ak.hand.drop')}
         labelY={1.55}
       />
       <group {...filter.props}>
@@ -443,6 +455,52 @@ export function HandsTargets() {
         <Tag position={[drainPos[0] + 0.2, 0.45, drainPos[2]]}>
           <span className="text-[#8a5a10]">👆 {t('ak.hand.empty')}</span>
         </Tag>
+      )}
+    </group>
+  )
+}
+
+/* =====================================================================
+   Red litmus paper: pick a strip, dip it in the water
+   ===================================================================== */
+
+export function HandsLitmus() {
+  const t = useT()
+  const held = useAlkali((s) => s.held)
+  const reacting = useAlkali((s) => s.reacting)
+  const last = useAlkali((s) => s.lastLitmus)
+  const hold = useAlkali((s) => s.hold)
+  const it = useInteractive(held === null && !reacting, () => hold('litmus'))
+  const [showTag, setShowTag] = useState(false)
+  useEffect(() => {
+    if (!last) return
+    setShowTag(true)
+    const timer = window.setTimeout(() => setShowTag(false), 6000)
+    return () => window.clearTimeout(timer)
+  }, [last])
+
+  // the used strip lies on the bench in front of the trough, showing its colour
+  const stripPos: [number, number, number] = [AK.trough.x + 1.0, 0.01, AK.trough.z + AK.trough.d / 2 + 0.22]
+  return (
+    <group>
+      <group {...it.props}>
+        <LitmusBox />
+        <HitBox args={[0.6, 0.45, 0.45]} position={[AK.litmus.x, 0.2, AK.litmus.z]} />
+      </group>
+      <HoverRing show={it.hover} x={AK.litmus.x} z={AK.litmus.z} r={0.4} label={t('ak.hand.litmus')} labelY={0.6} />
+      {last && (
+        <group position={stripPos}>
+          <mesh rotation={[-Math.PI / 2, 0, 0.3]} raycast={() => null}>
+            <planeGeometry args={[0.07, 0.42]} />
+            {/* bottom part dipped: blue in an alkali, red in plain water */}
+            <meshStandardMaterial color={last.color === 'blue' ? '#3b6fd8' : '#d9475a'} roughness={0.9} />
+          </mesh>
+          {showTag && (
+            <Tag position={[0, 0.35, 0]}>
+              {last.color === 'blue' ? `🟥→🟦 ${t('ak.litmus.blue')}` : `🟥 ${t('ak.litmus.red')}`}
+            </Tag>
+          )}
+        </group>
       )}
     </group>
   )

@@ -5,7 +5,7 @@ import { setMuted } from '../sim/sound'
 export type AlkaliView = 'overview' | 'trough' | 'work' | 'reaction' | 'bottles' | 'tile' | 'free'
 
 /** What the student is holding in the 3D lab (hands-on mode). */
-export type Held = 'forceps' | 'knife' | 'piece' | null
+export type Held = 'forceps' | 'knife' | 'piece' | 'litmus' | null
 export type MetalId = 'Li' | 'Na' | 'K'
 export type PickTool = 'forceps' | 'hand'
 
@@ -75,6 +75,8 @@ export interface AlkaliTrial {
   mistakes: AkMistake[]
   /** for akUnfair: which variables were changed compared with the first metal */
   changed?: ('size' | 'temp' | 'volume')[]
+  /** red litmus dipped into the water after this metal reacted */
+  litmus?: 'blue' | 'red'
 }
 
 /** Safe, KSSM-style choices the guide suggests (students may still pick others). */
@@ -125,8 +127,16 @@ interface AlkaliState {
   /** true while the student holds the beaker to pour */
   pouring: boolean
   tooFullWarned: boolean
-  /** step-by-step guide drawer */
+  /** step-by-step guide drawer, and which tab it shows */
   panelOpen: boolean
+  panelTab: 'guide' | 'results'
+  /** true once a metal has reacted in this water (the water is now an alkali) */
+  alkaline: boolean
+  /** last litmus test, for the strip shown in 3D */
+  lastLitmus: { color: 'blue' | 'red'; at: number } | null
+  /** student's answer: most → least reactive */
+  ranking: MetalId[]
+  rankingChecked: boolean
 
   setView: (v: AlkaliView) => void
   toggleLabels: () => void
@@ -158,7 +168,12 @@ interface AlkaliState {
   startPour: () => void
   stopPour: () => void
   pourTick: (dt: number) => void
-  togglePanel: (open?: boolean) => void
+  togglePanel: (open?: boolean, tab?: 'guide' | 'results') => void
+  dipLitmus: () => void
+  /** fallback (button): take a strip and dip it in one go */
+  testLitmus: () => void
+  setRanking: (r: MetalId[]) => void
+  checkRanking: () => void
 }
 
 const initialRun = {
@@ -181,6 +196,10 @@ const initialRun = {
   heaterTempC: SUGGEST.tempC as number,
   pouring: false,
   tooFullWarned: false,
+  alkaline: false,
+  lastLitmus: null as { color: 'blue' | 'red'; at: number } | null,
+  ranking: [] as MetalId[],
+  rankingChecked: false,
 }
 
 let alertSeq = 0
@@ -193,6 +212,7 @@ export const useAlkali = create<AlkaliState>((set, get) => ({
   panRequest: { dx: 0, id: 0 },
   soundOn: true,
   panelOpen: false,
+  panelTab: 'guide' as const,
   ...initialRun,
 
   setView: (view) => set({ view }),
@@ -213,6 +233,7 @@ export const useAlkali = create<AlkaliState>((set, get) => ({
       volumeL,
       tempC,
       heaterTempC: tempC,
+      alkaline: false,
       fillId: s.fillId + 1,
       view: 'trough',
       tooFullWarned: volumeL > RULES.maxVolumeL,
@@ -221,7 +242,7 @@ export const useAlkali = create<AlkaliState>((set, get) => ({
   },
   emptyTrough: () => {
     if (get().stage === 'dropped') return
-    set((s) => ({ volumeL: 0, fillId: s.fillId + 1, tooFullWarned: false }))
+    set((s) => ({ volumeL: 0, fillId: s.fillId + 1, tooFullWarned: false, alkaline: false }))
   },
 
   pickMetal: (m) => {
@@ -313,6 +334,7 @@ export const useAlkali = create<AlkaliState>((set, get) => ({
   finishReaction: (r) =>
     set((s) => ({
       reacting: false,
+      alkaline: true,
       trials: s.trials.map((t, i) =>
         i === s.trials.length - 1
           ? { ...t, result: r, mistakes: r.exploded ? [...t.mistakes, 'akExploded' as AkMistake] : t.mistakes }
@@ -370,7 +392,7 @@ export const useAlkali = create<AlkaliState>((set, get) => ({
       set({ held: 'piece', pieceBy: 'forceps', view: s.stage === 'dried' ? 'work' : s.view })
       return
     }
-    if (s.held === 'knife') return
+    if (s.held === 'knife' || s.held === 'litmus') return
     // picked up with bare fingers: same mistake as taking it out by hand (counted once)
     const already = s.runMistakes.includes('akHand')
     set({
@@ -431,7 +453,34 @@ export const useAlkali = create<AlkaliState>((set, get) => ({
     })
   },
 
-  togglePanel: (open) => set((s) => ({ panelOpen: open ?? !s.panelOpen })),
+  togglePanel: (open, tab) =>
+    set((s) => ({
+      panelOpen: open ?? (tab && tab !== s.panelTab ? true : !s.panelOpen),
+      panelTab: tab ?? s.panelTab,
+    })),
+
+  dipLitmus: () => {
+    const s = get()
+    if (s.held !== 'litmus' || s.volumeL <= 0 || s.reacting) return
+    const color = s.alkaline ? ('blue' as const) : ('red' as const)
+    const last = s.trials.at(-1)
+    // the result belongs to the metal that just reacted in this water
+    const trials =
+      s.stage === 'dropped' && last?.result && !last.litmus
+        ? s.trials.map((t, i) => (i === s.trials.length - 1 ? { ...t, litmus: color } : t))
+        : s.trials
+    set({ held: null, lastLitmus: { color, at: Date.now() }, trials })
+  },
+
+  testLitmus: () => {
+    const s = get()
+    if (s.held || s.volumeL <= 0 || s.reacting) return
+    set({ held: 'litmus' })
+    get().dipLitmus()
+  },
+
+  setRanking: (r) => set({ ranking: r, rankingChecked: false }),
+  checkRanking: () => set({ rankingChecked: true }),
 }))
 
 /** Water height (scene units) inside the trough for a volume. */

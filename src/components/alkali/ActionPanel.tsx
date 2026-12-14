@@ -130,7 +130,7 @@ export default function ActionPanel() {
   const t = useT()
   const s = useAlkali()
   const current = useAkCurrentStep()
-  const is = (k: (typeof AK_STEPS)[number]) => AK_STEPS[current] === k && s.stage !== 'dropped'
+  const is = (k: (typeof AK_STEPS)[number]) => AK_STEPS[current] === k && !s.reacting
 
   // the student's own choices before they press the button
   const [vol, setVol] = useState<number>(SUGGEST.volumeL)
@@ -273,6 +273,17 @@ export default function ActionPanel() {
                 ↻ {t('ak.next.btn')}
               </button>
             </div>
+          )}
+        </Card>
+        {/* 8. Test the water with red litmus */}
+        <Card n={8} title={t('ak.guide.litmus')} done={inWater && !!s.trials.at(-1)?.litmus} active={is('litmus')}>
+          <button onClick={s.testLitmus} disabled={s.reacting || s.volumeL <= 0 || !!s.held} className={btn}>
+            🟥 {t('ak.litmus.btn')}
+          </button>
+          {s.lastLitmus && (
+            <p className="mt-2 text-sm text-ink">
+              {s.lastLitmus.color === 'blue' ? `🟥→🟦 ${t('ak.litmus.blue')}` : `🟥 ${t('ak.litmus.red')}`}
+            </p>
           )}
         </Card>
       </ol>

@@ -38,7 +38,12 @@ To make sure every Malaysian student can learn science practicals properly — e
 | Concordant results check (KSSM 0.10 cm³ rule) and average titre | ✅ Done |
 | One-click KSSM-style lab report (BM / English, printable) | ✅ Done |
 | Guide bar: what to do next | ✅ Done |
-| Free fall (Form 4 Physics) and more Amali Wajib experiments | 🗓️ Planned |
+| Lab list page grouped by subject (Kimia / Fizik / Biologi) | ✅ Done |
+| Alkali metals + water (Form 4 Chemistry), fully hands-on: click and hold the real 3D objects | ✅ Done |
+| Alkali reactions: Li fizzes, Na melts and darts, K burns lilac; size and temperature change how violent it is; big pieces explode | ✅ Done |
+| Safety Error Engine: no goggles (red flash), bare hands, piece too big, hot water, oil not dried, unfair test | ✅ Done |
+| Red litmus test, results table, reactivity ranking, safety score and KSSM-style report | ✅ Done |
+| Rate of reaction, free fall, radioactivity, microorganisms | 🗓️ Planned |
 | Teacher Monitor dashboard | 🗓️ Planned |
 
 ## How to use (titration lab)
@@ -51,6 +56,17 @@ To make sure every Malaysian student can learn science practicals properly — e
 
 Controls in the 3D view: drag to rotate, scroll to move up/down the burette, Ctrl + scroll (or pinch) to zoom, or use the ▲ ▼ ＋ － buttons.
 
+## How to use (alkali metals lab)
+
+Everything is done with the objects on the bench. Hover to see what you can use; tap **📋 Guide** if you get stuck.
+
+1. **Goggles** — click the goggles on the bench.
+2. **Water** — drag the hot-plate knob to set the temperature, then press and hold the beaker to pour.
+3. **Metal** — click a bottle to open it, pick up the forceps, then click the open bottle to take out the metal.
+4. **Cut** — pick up the knife, point at the metal and click where to cut (a live line shows the size in mm).
+5. **Dry and drop** — with the forceps, put the piece on the filter paper, then click the water to drop it in.
+6. **Test and compare** — dip red litmus paper in the water, repeat with the other metals, then rank them and open the report.
+
 ## Mistakes the lab can detect
 
 | Mistake | Real effect in the lab |
@@ -61,6 +77,12 @@ Controls in the 3D view: drag to rotate, scroll to move up/down the burette, Ctr
 | Stopping too early | Titre too low |
 | Parallax error (eye above or below the meniscus) | Recorded reading too low or too high |
 | Reading from too far away | Reading is not accepted |
+| **Alkali lab:** no safety goggles | Hot alkali sprays near the eyes (red flash) |
+| Picking up the metal with bare hands | It reacts with the water on the skin and burns |
+| Cutting a piece that is too big | Violent reaction; sodium can catch fire, potassium can explode |
+| Hot water / trough too full | Reaction too violent / alkali splashes over the side |
+| Not drying off the paraffin oil | Smoke, and the observations are not accurate |
+| Changing size, water volume or temperature between metals | Unfair test: the metals can't be compared |
 
 ## Why it's different
 

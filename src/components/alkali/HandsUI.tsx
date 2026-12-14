@@ -3,6 +3,7 @@ import { useT } from '../../i18n/useLang'
 import { useAlkali } from '../../store/alkali'
 import ActionPanel from './ActionPanel'
 import AlkaliGuide from './AlkaliGuide'
+import AlkaliResults from './AlkaliResults'
 
 /**
  * Small chip at the bottom of the 3D view: what's in your hand and what you can do with it,
@@ -18,6 +19,7 @@ export function HandChip() {
   const volumeL = useAlkali((s) => s.volumeL)
   const tempC = useAlkali((s) => s.tempC)
   const putDown = useAlkali((s) => s.putDown)
+  const litmusDone = useAlkali((s) => !!s.trials.at(-1)?.litmus)
 
   let icon = ''
   let text = ''
@@ -40,9 +42,13 @@ export function HandChip() {
     icon = pieceBy === 'hand' ? '✋' : '🗜️'
     text = stage === 'cut' ? t('ak.chip.pieceOily') : t('ak.chip.piece')
     canPutDown = true
+  } else if (held === 'litmus') {
+    icon = '🟥'
+    text = t('ak.chip.litmus')
+    canPutDown = true
   } else if (stage === 'dropped') {
     icon = '✅'
-    text = t('ak.chip.done')
+    text = litmusDone ? t('ak.chip.done') : t('ak.chip.testNow')
   }
   if (!text) return null
 
@@ -121,7 +127,9 @@ export function HandsIntro() {
 export function GuideDrawer() {
   const t = useT()
   const open = useAlkali((s) => s.panelOpen)
+  const tab = useAlkali((s) => s.panelTab)
   const toggle = useAlkali((s) => s.togglePanel)
+  const count = useAlkali((s) => s.trials.filter((x) => x.result).length)
 
   // Esc closes it
   useEffect(() => {
@@ -143,8 +151,20 @@ export function GuideDrawer() {
         <div className="flex items-center justify-between gap-2 px-4 pt-3 pb-2">
           <span className="mx-auto h-1.5 w-10 rounded-full bg-line md:hidden" aria-hidden="true" />
         </div>
-        <div className="-mt-2 flex items-center justify-between px-4 pb-2">
-          <h2 className="text-lg font-bold text-ink">📋 {t('ak.guide.open')}</h2>
+        <div className="-mt-2 flex items-center justify-between gap-2 px-4 pb-2">
+          <div className="flex gap-1 rounded-full bg-white p-1 ring-1 ring-line" role="tablist">
+            {(['guide', 'results'] as const).map((k) => (
+              <button
+                key={k}
+                role="tab"
+                aria-selected={tab === k}
+                onClick={() => toggle(true, k)}
+                className={`rounded-full px-3 py-1.5 text-sm font-semibold ${tab === k ? 'bg-ink text-white' : 'text-ink hover:bg-paper-2'}`}
+              >
+                {k === 'guide' ? `📋 ${t('ak.guide.open')}` : `📊 ${t('ak.res.tab')}${count ? ` (${count})` : ''}`}
+              </button>
+            ))}
+          </div>
           <button
             onClick={() => toggle(false)}
             className="grid h-10 w-10 place-items-center rounded-full bg-white text-ink ring-1 ring-line hover:bg-paper-2"
@@ -154,8 +174,14 @@ export function GuideDrawer() {
           </button>
         </div>
         <div className="flex-1 space-y-3 overflow-y-auto px-3 pb-4">
-          <AlkaliGuide compact />
-          <ActionPanel />
+          {tab === 'guide' ? (
+            <>
+              <AlkaliGuide compact />
+              <ActionPanel />
+            </>
+          ) : (
+            <AlkaliResults />
+          )}
         </div>
       </aside>
     </>

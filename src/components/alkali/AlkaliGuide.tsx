@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useT } from '../../i18n/useLang'
 import { useAlkali } from '../../store/alkali'
 
-export const AK_STEPS = ['goggles', 'water', 'pick', 'takeOut', 'cut', 'dry', 'drop'] as const
+export const AK_STEPS = ['goggles', 'water', 'pick', 'takeOut', 'cut', 'dry', 'drop', 'litmus'] as const
 export type AkStep = (typeof AK_STEPS)[number]
 
 /** Which guide step comes next (the first one not done yet). Goggles can be skipped, but the guide still asks. */
@@ -10,9 +10,10 @@ export function useAkCurrentStep(): number {
   const goggles = useAlkali((s) => s.goggles)
   const volumeL = useAlkali((s) => s.volumeL)
   const stage = useAlkali((s) => s.stage)
+  const litmusDone = useAlkali((s) => stage === 'dropped' && !!s.trials.at(-1)?.litmus)
   const order = ['none', 'inBottle', 'onTile', 'cut', 'dried', 'dropped']
   const at = order.indexOf(stage)
-  const done = [goggles, volumeL > 0, at >= 1, at >= 2, at >= 3, at >= 4, at >= 5]
+  const done = [goggles, volumeL > 0, at >= 1, at >= 2, at >= 3, at >= 4, at >= 5, litmusDone]
   const i = done.findIndex((d) => !d)
   return i === -1 ? AK_STEPS.length : i
 }
@@ -23,6 +24,7 @@ export default function AlkaliGuide({ compact = false }: { compact?: boolean }) 
   const current = useAkCurrentStep()
   const stage = useAlkali((s) => s.stage)
   const trials = useAlkali((s) => s.trials)
+  const reacting = useAlkali((s) => s.reacting)
   const goggles = useAlkali((s) => s.goggles)
   const last = trials.at(-1)
   const activeRef = useRef<HTMLLIElement>(null)
@@ -34,8 +36,9 @@ export default function AlkaliGuide({ compact = false }: { compact?: boolean }) 
   }, [current])
 
   let tip = current < AK_STEPS.length ? t(`ak.guide.${AK_STEPS[current]}.tip`) : ''
-  if (stage === 'dropped') {
-    const tested = new Set(trials.map((x) => x.metal)).size
+  if (reacting) tip = t('ak.react.watch')
+  else if (current >= AK_STEPS.length) {
+    const tested = new Set(trials.filter((x) => x.result).map((x) => x.metal)).size
     tip = tested >= 3 ? t('ak.guide.allDone') : t('ak.guide.next')
   }
 
@@ -47,8 +50,8 @@ export default function AlkaliGuide({ compact = false }: { compact?: boolean }) 
           const skipped =
             (s === 'goggles' && !goggles && current > 0) ||
             (s === 'dry' && ((stage === 'dropped' && last && !last.dried) || false))
-          const done = !skipped && (i < current || stage === 'dropped')
-          const active = i === current && stage !== 'dropped'
+          const done = !skipped && i < current
+          const active = i === current && !reacting
           return (
             <li
               key={s}

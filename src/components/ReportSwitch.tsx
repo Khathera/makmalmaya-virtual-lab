@@ -1,0 +1,22 @@
+import { NavLink } from 'react-router-dom'
+import { useT } from '../i18n/useLang'
+
+/** Switch between the lab reports (one per lab). Hidden when printing. */
+export default function ReportSwitch() {
+  const t = useT()
+  const cls = ({ isActive }: { isActive: boolean }) =>
+    `rounded-full px-4 py-2 text-sm font-semibold ring-1 ${
+      isActive ? 'bg-ink text-white ring-ink' : 'bg-white text-ink ring-line hover:bg-paper-2'
+    }`
+  return (
+    <nav aria-label={t('report.choose')} className="mb-4 flex flex-wrap items-center gap-2 print:hidden">
+      <span className="mr-1 text-sm text-ink-soft">{t('report.choose')}:</span>
+      <NavLink to="/report" end className={cls}>
+        🧪 {t('exp.titration.title')}
+      </NavLink>
+      <NavLink to="/report/alkali-metals" className={cls}>
+        🔥 {t('exp.alkali-metals.title')}
+      </NavLink>
+    </nav>
+  )
+}

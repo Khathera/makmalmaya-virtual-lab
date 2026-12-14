@@ -5,6 +5,7 @@ import { useLangStore, useT } from '../i18n/useLang'
 import { concordance, diagnose } from '../sim/diagnosis'
 import { REPORT } from '../sim/reportContent'
 import { useLab } from '../store/lab'
+import ReportSwitch from '../components/ReportSwitch'
 
 function Section({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
   return (
@@ -71,11 +72,14 @@ export default function Report() {
 
   if (results.length === 0) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-20 text-center">
-        <p className="text-lg text-ink-soft">{R.empty}</p>
-        <Link to="/lab/titration" className="mt-6 inline-block rounded-full bg-ink px-5 py-2.5 font-semibold text-white">
-          {R.goToLab}
-        </Link>
+      <div className="mx-auto max-w-4xl px-4 py-8">
+        <ReportSwitch />
+        <div className="py-12 text-center">
+          <p className="text-lg text-ink-soft">{R.empty}</p>
+          <Link to="/lab/titration" className="mt-6 inline-block rounded-full bg-ink px-5 py-2.5 font-semibold text-white">
+            {R.goToLab}
+          </Link>
+        </div>
       </div>
     )
   }
@@ -84,6 +88,7 @@ export default function Report() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 print:max-w-none print:p-0">
+      <ReportSwitch />
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3 print:hidden">
         <p className="text-sm text-ink-soft">{R.template}</p>
         <div className="text-right">

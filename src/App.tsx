@@ -5,6 +5,7 @@ import Lab from './pages/Lab'
 import Report from './pages/Report'
 import Labs from './pages/Labs'
 import AlkaliLab from './pages/AlkaliLab'
+import AlkaliReport from './pages/AlkaliReport'
 
 // HashRouter so links work on GitHub Pages and static preview hosting without server config
 export default function App() {
@@ -17,6 +18,7 @@ export default function App() {
           <Route path="/lab/alkali-metals" element={<AlkaliLab />} />
           <Route path="/lab/:experimentId" element={<Lab />} />
           <Route path="/report" element={<Report />} />
+          <Route path="/report/alkali-metals" element={<AlkaliReport />} />
         </Route>
       </Routes>
     </HashRouter>

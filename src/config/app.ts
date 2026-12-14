@@ -31,7 +31,7 @@ export const SUBJECTS: Subject[] = ['chemistry', 'physics', 'biology']
 
 export const EXPERIMENTS: ExperimentCard[] = [
   { id: 'titration', status: 'ready', subject: 'chemistry', form: 4, why: 'noLab', emoji: '🧪' },
-  { id: 'alkali-metals', status: 'building', subject: 'chemistry', form: 4, why: 'dangerous', emoji: '🔥' },
+  { id: 'alkali-metals', status: 'ready', subject: 'chemistry', form: 4, why: 'dangerous', emoji: '🔥' },
   { id: 'rate-of-reaction', status: 'soon', subject: 'chemistry', form: 5, why: 'noLab', emoji: '⏱️' },
   { id: 'free-fall', status: 'soon', subject: 'physics', form: 4, why: 'noLab', emoji: '🌍' },
   { id: 'radioactivity', status: 'soon', subject: 'physics', form: 5, why: 'impossible', emoji: '☢️' },

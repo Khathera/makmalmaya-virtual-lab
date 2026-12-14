@@ -13,6 +13,7 @@ import {
   HandsBottles,
   HandsGoggles,
   HandsHotPlate,
+  HandsLitmus,
   HandsLump,
   HandsPiece,
   HandsTargets,
@@ -24,7 +25,6 @@ import {
   AK,
   AlkaliBench,
   FilterPapers,
-  LitmusBox,
   SafetyScreen,
   Trough,
 } from './AlkaliApparatus'
@@ -247,7 +247,7 @@ export default function AlkaliScene() {
         <HandsTile />
         <FilterPapers />
         <OilStains />
-        <LitmusBox />
+        <HandsLitmus />
         <HandsGoggles />
         <HandsHotPlate />
         <HandsTargets />

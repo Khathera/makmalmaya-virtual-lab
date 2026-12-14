@@ -3,6 +3,7 @@ import { useT } from '../i18n/useLang'
 import { useAlkali, type AlkaliView } from '../store/alkali'
 import LabBackBar from '../components/LabBackBar'
 import { GuideDrawer, HandChip, HandsIntro } from '../components/alkali/HandsUI'
+import AlkaliResults from '../components/alkali/AlkaliResults'
 import GogglesOverlay from '../components/alkali/GogglesOverlay'
 import AlkaliAlerts, { HurtFlash } from '../components/alkali/AlkaliAlerts'
 
@@ -119,17 +120,32 @@ function ZoomButtons() {
 function GuideButton() {
   const t = useT()
   const open = useAlkali((s) => s.panelOpen)
+  const tab = useAlkali((s) => s.panelTab)
   const toggle = useAlkali((s) => s.togglePanel)
+  const count = useAlkali((s) => s.trials.filter((x) => x.result).length)
+  const on = (k: 'guide' | 'results') => open && tab === k
   return (
-    <button
-      onClick={() => toggle()}
-      aria-expanded={open}
-      className={`rounded-full px-4 py-2 text-sm font-semibold shadow-sm ring-1 ${
-        open ? 'bg-gold text-white ring-gold' : 'bg-butter text-ink ring-gold/60 hover:bg-butter/80'
-      }`}
-    >
-      📋 {t('ak.guide.open')}
-    </button>
+    <div className="flex gap-2">
+      <button
+        onClick={() => (on('guide') ? toggle(false) : toggle(true, 'guide'))}
+        aria-expanded={on('guide')}
+        className={`rounded-full px-4 py-2 text-sm font-semibold shadow-sm ring-1 ${
+          on('guide') ? 'bg-gold text-white ring-gold' : 'bg-butter text-ink ring-gold/60 hover:bg-butter/80'
+        }`}
+      >
+        📋 {t('ak.guide.open')}
+      </button>
+      <button
+        onClick={() => (on('results') ? toggle(false) : toggle(true, 'results'))}
+        aria-expanded={on('results')}
+        className={`rounded-full px-4 py-2 text-sm font-semibold shadow-sm ring-1 ${
+          on('results') ? 'bg-ink text-white ring-ink' : 'bg-white/95 text-ink ring-line hover:bg-white'
+        }`}
+      >
+        📊 {t('ak.res.tab')}
+        {count > 0 && <span className="ml-1.5 rounded-full bg-gold px-1.5 text-xs text-white">{count}</span>}
+      </button>
+    </div>
   )
 }
 
@@ -168,6 +184,11 @@ export default function AlkaliLab() {
         </p>
         <HandsIntro />
         <GuideDrawer />
+      </section>
+
+      {/* Results, ranking and diagnosis (also in the Results tab) */}
+      <section aria-label={t('ak.res.title')}>
+        <AlkaliResults />
       </section>
 
       {/* About this lab */}
