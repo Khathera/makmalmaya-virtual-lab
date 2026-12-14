@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { TITRATION } from '../config/titration'
+import { stoppedEarly } from '../sim/diagnosis'
 import { detectMistakes, type MistakeId } from '../sim/errors'
 import type { EyePosition } from '../sim/reading'
 import { FLOW_RATE, phAfter, type Flow } from '../sim/titration'
@@ -206,15 +207,21 @@ export const useLab = create<LabState>((set, get) => ({
       return
     }
     if (s.final || s.flow !== 'closed' || s.reading <= 0) return
+    let finalMistakes = mistakes
+    let finalAlerts = alerts
+    if (stoppedEarly(s.reading) && !finalMistakes.includes('stoppedEarly')) {
+      finalMistakes = [...finalMistakes, 'stoppedEarly']
+      finalAlerts = [...finalAlerts, { id: ++alertSeq, type: 'stoppedEarly' as AlertType }]
+    }
     const result: TrialResult = {
       n: s.trialNo,
       initial: s.initial,
       final: rec,
       volume: Math.round((rec.value - s.initial.value) * 100) / 100,
       trueVolume: s.reading,
-      mistakes,
+      mistakes: finalMistakes,
     }
-    set({ final: rec, mistakes, alerts, results: [...s.results, result] })
+    set({ final: rec, mistakes: finalMistakes, alerts: finalAlerts, results: [...s.results, result] })
   },
 
   toggleShowTrue: () => set((s) => ({ showTrue: !s.showTrue })),

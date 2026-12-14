@@ -10,6 +10,7 @@ import Controls from '../components/lab/Controls'
 import MistakeAlerts from '../components/lab/MistakeAlerts'
 import ReadingCard from '../components/lab/ReadingCard'
 import ResultsTable from '../components/lab/ResultsTable'
+import { ConcordanceCard, DiagnosisPanel } from '../components/lab/DiagnosisPanel'
 
 function Loading() {
   const t = useT()
@@ -116,11 +117,13 @@ export default function Lab() {
       {/* Side panel */}
       <aside className="flex flex-col gap-4 lg:max-h-[calc(100vh-8.5rem)] lg:overflow-y-auto lg:pr-1">
         <ReadingCard />
+        <DiagnosisPanel />
         <Controls />
         <Suspense fallback={<div className="h-64 rounded-3xl bg-white ring-1 ring-line" />}>
           <PhGraph />
         </Suspense>
         <ResultsTable />
+        <ConcordanceCard />
         <div className="rounded-3xl bg-white p-5 ring-1 ring-line">
           <div className="text-sm font-semibold text-gold">
             {t('subject.chemistry')} · {t('home.form')} 4

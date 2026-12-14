@@ -5,12 +5,12 @@
 import { endPointVolume } from './titration'
 import type { Flow } from './titration'
 
-export type MistakeId = 'fastNearEnd' | 'overshoot' | 'noSwirl' | 'parallax'
+export type MistakeId = 'fastNearEnd' | 'overshoot' | 'noSwirl' | 'parallax' | 'stoppedEarly'
 
 /** How many cm³ past the end point counts as overshooting (about 4 drops). */
 export const OVERSHOOT_TOLERANCE = 0.2
 /** Adding more than this without swirling is a mistake. */
-export const SWIRL_LIMIT = 2.0
+export const SWIRL_LIMIT = 3.0
 /** Within this many cm³ of the end point you should be going drop by drop. */
 export const NEAR_END = 2.0
 
