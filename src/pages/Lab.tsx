@@ -57,10 +57,17 @@ function ViewButtons() {
 function ZoomButtons() {
   const t = useT()
   const zoom = useLab((s) => s.zoom)
+  const pan = useLab((s) => s.pan)
   const btn =
     'grid h-11 w-11 place-items-center rounded-full bg-white/95 text-xl font-bold text-ink shadow-sm ring-1 ring-line hover:bg-white'
   return (
     <div className="absolute right-3 bottom-10 flex flex-col gap-2">
+      <button className={btn} onClick={() => pan(0.5)} aria-label={t('lab.moveUp')} title={t('lab.moveUp')}>
+        ▲
+      </button>
+      <button className={btn} onClick={() => pan(-0.5)} aria-label={t('lab.moveDown')} title={t('lab.moveDown')}>
+        ▼
+      </button>
       <button className={btn} onClick={() => zoom(0.75)} aria-label={t('lab.zoomIn')} title={t('lab.zoomIn')}>
         ＋
       </button>

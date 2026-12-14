@@ -30,6 +30,8 @@ interface LabState {
   showLabels: boolean
   /** Bumped by the ＋/－ buttons; the scene zooms by this factor once */
   zoomRequest: { factor: number; id: number }
+  /** Bumped by the ▲/▼ buttons; the scene moves the view up/down by dy once */
+  panRequest: { dy: number; id: number }
 
   addAlkali: () => void
   addIndicator: () => void
@@ -40,6 +42,7 @@ interface LabState {
   setView: (v: CameraView) => void
   toggleLabels: () => void
   zoom: (factor: number) => void
+  pan: (dy: number) => void
 }
 
 const startCurve = (): CurvePoint[] => [{ v: 0, pH: phAfter(0) }]
@@ -58,6 +61,7 @@ export const useLab = create<LabState>((set, get) => ({
   view: 'overview',
   showLabels: true,
   zoomRequest: { factor: 1, id: 0 },
+  panRequest: { dy: 0, id: 0 },
 
   addAlkali: () => {
     if (get().prep === 'empty') set({ prep: 'alkali', alkaliFill: 0.0001 })
@@ -109,6 +113,7 @@ export const useLab = create<LabState>((set, get) => ({
   setView: (view) => set({ view }),
   toggleLabels: () => set((s) => ({ showLabels: !s.showLabels })),
   zoom: (factor) => set((s) => ({ zoomRequest: { factor, id: s.zoomRequest.id + 1 } })),
+  pan: (dy) => set((s) => ({ panRequest: { dy, id: s.panRequest.id + 1 } })),
 }))
 
 /** Total liquid in the flask (cm³). */

@@ -71,6 +71,19 @@ const LABELS: { key: string; pos: [number, number, number] }[] = [
   { key: 'lab.tag.tile', pos: [0.9, 0.3, 1.3] },
 ]
 
+/** Lowest / highest point the view can slide to (bench → top of burette). */
+const PAN_MIN_Y = 0.3
+const PAN_MAX_Y = 8.2
+
+/** Slides the camera and its look-at point up or down together. */
+export function slideView(c: OrbitControlsImpl, dy: number) {
+  const ty = THREE.MathUtils.clamp(c.target.y + dy, PAN_MIN_Y, PAN_MAX_Y)
+  const real = ty - c.target.y
+  c.target.y += real
+  c.object.position.y += real
+  c.update()
+}
+
 /** Handles the ＋/－ zoom buttons by moving the camera closer to / further from its target. */
 function ZoomHandler({ controls }: { controls: React.RefObject<OrbitControlsImpl | null> }) {
   const req = useLab((s) => s.zoomRequest)
@@ -84,6 +97,14 @@ function ZoomHandler({ controls }: { controls: React.RefObject<OrbitControlsImpl
     c.update()
     useLab.getState().setView('free')
   }, [req, camera, controls])
+
+  const pan = useLab((s) => s.panRequest)
+  useEffect(() => {
+    const c = controls.current
+    if (!c || pan.id === 0) return
+    slideView(c, pan.dy)
+    useLab.getState().setView('free')
+  }, [pan, controls])
   return null
 }
 
@@ -129,18 +150,26 @@ export default function LabScene() {
   const controls = useRef<OrbitControlsImpl | null>(null)
   const start = viewTarget('overview', 0)
 
-  // Plain mouse-wheel scrolls the page; Ctrl/⌘ + wheel (or trackpad pinch) zooms the 3D view
-  const onWheelCapture = (e: React.WheelEvent) => {
-    const c = controls.current
-    if (!c) return
-    c.enableZoom = e.ctrlKey || e.metaKey
-    setTimeout(() => {
-      if (controls.current) controls.current.enableZoom = true
-    }, 0)
-  }
+  // Plain wheel slides the view up/down the burette; Ctrl/⌘ + wheel (or trackpad pinch) zooms
+  const wrap = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = wrap.current
+    if (!el) return
+    const onWheel = (e: WheelEvent) => {
+      const c = controls.current
+      if (!c || e.ctrlKey || e.metaKey) return // let OrbitControls zoom
+      e.preventDefault()
+      e.stopPropagation()
+      const step = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY
+      slideView(c, -step * 0.0025)
+      useLab.getState().setView('free')
+    }
+    el.addEventListener('wheel', onWheel, { passive: false, capture: true })
+    return () => el.removeEventListener('wheel', onWheel, { capture: true })
+  }, [])
 
   return (
-    <div className="h-full w-full" onWheelCapture={onWheelCapture}>
+    <div ref={wrap} className="h-full w-full">
     <Canvas
       shadows="percentage"
       dpr={[1, 1.75]}

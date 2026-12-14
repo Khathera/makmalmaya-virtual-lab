@@ -51,7 +51,7 @@
   "lab.view.flask": "Lihat kelalang",
   "lab.labels.show": "Tunjuk label",
   "lab.labels.hide": "Sembunyi label",
-  "lab.hint": "Seret untuk putar • Ctrl + skrol atau cubit untuk zum • Seret kanan untuk alih",
+  "lab.hint": "Seret untuk putar • Skrol untuk naik/turun • Ctrl + skrol atau cubit untuk zum",
   "lab.tag.burette": "Buret (HCl)",
   "lab.tag.flask": "Kelalang kon",
   "lab.tag.tap": "Pili (injap)",
@@ -87,5 +87,7 @@
   "prep.step2.btn": "Tambah fenolftalein",
   "prep.filling": "Sedang diisi…",
   "lab.zoomIn": "Zum masuk",
-  "lab.zoomOut": "Zum keluar"
+  "lab.zoomOut": "Zum keluar",
+  "lab.moveUp": "Alih pandangan ke atas",
+  "lab.moveDown": "Alih pandangan ke bawah"
 }
