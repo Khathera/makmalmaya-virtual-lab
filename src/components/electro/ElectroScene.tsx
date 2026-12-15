@@ -1,4 +1,4 @@
-import { Billboard, ContactShadows, OrbitControls } from '@react-three/drei'
+import { ContactShadows, OrbitControls } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
@@ -468,6 +468,10 @@ function Post({ side }: { side: Side }) {
 
   let label = ''
   const sideName = side === 'anode' ? t('el.anodePlus') : t('el.cathodeMinus')
+  const sign = useMemo(
+    () => (side === 'anode' ? signTexture('+', t('el.anode').toUpperCase(), '#d8343f') : signTexture('−', t('el.cathode').toUpperCase(), '#22242b')),
+    [side, t],
+  )
   if (held === 'tube') label = t('el.hand.tube')
   else if (held === 'glowing' || held === 'lighted' || held === 'litmus') label = t(`el.hand.test.${held}`)
   else if (held && held !== 'sandpaper') label = `${t('el.hand.place')} ${sideName}`
@@ -495,6 +499,11 @@ function Post({ side }: { side: Side }) {
       {showTest && <TestEffect x={x} tester={lastTest!.tester} result={lastTest!.result} />}
       <group {...it.props}>
         <HitBox args={[0.42, 1.2, 0.5]} position={[x, 0.75, CELL.z]} />
+        {/* + / − sign on the front of the stand, right below the holder (clicking it works like the holder) */}
+        <mesh position={[x * 1.15, 0.15, CELL.z + CELL.r + 0.16]} rotation={[-0.35, 0, 0]}>
+          <planeGeometry args={[0.27, 0.32]} />
+          <meshBasicMaterial map={sign} transparent />
+        </mesh>
       </group>
       <HoverRing show={it.hover} x={x} z={CELL.z + 0.85} r={0.18} label={label} labelY={1.55} />
     </group>
@@ -558,35 +567,6 @@ function signTexture(symbol: string, word: string, colour: string) {
   return tex
 }
 
-function PolaritySigns() {
-  const t = useT()
-  const plus = useMemo(() => signTexture('+', t('el.anode').toUpperCase(), '#d8343f'), [t])
-  const minus = useMemo(() => signTexture('−', t('el.cathode').toUpperCase(), '#22242b'), [t])
-  return (
-    <group>
-      {(['anode', 'cathode'] as Side[]).map((side) => (
-        <Billboard key={side} position={[CELL.x + POST_X[side] * 1.6, CELL.baseY + CELL.h + 0.32, CELL.z]}>
-          <mesh raycast={() => null} renderOrder={8}>
-            <planeGeometry args={[0.34, 0.4]} />
-            <meshBasicMaterial map={side === 'anode' ? plus : minus} transparent depthWrite={false} />
-          </mesh>
-        </Billboard>
-      ))}
-      {/* small signs on the front of the stand, right below each holder */}
-      {(['anode', 'cathode'] as Side[]).map((side) => (
-        <mesh
-          key={`f-${side}`}
-          position={[CELL.x + POST_X[side], CELL.baseY / 2, CELL.z + CELL.r + 0.075]}
-          raycast={() => null}
-        >
-          <planeGeometry args={[0.17, 0.2]} />
-          <meshBasicMaterial map={side === 'anode' ? plus : minus} transparent />
-        </mesh>
-      ))}
-    </group>
-  )
-}
-
 function Cell() {
   const colour = useCellColour()
   const running = useElectro(isRunning)
@@ -630,7 +610,6 @@ function Cell() {
       )}
       <Post side="anode" />
       <Post side="cathode" />
-      <PolaritySigns />
     </group>
   )
 }
