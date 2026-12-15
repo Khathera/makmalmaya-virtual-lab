@@ -28,6 +28,7 @@ export const EL = {
   testers: { x: 2.75, z: -0.45 },
   sandpaper: { x: 3.35, z: 0.55 },
   goggles: { x: 3.05, z: 1.75 },
+  notebook: { x: 0.45, z: 1.6 },
 }
 const TRAY_SLOT: Record<ElectrodeId, number> = { carbonA: -0.45, carbonB: -0.18, copper: 0.12, key: 0.45 }
 const TESTER_X = { glowing: -0.32, lighted: 0, litmus: 0.34 }
@@ -760,6 +761,52 @@ function BenchGoggles() {
   )
 }
 
+/** The lab notebook on the bench: opens the Notebook tab. */
+function BenchNotebook() {
+  const t = useT()
+  const runs = useElectro((s) => s.runs.length)
+  const missions = useElectro((s) => Object.values(s.missions).filter(Boolean).length)
+  const toggle = useElectro((s) => s.togglePanel)
+  const cover = useMemo(
+    () => textTexture([t('sl.notebook'), `${missions} / 4 · ${runs} ${t('el.run').toLowerCase()}`], { bg: '#24408e', fg: '#fffdf8', w: 256, h: 192, size: 40 }),
+    [t, runs, missions],
+  )
+  const it = useInteractive(true, () => toggle(true, 'results'))
+  const { x, z } = EL.notebook
+  return (
+    <group>
+      <group {...it.props} position={[x, 0, z]} rotation={[0, -0.2, 0]}>
+        {/* pages */}
+        <mesh position={[0, 0.035, 0]} castShadow>
+          <boxGeometry args={[0.82, 0.06, 0.62]} />
+          <meshStandardMaterial color="#fbf8f0" roughness={0.9} />
+        </mesh>
+        {/* hard cover */}
+        <mesh position={[0, 0.07, 0]}>
+          <boxGeometry args={[0.86, 0.015, 0.66]} />
+          <meshStandardMaterial color="#24408e" roughness={0.7} />
+        </mesh>
+        <mesh position={[0.02, 0.079, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[0.62, 0.46]} />
+          <meshBasicMaterial map={cover} />
+        </mesh>
+        {/* spine */}
+        <mesh position={[-0.42, 0.04, 0]}>
+          <boxGeometry args={[0.04, 0.08, 0.66]} />
+          <meshStandardMaterial color="#1a2f6b" roughness={0.7} />
+        </mesh>
+        {/* pen */}
+        <mesh position={[0.5, 0.02, 0.05]} rotation={[Math.PI / 2, 0, 0.25]}>
+          <cylinderGeometry args={[0.018, 0.018, 0.5, 10]} />
+          <meshStandardMaterial color="#c2364d" />
+        </mesh>
+        <HitBox args={[1.0, 0.25, 0.8]} position={[0.05, 0.1, 0]} />
+      </group>
+      <HoverRing show={it.hover} x={x} z={z} r={0.55} label={t('el.hand.notebook')} labelY={0.55} />
+    </group>
+  )
+}
+
 /** Drives the simulation clock. */
 function Ticker() {
   const tick = useElectro((s) => s.tick)
@@ -895,6 +942,7 @@ const LABELS: { key: string; pos: [number, number, number] }[] = [
   { key: 'el.part.rack', pos: [EL.rack.x, 1.35, EL.rack.z] },
   { key: 'el.part.testers', pos: [EL.testers.x, 1.05, EL.testers.z] },
   { key: 'el.part.sandpaper', pos: [EL.sandpaper.x, 0.3, EL.sandpaper.z] },
+  { key: 'sl.notebook', pos: [EL.notebook.x, 0.4, EL.notebook.z] },
 ]
 
 function Labels() {
@@ -968,6 +1016,7 @@ export default function ElectroScene() {
         <Tray />
         <Tools />
         <BenchGoggles />
+        <BenchNotebook />
         <HeldThing />
         <HandTracker />
         <Ticker />

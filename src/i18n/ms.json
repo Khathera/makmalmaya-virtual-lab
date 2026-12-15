@@ -878,5 +878,6 @@
   "err.elM.blue.fix": "Seterusnya: sadur kunci dengan kuprum.",
   "err.elM.plate.title": "Misi selesai: kunci kuprum berkilat!",
   "err.elM.plate.body": "Kunci sebagai katod, anod kuprum, CuSO₄ dan arus kecil memberi salutan yang licin.",
-  "err.elM.plate.fix": "Buka Buku nota untuk melihat laporan anda."
+  "err.elM.plate.fix": "Buka Buku nota untuk melihat laporan anda.",
+  "el.hand.notebook": "Buka buku nota"
 }

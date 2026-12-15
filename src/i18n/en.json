@@ -878,5 +878,6 @@
   "err.elM.blue.fix": "Next: copper-plate the key.",
   "err.elM.plate.title": "Mission complete: shiny copper key!",
   "err.elM.plate.body": "Key as cathode, copper anode, CuSO₄ and a small current give a smooth coat.",
-  "err.elM.plate.fix": "Open the Notebook to see your report."
+  "err.elM.plate.fix": "Open the Notebook to see your report.",
+  "el.hand.notebook": "Open the notebook"
 }
