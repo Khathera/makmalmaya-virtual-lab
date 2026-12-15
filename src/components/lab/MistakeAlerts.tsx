@@ -133,6 +133,7 @@ export function Alert({
 }
 
 export default function MistakeAlerts() {
+  const t = useT()
   const alerts = useLab((s) => s.alerts)
   const dismiss = useLab((s) => s.dismissAlert)
   if (alerts.length === 0) return null
@@ -145,6 +146,7 @@ export default function MistakeAlerts() {
         id={latest.id}
         type={latest.type}
         detail={latest.detail}
+        detailText={latest.type === 'pipetteVolume' && latest.detail ? `${t('err.pipetteVolume.put')} ${latest.detail} cm³` : undefined}
         extra={alerts.length - 1}
         dismiss={dismiss}
       />

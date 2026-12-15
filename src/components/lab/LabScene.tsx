@@ -10,6 +10,7 @@ import { useLab, type CameraView } from '../../store/lab'
 import { Bench, Burette, RetortStand } from './Apparatus'
 import { Drops, Flask, SimDriver } from './Dynamics'
 import { labCamera } from './cameraBridge'
+import { InsetRenderer } from './BuretteCloseUp'
 import {
   BenchPipette,
   BuretteTarget,
@@ -283,6 +284,7 @@ export default function LabScene() {
       <ZoomHandler controls={controls} />
       <InitTarget controls={controls} />
       <CameraBridge />
+      <InsetRenderer />
       <ScreenProbe />
     </Canvas>
     </div>

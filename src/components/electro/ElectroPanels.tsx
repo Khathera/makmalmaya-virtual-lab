@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useT } from '../../i18n/useLang'
-import { ELECTRODES, MISSIONS, PRODUCTS, SOLUTIONS, type MissionId, type Product, type Side } from '../../sim/electro'
+import { ELECTRODES, MATERIAL, MISSIONS, PRODUCTS, SOLUTIONS, type MissionId, type Product, type Side } from '../../sim/electro'
 import { diagnoseElectro } from '../../sim/electroDiagnosis'
-import { TIME_SCALE, useElectro, type ElHeld, type ElRun } from '../../store/electro'
+import { FILL_OK, TIME_SCALE, useElectro, type ElHeld, type ElRun } from '../../store/electro'
 import Icon from '../Icon'
 
 /** Simulated minutes for a run (the lab runs faster than real life). */
@@ -50,14 +50,42 @@ export function Missions({ compact = false }: { compact?: boolean }) {
   )
 }
 
+/**
+ * How far the student is with a mission in the set-up they are running now (0..1),
+ * or null when the set-up is not the one for this mission.
+ */
+function useMissionProgress(m: MissionId): { k: number; what: string } | null {
+  const s = useElectro()
+  const r = s.runs.find((x) => x.id === s.runId)
+  if (!r) return null
+  const passed = (side: Side, res: string) => r.tests.some((x) => x.side === side && x.result === res)
+  const carbonBoth = MATERIAL[r.anode] === 'carbon' && MATERIAL[r.cathode] === 'carbon'
+  if (m === 'water' && (r.solution === 'H2SO4' || r.solution === 'NaClDil') && carbonBoth)
+    return { k: ((passed('anode', 'relights') ? 1 : 0) + (passed('cathode', 'pop') ? 1 : 0)) / 2, what: 'el.prog.water' }
+  if (m === 'chlorine' && r.solution === 'NaClConc' && MATERIAL[r.anode] === 'carbon')
+    return { k: Math.min(0.9, (s.tubes.anode?.fill ?? 0) / 0.3 * 0.9), what: 'el.prog.chlorine' }
+  if (m === 'blue' && r.solution === 'CuSO4' && r.anode === 'copper') return { k: Math.min(1, s.deposit[r.cathode] / 0.6), what: 'el.prog.coat' }
+  if (m === 'plate' && r.solution === 'CuSO4' && r.cathode === 'key') return { k: Math.min(1, s.deposit.key), what: 'el.prog.coat' }
+  return null
+}
+
 function MissionRow({ m, n, done, compact }: { m: MissionId; n: number; done: boolean; compact: boolean }) {
   const t = useT()
+  const prog = useMissionProgress(m)
   return (
     <li className={`flex gap-3 rounded-2xl p-2.5 text-sm ${done ? 'bg-mint/30' : 'bg-paper'}`}>
       <span className="font-pen text-xl leading-none font-bold text-gold">{done ? '✓' : n}</span>
       <div>
         <p className={`font-semibold ${done ? 'text-ink-soft' : 'text-ink'}`}>{t(`el.m.${m}`)}</p>
         {!compact && !done && <p className="mt-0.5 text-ink-soft">{t(`el.m.${m}.hint`)}</p>}
+        {!done && prog && (
+          <div className="mt-1.5">
+            <div className="h-2 w-full overflow-hidden rounded-full bg-white ring-1 ring-line">
+              <div className="h-full rounded-full bg-gold transition-[width]" style={{ width: `${Math.round(prog.k * 100)}%` }} />
+            </div>
+            <p className="mt-0.5 text-xs text-ink-soft">{t(prog.what)}</p>
+          </div>
+        )}
       </div>
     </li>
   )
@@ -176,6 +204,7 @@ export function ElectroGuide() {
   const t = useT()
   const s = useElectro()
   const btn = 'min-h-10 rounded-full px-3 text-xs font-semibold ring-1'
+  const filled = s.cellFill >= FILL_OK[0] && s.cellFill <= FILL_OK[1]
   const holdBtn = (h: ElHeld, label: string) => (
     <button
       key={String(h)}
@@ -193,7 +222,18 @@ export function ElectroGuide() {
         <h3 className="font-bold text-ink">{t('el.how')}</h3>
         <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-sm text-ink">
           {['1', '2', '3', '4', '5', '6'].map((k) => (
-            <li key={k}>{t(`el.step${k}`)}</li>
+            <li key={k}>
+              {t(`el.step${k}`)}
+              {k === '1' && (
+                <span
+                  className={`ml-1 inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${
+                    filled ? 'bg-mint/50 text-ink' : 'bg-paper text-ink-soft'
+                  }`}
+                >
+                  {filled ? `✓ ${Math.round(s.cellFill)} cm³` : s.cellFill > 0 ? `${Math.round(s.cellFill)} / 80 cm³` : '0 / 80 cm³'}
+                </span>
+              )}
+            </li>
           ))}
         </ol>
       </div>
@@ -215,6 +255,9 @@ export function ElectroGuide() {
           <div>
             <p className="text-xs font-semibold text-ink-soft">{t('el.part.bottles')}</p>
             <div className="mt-1 flex flex-wrap gap-2">
+              <button onClick={s.emptyCell} disabled={!s.solution} className={`${btn} bg-white text-ink ring-line hover:bg-paper disabled:opacity-40`}>
+                {t('el.empty')}
+              </button>
               {SOLUTIONS.map((x) => (
                 <button
                   key={x}

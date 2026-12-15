@@ -5,7 +5,7 @@
 import { endPointVolume } from './titration'
 import type { Flow } from './titration'
 
-export type MistakeId = 'fastNearEnd' | 'overshoot' | 'noSwirl' | 'parallax' | 'stoppedEarly'
+export type MistakeId = 'fastNearEnd' | 'overshoot' | 'noSwirl' | 'parallax' | 'stoppedEarly' | 'pipetteVolume'
 
 /** How many cm³ past the end point counts as overshooting (about 4 drops). */
 export const OVERSHOOT_TOLERANCE = 0.2

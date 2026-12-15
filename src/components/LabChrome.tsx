@@ -278,7 +278,6 @@ export function AboutButton() {
  * in simple words. Page 2: how to use the lab. Opens again from the About button.
  */
 export function IntroCard({
-  storageKey,
   title,
   accent,
   lines,
@@ -293,13 +292,8 @@ export function IntroCard({
   about?: AboutLab
 }) {
   const t = useT()
-  const [show, setShow] = useState(() => {
-    try {
-      return sessionStorage.getItem(storageKey) !== '1'
-    } catch {
-      return true
-    }
-  })
+  // always opens first when a lab is opened (the About button opens it again later)
+  const [show, setShow] = useState(true)
   const [page, setPage] = useState(about ? 0 : 1)
   useEffect(() => {
     const open = () => {
@@ -309,14 +303,7 @@ export function IntroCard({
     window.addEventListener(ABOUT_EVENT, open)
     return () => window.removeEventListener(ABOUT_EVENT, open)
   }, [about])
-  const close = () => {
-    setShow(false)
-    try {
-      sessionStorage.setItem(storageKey, '1')
-    } catch {
-      /* private mode */
-    }
-  }
+  const close = () => setShow(false)
   if (!show) return null
   const dots = about && (
     <div className="flex gap-1.5" aria-hidden="true">

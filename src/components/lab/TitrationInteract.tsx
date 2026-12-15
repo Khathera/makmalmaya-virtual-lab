@@ -89,7 +89,18 @@ const glass = (opacity = 0.22) => (
    ===================================================================== */
 
 /** 25 cm³ volumetric pipette with a pink pipette filler. Drawn lying along x, centred at 0. */
-function PipetteModel({ full = false }: { full?: boolean }) {
+/** Where the liquid top is along the pipette (x) for a volume: tip stem → bulb → upper stem (25.00 line at x 0.55). */
+function levelX(v: number) {
+  if (v <= 2) return -0.85 + (v / 2) * 0.65
+  if (v <= 23) return -0.2 + ((v - 2) / 21) * 0.4
+  if (v <= 25) return 0.2 + ((v - 23) / 2) * 0.35
+  return 0.55 + ((v - 25) / 3) * 0.25
+}
+
+function PipetteModel({ vol = 0 }: { vol?: number }) {
+  const top = levelX(vol)
+  const lowEnd = Math.min(top, -0.2)
+  const bulbFill = vol <= 2 ? 0 : Math.min(1, (vol - 2) / 21)
   return (
     <group>
       <mesh rotation={[0, 0, Math.PI / 2]} renderOrder={3}>
@@ -101,16 +112,25 @@ function PipetteModel({ full = false }: { full?: boolean }) {
         <sphereGeometry args={[0.09, 20, 14]} />
         {glass(0.35)}
       </mesh>
-      {full && (
+      {vol > 0 && (
         <>
-          <mesh scale={[2.1, 0.95, 0.95]} renderOrder={1}>
-            <sphereGeometry args={[0.085, 16, 12]} />
-            <meshStandardMaterial color="#cfe6f5" transparent opacity={0.8} />
+          {/* lower stem, from the tip up */}
+          <mesh rotation={[0, 0, Math.PI / 2]} position={[(-0.85 + lowEnd) / 2, 0, 0]} renderOrder={1}>
+            <cylinderGeometry args={[0.018, 0.018, Math.max(0.001, lowEnd + 0.85), 8]} />
+            <meshStandardMaterial color="#9ccbe8" transparent opacity={0.9} />
           </mesh>
-          <mesh rotation={[0, 0, Math.PI / 2]} position={[-0.45, 0, 0]} renderOrder={1}>
-            <cylinderGeometry args={[0.018, 0.018, 0.75, 8]} />
-            <meshStandardMaterial color="#cfe6f5" transparent opacity={0.8} />
-          </mesh>
+          {bulbFill > 0 && (
+            <mesh scale={[2.1 * Math.max(0.15, bulbFill), 0.95, 0.95]} position={[-0.19 * (1 - bulbFill), 0, 0]} renderOrder={1}>
+              <sphereGeometry args={[0.085, 16, 12]} />
+              <meshStandardMaterial color="#9ccbe8" transparent opacity={0.9} />
+            </mesh>
+          )}
+          {top > 0.2 && (
+            <mesh rotation={[0, 0, Math.PI / 2]} position={[(0.2 + top) / 2, 0, 0]} renderOrder={1}>
+              <cylinderGeometry args={[0.018, 0.018, top - 0.2, 8]} />
+              <meshStandardMaterial color="#9ccbe8" transparent opacity={0.9} />
+            </mesh>
+          )}
         </>
       )}
       {/* filler at the top end (+x) */}
@@ -142,6 +162,11 @@ function DropperModel() {
   )
 }
 
+function HeldPipette() {
+  const vol = useLab((s) => s.pipetteVol)
+  return <PipetteModel vol={vol} />
+}
+
 /* ---------- Pipette on the bench (pick it up) ---------- */
 
 export function BenchPipette() {
@@ -150,7 +175,7 @@ export function BenchPipette() {
   const prep = useLab((s) => s.prep)
   const hold = useLab((s) => s.hold)
   const setView = useLab((s) => s.setView)
-  const inHand = held === 'pipette' || held === 'pipetteFull'
+  const inHand = held === 'pipette'
   const it = useInteractive(!inHand && held === null && prep === 'empty', () => {
     hold('pipette')
     setView('bench')
@@ -173,14 +198,30 @@ export function BenchPipette() {
 export function NaohBeaker() {
   const t = useT()
   const held = useLab((s) => s.held)
-  const fill = useLab((s) => s.fillPipette)
+  const controls = useControls()
   const unknown = t('tt.unknown')
   const tex = useMemo(() => labelTexture(['NaOH', `${unknown} · ${SAMPLE.code}`]), [unknown])
-  const it = useInteractive(held === 'pipette', fill)
+  const it = useInteractive(held === 'pipette')
   const { x, z } = TB.naoh
+  // press and hold = draw NaOH up into the pipette; let go to stop
+  const onDown = (e: ThreeEvent<PointerEvent>) => {
+    const s = useLab.getState()
+    if (s.held !== 'pipette') return
+    e.stopPropagation()
+    if (controls) controls.enabled = false
+    s.setPipetteAction('draw')
+    const up = () => {
+      useLab.getState().setPipetteAction(null)
+      if (controls) controls.enabled = true
+      window.removeEventListener('pointerup', up)
+      window.removeEventListener('pointercancel', up)
+    }
+    window.addEventListener('pointerup', up)
+    window.addEventListener('pointercancel', up)
+  }
   return (
     <group>
-      <group position={[x, 0, z]} {...it.props}>
+      <group position={[x, 0, z]} {...it.props} onPointerDown={onDown}>
         <mesh position={[0, 0.5, 0]} renderOrder={3}>
           <cylinderGeometry args={[0.45, 0.45, 1.0, 32, 1, true]} />
           {glass(0.25)}
@@ -255,7 +296,7 @@ export function HeldItem() {
       ) : (
         // pipette held upright, tip at the hand point, filler on top
         <group rotation={[0, 0, Math.PI / 2]} position={[0, 0.85, 0]}>
-          <PipetteModel full={held === 'pipetteFull'} />
+          <HeldPipette />
         </group>
       )}
     </group>
@@ -275,13 +316,10 @@ export function FlaskTarget() {
 
   const onClick = () => {
     const s = useLab.getState()
-    if (s.held === 'pipetteFull') {
-      s.addAlkali()
-      s.hold(null)
-      return
-    }
     if (s.held === 'pipette') {
-      s.notify('tt.notice.fillFirst')
+      if (s.prep !== 'empty') s.notify('tt.notice.flaskHasNaoh')
+      else if (s.pipetteVol <= 0) s.notify('tt.notice.fillFirst')
+      else s.addAlkali()
       return
     }
     if (s.held === 'dropper') {
@@ -324,9 +362,9 @@ export function FlaskTarget() {
     window.addEventListener('pointercancel', up)
   }
 
+  const pipetteVol = useLab((s) => s.pipetteVol)
   let label = t('tt.hand.swirl')
-  if (held === 'pipetteFull') label = t('tt.hand.release')
-  else if (held === 'pipette') label = t('tt.notice.fillFirst')
+  if (held === 'pipette') label = pipetteVol > 0 ? t('tt.hand.release') : t('tt.notice.fillFirst')
   else if (held === 'dropper') label = prep === 'alkali' && alkaliFill >= 1 ? t('tt.hand.addPP') : t('tt.notice.naohFirst')
 
   return (
@@ -367,9 +405,12 @@ export function TapTarget() {
   const flow = useLab((s) => s.flow)
   const controls = useControls()
   const [dragging, setDragging] = useState(false)
-  const it = useInteractive(true)
+  const held = useLab((s) => s.held)
+  const it = useInteractive(held === null)
 
   const onDown = (e: ThreeEvent<PointerEvent>) => {
+    // holding the pipette or dropper: the click is meant for the flask below
+    if (useLab.getState().held) return
     e.stopPropagation()
     if (controls) controls.enabled = false
     const startX = e.nativeEvent.clientX
@@ -409,7 +450,13 @@ export function TapTarget() {
   const show = it.hover || dragging
   return (
     <group>
-      <group {...it.props} onPointerDown={onDown} onClick={(e) => e.stopPropagation()}>
+      <group
+        {...it.props}
+        onPointerDown={onDown}
+        onClick={(e) => {
+          if (!useLab.getState().held) e.stopPropagation()
+        }}
+      >
         <HitBox args={[1.0, 0.45, 0.5]} position={[LAYOUT.buretteX + 0.2, LAYOUT.tapY, LAYOUT.buretteZ]} />
       </group>
       {show && (
@@ -434,7 +481,8 @@ export function BuretteTarget() {
   const reading = useLab((s) => s.reading)
   const canInitial = prep === 'ready' && !initial
   const canFinal = !!initial && !final && flow === 'closed' && reading > 0
-  const it = useInteractive(true, () => {
+  const held = useLab((s) => s.held)
+  const it = useInteractive(held === null, () => {
     const s = useLab.getState()
     if (recordFromEye()) return
     if (s.prep !== 'ready') s.notify('tt.notice.prepFirst')

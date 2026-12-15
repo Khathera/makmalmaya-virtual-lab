@@ -26,6 +26,8 @@ function surfaceY() {
 export function Flask() {
   const reading = useLab((s) => s.reading)
   const alkaliFill = useLab((s) => s.alkaliFill)
+  const alkaliVolume = useLab((s) => s.alkaliVolume)
+  const prep = useLab((s) => s.prep)
   const indicatorFill = useLab((s) => s.indicatorFill)
   const unmixed = useLab((s) => s.addedSinceSwirl)
   const ref = useRef<THREE.Group>(null)
@@ -35,7 +37,7 @@ export function Flask() {
     () => flaskColor(indicatorFill * pinkness(phAfter(apparentVolume(reading, unmixed)))),
     [reading, indicatorFill, unmixed],
   )
-  const liquidHeight = heightForVolume(flaskVolume({ alkaliFill, reading }))
+  const liquidHeight = heightForVolume(flaskVolume({ alkaliFill, reading, alkaliVolume }))
 
   useFrame(() => {
     const g = ref.current
@@ -54,7 +56,7 @@ export function Flask() {
 
   return (
     <group ref={ref} position={[LAYOUT.buretteX, FLASK_Y, LAYOUT.buretteZ]}>
-      <ConicalFlask color={color} liquidHeight={liquidHeight} />
+      <ConicalFlask color={color} liquidHeight={liquidHeight} naoh={prep === 'empty' ? null : alkaliVolume} />
     </group>
   )
 }

@@ -3,12 +3,17 @@ import { makeSample, SAMPLE, TITRATION } from '../config/titration'
 import { stoppedEarly } from '../sim/diagnosis'
 import { detectMistakes, type MistakeId } from '../sim/errors'
 import type { EyePosition } from '../sim/reading'
-import { FLOW_RATE, phAfter, type Flow } from '../sim/titration'
+import { FLOW_RATE, flaskAlkali, phAfter, type Flow } from '../sim/titration'
 
 export type CameraView = 'overview' | 'burette' | 'flask' | 'bench' | 'free'
 
 /** Hands-on: what the student is holding. */
-export type TitHeld = 'pipette' | 'pipetteFull' | 'dropper' | null
+export type TitHeld = 'pipette' | 'dropper' | null
+
+/** The pipette is "on the line" when it holds 25.00 cm³ within this much (cm³). */
+export const PIPETTE_TOLERANCE = 0.06
+/** Most the pipette (bulb + stem) can hold. */
+export const PIPETTE_MAX = 28
 
 /** Preparing the flask: empty → alkali pipetted in → indicator added (ready to titrate). */
 export type Prep = 'empty' | 'alkali' | 'ready'
@@ -29,6 +34,8 @@ export interface TrialResult {
   /** Volume actually added */
   trueVolume: number
   mistakes: MistakeId[]
+  /** NaOH actually pipetted into the flask for this trial (cm³) */
+  alkaliVolume: number
 }
 
 export type AlertType = MistakeId | 'parallaxAbove' | 'parallaxBelow' | 'tooFar'
@@ -44,6 +51,14 @@ interface LabState {
   alkaliFill: number
   /** 0→1 animation of the indicator colour spreading */
   indicatorFill: number
+  /** NaOH in the pipette (cm³); 0 = empty */
+  pipetteVol: number
+  /** pressing: drawing NaOH up into the pipette, or letting it out back into the beaker */
+  pipetteAction: 'draw' | 'out' | null
+  /** NaOH pipetted into the flask in this trial (cm³) */
+  alkaliVolume: number
+  /** where the student's eye is in the burette close-up */
+  eye: EyePosition
 
   /** Volume of acid run out of the burette (cm³) = the true burette reading. */
   reading: number
@@ -84,7 +99,10 @@ interface LabState {
   startedAt: number
   viewAnswer: () => void
   hold: (h: TitHeld) => void
-  fillPipette: () => void
+  setPipetteAction: (a: 'draw' | 'out' | null) => void
+  /** one drop out of the pipette (−0.05 cm³) */
+  pipetteDrop: () => void
+  setEye: (e: EyePosition) => void
   notify: (key: string) => void
   togglePanel: (open?: boolean, tab?: 'guide' | 'results') => void
 
@@ -108,12 +126,21 @@ interface LabState {
 
 let alertSeq = 0
 
+function resetFlaskAlkali() {
+  flaskAlkali.volume = TITRATION.alkali.volume
+  return TITRATION.alkali.volume
+}
+
 const startCurve = (): CurvePoint[] => [{ v: 0, pH: phAfter(0) }]
 
 export const useLab = create<LabState>((set, get) => ({
   prep: 'empty',
   alkaliFill: 0,
   indicatorFill: 0,
+  pipetteVol: 0,
+  pipetteAction: null,
+  alkaliVolume: TITRATION.alkali.volume,
+  eye: 'above',
 
   reading: 0,
   flow: 'closed',
@@ -142,10 +169,17 @@ export const useLab = create<LabState>((set, get) => ({
   answerViewed: false,
   startedAt: Date.now(),
   viewAnswer: () => set({ answerViewed: true }),
-  hold: (h) => set({ held: h }),
-  fillPipette: () => {
-    if (get().held === 'pipette') set({ held: 'pipetteFull' })
+  // putting the pipette down pours what is in it back into the beaker
+  hold: (h) => set(h === 'pipette' ? { held: h } : { held: h, pipetteVol: 0, pipetteAction: null }),
+  setPipetteAction: (a) => {
+    if (a && get().held !== 'pipette') return
+    set({ pipetteAction: a })
   },
+  pipetteDrop: () => {
+    const s = get()
+    if (s.held === 'pipette' && s.pipetteVol > 0) set({ pipetteVol: Math.max(0, Math.round((s.pipetteVol - 0.05) * 100) / 100) })
+  },
+  setEye: (eye) => set({ eye }),
   notify: (key) => set({ notice: { key, at: Date.now() } }),
   togglePanel: (open, tab) =>
     set((s) => ({
@@ -153,12 +187,33 @@ export const useLab = create<LabState>((set, get) => ({
       panelTab: tab ?? s.panelTab,
     })),
 
+  // Let the pipette run into the flask. Whatever is in it goes in, so it must be exactly 25.00 cm³.
   addAlkali: () => {
-    if (get().prep === 'empty') set({ prep: 'alkali', alkaliFill: 0.0001 })
+    const s = get()
+    if (s.prep !== 'empty' || s.held !== 'pipette' || s.pipetteVol <= 0) return
+    const vol = Math.round(s.pipetteVol * 100) / 100
+    flaskAlkali.volume = vol
+    const off = Math.abs(vol - TITRATION.alkali.volume) > PIPETTE_TOLERANCE
+    set({
+      prep: 'alkali',
+      alkaliFill: 0.0001,
+      alkaliVolume: vol,
+      pipetteVol: 0,
+      pipetteAction: null,
+      held: null,
+      curve: startCurve(),
+      ...(off && !s.mistakes.includes('pipetteVolume')
+        ? {
+            mistakes: [...s.mistakes, 'pipetteVolume' as MistakeId],
+            alerts: [...s.alerts, { id: ++alertSeq, type: 'pipetteVolume' as AlertType, detail: vol.toFixed(2) }],
+          }
+        : {}),
+    })
   },
   addIndicator: () => {
     const s = get()
-    if (s.prep === 'alkali' && s.alkaliFill >= 1) set({ prep: 'ready', indicatorFill: 0.0001 })
+    // ready to titrate: show the tap and the flask (the close-up shows the burette level)
+    if (s.prep === 'alkali' && s.alkaliFill >= 1) set({ prep: 'ready', indicatorFill: 0.0001, view: 'flask' })
   },
 
   setFlow: (flow) => {
@@ -172,6 +227,15 @@ export const useLab = create<LabState>((set, get) => ({
 
   tick: (dt) => {
     const s = get()
+    // drawing NaOH up into the pipette (fast at first, slowly near the line) or letting it out
+    if (s.pipetteAction && s.held === 'pipette') {
+      const v = s.pipetteVol
+      const next =
+        s.pipetteAction === 'draw'
+          ? Math.min(PIPETTE_MAX, v + dt * (v < 22 ? 7 : 0.9))
+          : Math.max(0, v - dt * 0.3)
+      if (next !== v) set({ pipetteVol: next })
+    }
     // preparation animations
     if (s.alkaliFill > 0 && s.alkaliFill < 1) set({ alkaliFill: Math.min(1, s.alkaliFill + dt / 1.4) })
     if (s.indicatorFill > 0 && s.indicatorFill < 1) set({ indicatorFill: Math.min(1, s.indicatorFill + dt / 1.0) })
@@ -214,6 +278,9 @@ export const useLab = create<LabState>((set, get) => ({
       prep: 'empty',
       alkaliFill: 0,
       indicatorFill: 0,
+      pipetteVol: 0,
+      pipetteAction: null,
+      alkaliVolume: resetFlaskAlkali(),
       reading: 0,
       flow: 'closed',
       curve: startCurve(),
@@ -230,6 +297,9 @@ export const useLab = create<LabState>((set, get) => ({
       prep: 'empty',
       alkaliFill: 0,
       indicatorFill: 0,
+      pipetteVol: 0,
+      pipetteAction: null,
+      alkaliVolume: resetFlaskAlkali(),
       reading: 0,
       flow: 'closed',
       curve: startCurve(),
@@ -286,6 +356,7 @@ export const useLab = create<LabState>((set, get) => ({
       volume: Math.round((rec.value - s.initial.value) * 100) / 100,
       trueVolume: s.reading,
       mistakes: finalMistakes,
+      alkaliVolume: s.alkaliVolume,
     }
     set({ final: rec, mistakes: finalMistakes, alerts: finalAlerts, results: [...s.results, result] })
   },
@@ -299,6 +370,6 @@ export const useLab = create<LabState>((set, get) => ({
 }))
 
 /** Total liquid in the flask (cm³). */
-export function flaskVolume(s: { alkaliFill: number; reading: number }) {
-  return TITRATION.alkali.volume * s.alkaliFill + s.reading
+export function flaskVolume(s: { alkaliFill: number; reading: number; alkaliVolume: number }) {
+  return s.alkaliVolume * s.alkaliFill + s.reading
 }

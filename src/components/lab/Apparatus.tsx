@@ -3,7 +3,7 @@ import { useMemo } from 'react'
 import * as THREE from 'three'
 import { LAYOUT, TITRATION, readingToY } from '../../config/titration'
 import { makeBuretteScaleTexture } from './BuretteScale'
-import { liquidOutline } from '../../sim/flaskShape'
+import { heightForVolume, innerRadius, liquidOutline } from '../../sim/flaskShape'
 
 /* ---------- Shared materials ---------- */
 
@@ -171,7 +171,102 @@ export function Burette({ reading, flow = 'closed' }: { reading: number; flow?: 
 /* ---------- Conical flask with pink alkali ---------- */
 
 /** Conical flask. `liquidHeight` is the liquid surface height from the flask base (0 = empty). */
-export function ConicalFlask({ color, liquidHeight }: { color: string; liquidHeight: number }) {
+/** Printed text on the glass (transparent background). */
+function glassText(lines: string[], w = 256, h = 64, big = 34) {
+  const c = document.createElement('canvas')
+  c.width = w
+  c.height = h
+  const g = c.getContext('2d')!
+  g.fillStyle = '#ffffff'
+  g.strokeStyle = '#ffffff'
+  g.lineWidth = 5
+  g.textBaseline = 'middle'
+  g.font = `bold ${big}px sans-serif`
+  if (lines.length === 1) {
+    // a tick line with its number
+    g.beginPath()
+    g.moveTo(8, h / 2)
+    g.lineTo(96, h / 2)
+    g.stroke()
+    g.fillText(lines[0], 108, h / 2)
+  }
+  const tex = new THREE.CanvasTexture(c)
+  tex.colorSpace = THREE.SRGBColorSpace
+  return tex
+}
+
+function stickerTexture(top: string, bottom: string) {
+  const c = document.createElement('canvas')
+  c.width = 256
+  c.height = 128
+  const g = c.getContext('2d')!
+  g.fillStyle = '#fffdf8'
+  g.fillRect(0, 0, 256, 128)
+  g.strokeStyle = '#d8cbb2'
+  g.lineWidth = 6
+  g.strokeRect(3, 3, 250, 122)
+  g.fillStyle = '#1f2547'
+  g.textAlign = 'center'
+  g.font = 'bold 46px sans-serif'
+  g.fillText(top, 128, 54)
+  g.font = 'bold 36px sans-serif'
+  g.fillStyle = '#24408e'
+  g.fillText(bottom, 128, 102)
+  const tex = new THREE.CanvasTexture(c)
+  tex.colorSpace = THREE.SRGBColorSpace
+  return tex
+}
+
+/** Slope of the flask's cone (how much the glass leans in). */
+const CONE_TILT = Math.atan((0.74 - 0.2) / (LAYOUT.flaskHeight * 0.72 - 0.12))
+
+/** Rough volume marks printed on the flask (25, 50, 75 cm³), like a real conical flask. */
+function FlaskMarks() {
+  const marks = useMemo(
+    () =>
+      [25, 50, 75].map((v) => {
+        const y = heightForVolume(v) + 0.03
+        return { v, y, r: innerRadius(y) + 0.045, tex: glassText([`${v}`]) }
+      }),
+    [],
+  )
+  return (
+    <group>
+      {marks.map((m) => (
+        <mesh key={m.v} position={[0.06, m.y, m.r]} rotation={[-CONE_TILT, 0, 0]} renderOrder={4}>
+          <planeGeometry args={[0.36, 0.09]} />
+          <meshBasicMaterial map={m.tex} transparent depthWrite={false} toneMapped={false} />
+        </mesh>
+      ))}
+    </group>
+  )
+}
+
+/** Sticker on the flask saying how much NaOH was pipetted in. */
+function FlaskSticker({ volume }: { volume: number }) {
+  const tex = useMemo(() => stickerTexture('NaOH', `${volume.toFixed(2)} cm³`), [volume])
+  const y = 0.32
+  const r = innerRadius(y) + 0.05
+  return (
+    <group rotation={[0, -0.95, 0]}>
+      <mesh position={[0, y, r]} rotation={[-CONE_TILT, 0, 0]} renderOrder={4}>
+        <planeGeometry args={[0.36, 0.18]} />
+        <meshStandardMaterial map={tex} roughness={0.8} />
+      </mesh>
+    </group>
+  )
+}
+
+export function ConicalFlask({
+  color,
+  liquidHeight,
+  naoh,
+}: {
+  color: string
+  liquidHeight: number
+  /** cm³ of NaOH pipetted in (shown on a sticker), or null before it is added */
+  naoh?: number | null
+}) {
   const glass = useMemo(() => {
     const H = LAYOUT.flaskHeight
     const outline: [number, number][] = [
@@ -209,6 +304,8 @@ export function ConicalFlask({ color, liquidHeight }: { color: string; liquidHei
       <mesh geometry={glass} renderOrder={2} castShadow>
         <Glass />
       </mesh>
+      <FlaskMarks />
+      {naoh != null && <FlaskSticker volume={naoh} />}
     </group>
   )
 }

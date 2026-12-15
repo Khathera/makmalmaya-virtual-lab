@@ -29,7 +29,7 @@ export type ElHeld = ElectrodeId | 'tube' | Tester | 'sandpaper' | null
  *  elHighCurrent  – plating with a high current: dark, powdery coat that rubs off
  *  elWrongRecord  – a notebook record that doesn't match what happened (report only)
  */
-export type ElMistake = 'elNoGoggles' | 'elLiveChange' | 'elKeyAnode' | 'elNotCleaned' | 'elHighCurrent' | 'elWrongRecord'
+export type ElMistake = 'elNoGoggles' | 'elLiveChange' | 'elKeyAnode' | 'elNotCleaned' | 'elHighCurrent' | 'elWrongRecord' | 'elSpill'
 export type ElAlertType = ElMistake | `elM.${MissionId}`
 
 export interface ElAlert {
@@ -72,9 +72,27 @@ export type ElNoticeKey =
   | 'cleaned'
   | 'switchOff'
   | 'platePoor'
+  | 'pourMore'
+  | 'filled'
+  | 'noGasHere'
   | `test.${TestResult}`
 
 export const RATE = { low: 1, high: 2.2 }
+
+/**
+ * The cell (a beaker) and how much solution goes in, in cm³.
+ * Fill it to the line: enough to cover the electrodes and the gas test tubes, without spilling.
+ */
+export const CELL_CAP = 120
+export const FILL_LINE = 80
+/** below this the electrodes and tubes are not covered: electrolysis can't start */
+export const FILL_MIN = 60
+/** above this it overflows */
+export const FILL_SPILL = 110
+/** "at the line" for the Guide tick */
+export const FILL_OK: [number, number] = [74, 92]
+/** cm³ per second while the bottle is pressed */
+export const POUR_RATE = 20
 /** 1 real second of power = this many simulated seconds (for the "time" shown to students). */
 export const TIME_SCALE = 15
 
@@ -92,6 +110,10 @@ const freshRun = () => ({
   solution: null as Solution | null,
   /** 0..1 pour animation */
   pourAt: 0,
+  /** solution in the cell (cm³) */
+  cellFill: 0,
+  /** the bottle being poured right now (press and hold) */
+  pouring: null as Solution | null,
   /** CuSO4 losing its blue colour (carbon anode) */
   fade: 0,
   /** colourless solution turning blue (copper anode) or pale green (iron key anode) */
@@ -130,7 +152,12 @@ interface ElState extends ReturnType<typeof freshRun> {
   togglePanel: (open?: boolean, tab?: 'guide' | 'results') => void
   toggleGoggles: () => void
   hold: (h: ElHeld) => void
+  /** Guide button: pour exactly to the line */
   pour: (s: Solution) => void
+  /** press and hold a bottle */
+  startPour: (s: Solution) => void
+  stopPour: () => void
+  emptyCell: () => void
   /** click on the + or − holder */
   clickPost: (side: Side) => void
   /** click on an electrode lying in the tray (sandpaper cleans the key) */
@@ -205,7 +232,43 @@ export const useElectro = create<ElState>((set, get) => {
       if (!liveCheck()) return
       if (!get().goggles) addMistake('elNoGoggles')
       endRun()
-      set({ solution: sol, pourAt: Date.now(), fade: 0, cuTint: 0, feTint: 0, tubes: { anode: null, cathode: null }, held: null })
+      set({
+        solution: sol,
+        cellFill: FILL_LINE,
+        pouring: null,
+        pourAt: Date.now(),
+        fade: 0,
+        cuTint: 0,
+        feTint: 0,
+        tubes: { anode: null, cathode: null },
+        held: null,
+      })
+    },
+
+    startPour: (sol) => {
+      const s = get()
+      if (!liveCheck()) return
+      if (!s.goggles) addMistake('elNoGoggles')
+      // a different solution: the old one is poured away first (a fresh, clean cell)
+      if (s.solution !== sol || s.cellFill <= 0) {
+        endRun()
+        set({ solution: sol, cellFill: 0, fade: 0, cuTint: 0, feTint: 0, tubes: { anode: null, cathode: null } })
+      }
+      set({ pouring: sol, held: null, pourAt: Date.now() })
+    },
+
+    stopPour: () => {
+      const s = get()
+      if (!s.pouring) return
+      set({ pouring: null })
+      if (s.cellFill > 0 && s.cellFill < FILL_MIN) notify('pourMore')
+      else if (s.cellFill >= FILL_OK[0] && s.cellFill <= FILL_OK[1]) notify('filled')
+    },
+
+    emptyCell: () => {
+      if (!liveCheck()) return
+      endRun()
+      set({ solution: null, cellFill: 0, pouring: null, fade: 0, cuTint: 0, feTint: 0, tubes: { anode: null, cathode: null } })
     },
 
     clickPost: (side) => {
@@ -216,7 +279,13 @@ export const useElectro = create<ElState>((set, get) => {
       if (h === 'glowing' || h === 'lighted' || h === 'litmus') {
         const tube = s.tubes[side]
         if (!tube) return notify('needTube')
-        if (!tube.gas || tube.fill < 0.3) return notify('notEnoughGas')
+        if (!tube.gas) {
+          // nothing is collecting: this electrode gives no gas (e.g. copper is deposited), or the power is off
+          const s2 = get()
+          const p = s2.solution && s2[side] ? productAt(side, s2.solution, s2[side]!) : null
+          return notify(p && !gasOf(p) ? 'noGasHere' : 'notEnoughGas')
+        }
+        if (tube.fill < 0.3) return notify('notEnoughGas')
         const result = testResult(h, tube.gas)
         const r = run()
         if (r) {
@@ -272,6 +341,7 @@ export const useElectro = create<ElState>((set, get) => {
       if (!s.goggles) addMistake('elNoGoggles')
       set({ on: true })
       if (!s.solution) return notify('needSolution')
+      if (s.cellFill < FILL_MIN) return notify('pourMore')
       if (!s.anode || !s.cathode) return notify('needCircuit')
       const r = run()
       if (!r) {
@@ -297,7 +367,15 @@ export const useElectro = create<ElState>((set, get) => {
 
     tick: (dt) => {
       const s = get()
-      if (!s.on || !s.solution || !s.anode || !s.cathode) return
+      // pouring while the bottle is pressed
+      if (s.pouring) {
+        const next = s.cellFill + POUR_RATE * dt
+        if (next > FILL_SPILL) {
+          set({ cellFill: CELL_CAP, pouring: null })
+          addMistake('elSpill')
+        } else set({ cellFill: next })
+      }
+      if (!s.on || !s.solution || !s.anode || !s.cathode || s.cellFill < FILL_MIN) return
       const r = run()
       if (!r) return
       const k = (s.high ? RATE.high : RATE.low) * dt
@@ -352,6 +430,12 @@ export const useElectro = create<ElState>((set, get) => {
 })
 
 /** Is the circuit complete and running? */
-export function isRunning(s: { on: boolean; solution: Solution | null; anode: ElectrodeId | null; cathode: ElectrodeId | null }) {
-  return s.on && !!s.solution && !!s.anode && !!s.cathode
+export function isRunning(s: {
+  on: boolean
+  solution: Solution | null
+  anode: ElectrodeId | null
+  cathode: ElectrodeId | null
+  cellFill: number
+}) {
+  return s.on && !!s.solution && !!s.anode && !!s.cathode && s.cellFill >= FILL_MIN
 }

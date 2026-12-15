@@ -1,6 +1,8 @@
 import { create } from 'zustand'
 import {
   EXCESS_DROPS,
+  FEW_DROPS,
+  MAX_DROPS,
   MAX_SAMPLE_CM3,
   makeSample,
   type ExcessObs,
@@ -26,7 +28,7 @@ export type SaltHeld = 'sample' | Reagent | null
  *  slWrongAnswer – named the wrong ion
  */
 export type SlMistake = 'slNoGoggles' | 'slTooMuch' | 'slMixed' | 'slTooFast' | 'slNoShake' | 'slWrongRecord' | 'slWrongAnswer'
-export type SlAlertType = SlMistake | 'slSolved' | 'slNoSample'
+export type SlAlertType = SlMistake | 'slSolved' | 'slNoSample' | 'slShakeFirst' | 'slFull' | 'slKiEnough'
 
 export interface SlAlert {
   id: number
@@ -147,7 +149,16 @@ export const useSalt = create<SaltState>((set, get) => {
       }
       const other = (Object.keys(t.drops) as Reagent[]).some((r) => r !== h && t.drops[r] > 0)
       const before = t.drops[h]
-      t.drops[h] = Math.min(20, before + burst)
+      const info = (type: SlAlertType) => {
+        // a hint, shown once until it is dismissed
+        if (!s.alerts.some((a) => a.type === type)) set({ alerts: [...s.alerts, mk(type)] })
+      }
+      // KI: a few drops are all that is needed
+      if (h === 'KI' && before >= FEW_DROPS) return info('slKiEnough')
+      // after a few drops: stop, shake and look before adding more
+      if (before === FEW_DROPS && !t.shaken) return info('slShakeFirst')
+      if (before >= MAX_DROPS) return info('slFull')
+      t.drops[h] = before < FEW_DROPS ? Math.min(FEW_DROPS, before + burst) : Math.min(MAX_DROPS, before + burst)
       // a new drop means the tube needs shaking again
       t.shaken = false
       set({ tubes, lastDrop: { tube: i, at: Date.now(), what: h } })

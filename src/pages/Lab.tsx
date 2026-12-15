@@ -9,6 +9,7 @@ import MistakeAlerts from '../components/lab/MistakeAlerts'
 import ReadingCard from '../components/lab/ReadingCard'
 import LabBackBar, { LabBackButton } from '../components/LabBackBar'
 import GuideBar from '../components/lab/GuideBar'
+import { BuretteCloseUp, PipetteCloseUp } from '../components/lab/BuretteCloseUp'
 import ResultsTable from '../components/lab/ResultsTable'
 import { ConcordanceCard, DiagnosisPanel } from '../components/lab/DiagnosisPanel'
 import { CameraMenu, DrawerButtons, IntroCard, LabDrawer, RestartButton, StatusChip, AboutButton, useAbout, ZoomPad } from '../components/LabChrome'
@@ -36,12 +37,17 @@ function TitChip() {
   const flow = useLab((s) => s.flow)
   const final = useLab((s) => s.final)
   const hold = useLab((s) => s.hold)
+  const pipetteVol = useLab((s) => s.pipetteVol)
   const resetTrial = useLab((s) => s.resetTrial)
 
   if (notice) return <StatusChip text={t(notice.key)} />
-  if (held === 'pipette') return <StatusChip text={t('tt.chip.pipette')} action={{ label: t('ak.hand.putDown'), onClick: () => hold(null) }} />
-  if (held === 'pipetteFull')
-    return <StatusChip text={t('tt.chip.pipetteFull')} action={{ label: t('ak.hand.putDown'), onClick: () => hold(null) }} />
+  if (held === 'pipette')
+    return (
+      <StatusChip
+        text={t(pipetteVol > 0 ? 'tt.chip.pipetteFull' : 'tt.chip.pipette')}
+        action={{ label: t('ak.hand.putDown'), onClick: () => hold(null) }}
+      />
+    )
   if (held === 'dropper') return <StatusChip text={t('tt.chip.dropper')} action={{ label: t('ak.hand.putDown'), onClick: () => hold(null) }} />
   if ((prep === 'alkali' && alkaliFill < 1) || (prep === 'ready' && indicatorFill < 1)) return <StatusChip text={t('tt.chip.adding')} />
   if (flow !== 'closed') return <StatusChip text={`${t('tt.chip.tapOpen')} · ${t(`ctl.flow.${flow}`)}`} />
@@ -56,6 +62,7 @@ function ReadingNote() {
   const final = useLab((s) => s.final)
   const trialNo = useLab((s) => s.trialNo)
   const prep = useLab((s) => s.prep)
+  const alkaliVolume = useLab((s) => s.alkaliVolume)
   if (prep === 'empty' && !initial) return null
   const name = trialNo === 0 ? t('trial.rough') : `${t('trial.trial')} ${trialNo}`
   const cell = (label: string, v: string) => (
@@ -67,6 +74,7 @@ function ReadingNote() {
   return (
     <div className="grid-paper pointer-events-none absolute bottom-14 left-3 z-10 w-44 rounded-2xl px-3 py-2 shadow-sm ring-1 ring-line md:bottom-3">
       <div className="text-[11px] font-semibold text-ink">{name}</div>
+      {cell(t('read.naoh'), alkaliVolume.toFixed(2))}
       {cell(t('read.initial'), initial ? initial.value.toFixed(2) : '—')}
       {cell(t('read.final'), final ? final.value.toFixed(2) : '—')}
       {cell(t('read.used'), initial && final ? (final.value - initial.value).toFixed(2) : '—')}
@@ -174,6 +182,8 @@ export default function Lab() {
           </div>
         </div>
         <MistakeAlerts />
+        <BuretteCloseUp />
+        <PipetteCloseUp />
         <ReadingNote />
         <TitChip />
         <div className={panelOpen ? 'md:hidden' : ''}>

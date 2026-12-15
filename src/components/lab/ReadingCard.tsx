@@ -2,20 +2,19 @@ import { Link } from 'react-router-dom'
 import { useT } from '../../i18n/useLang'
 import { takeReading } from '../../sim/reading'
 import { useLab } from '../../store/lab'
-import { labCamera } from './cameraBridge'
+import { eyePoint } from './BuretteCloseUp'
 
 /**
- * Record the initial or final reading from where the student's "eye" (the camera) is.
- * Used by the 3D burette (click it) and the Guide button. Returns false if nothing was recorded.
+ * Record the initial or final reading from where the student's eye is in the burette close-up
+ * (above, level with or below the meniscus). Used by the close-up, the 3D burette and the Guide.
+ * Returns false if nothing was recorded.
  */
 export function recordFromEye(): boolean {
   const s = useLab.getState()
-  const cam = labCamera.current
-  if (!cam) return false
   const canInitial = s.prep === 'ready' && !s.initial
   const canFinal = !!s.initial && !s.final && s.flow === 'closed' && s.reading > 0
   if (!canInitial && !canFinal) return false
-  const res = takeReading(s.reading, cam.position)
+  const res = takeReading(s.reading, eyePoint(s.reading, s.eye))
   if (res.status === 'tooFar') {
     s.pushAlert('tooFar')
     return false
@@ -35,7 +34,8 @@ export default function ReadingCard() {
   const trialNo = useLab((s) => s.trialNo)
   const showTrue = useLab((s) => s.showTrue)
   const toggleShowTrue = useLab((s) => s.toggleShowTrue)
-  const setView = useLab((s) => s.setView)
+  const eye = useLab((s) => s.eye)
+  const setEye = useLab((s) => s.setEye)
 
   const trialName = trialNo === 0 ? t('trial.rough') : `${t('trial.trial')} ${trialNo}`
   const canRecordInitial = prep === 'ready' && !initial
@@ -82,10 +82,14 @@ export default function ReadingCard() {
             {canRecordInitial ? t('read.btnInitial') : t('read.btnFinal')}
           </button>
           <button
-            onClick={() => setView('burette')}
-            className="min-h-11 rounded-full bg-white px-3 text-sm font-semibold text-ink ring-1 ring-line hover:bg-paper"
+            onClick={() => setEye('level')}
+            aria-pressed={eye === 'level'}
+            className={`min-h-11 rounded-full px-3 text-sm font-semibold ring-1 ${
+              eye === 'level' ? 'bg-mint/50 text-ink ring-mint' : 'bg-white text-ink ring-line hover:bg-paper'
+            }`}
             title={t('read.eyeLevelTip')}
           >
+            {eye === 'level' ? '✓ ' : ''}
             {t('read.eyeLevel')}
           </button>
         </div>

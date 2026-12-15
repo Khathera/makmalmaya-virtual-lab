@@ -19,7 +19,7 @@ export interface Finding {
 }
 
 export interface TechniqueCheck {
-  key: 'eyeLevel' | 'swirl' | 'slowNearEnd' | 'endPoint'
+  key: 'pipette' | 'eyeLevel' | 'swirl' | 'slowNearEnd' | 'endPoint'
   ok: boolean
   /** Not counted (rough trial) */
   skipped?: boolean
@@ -35,11 +35,13 @@ export interface Diagnosis {
 }
 
 export function diagnose(r: TrialResult): Diagnosis {
-  const E = endPointVolume()
+  const E = endPointVolume(r.alkaliVolume ?? 25)
   const rough = r.n === 0
   const findings: Finding[] = []
   const has = (id: MistakeId) => r.mistakes.includes(id)
 
+  if (has('pipetteVolume'))
+    findings.push({ id: 'pipetteVolume', effect: (r.alkaliVolume ?? 25) > 25 ? 'tooHigh' : 'tooLow', amount: Math.abs((r.alkaliVolume ?? 25) - 25) })
   if (has('noSwirl')) findings.push({ id: 'noSwirl', effect: 'uncertain' })
   if (has('fastNearEnd')) findings.push({ id: 'fastNearEnd', effect: 'tooHigh', allowedInRough: rough })
   if (has('overshoot')) findings.push({ id: 'overshoot', effect: 'tooHigh', amount: r.trueVolume - E, allowedInRough: rough })
@@ -62,6 +64,7 @@ export function diagnose(r: TrialResult): Diagnosis {
 
   const parallax = r.initial.eye !== 'level' || r.final.eye !== 'level'
   const checks: TechniqueCheck[] = [
+    { key: 'pipette', ok: !has('pipetteVolume') },
     { key: 'eyeLevel', ok: !parallax },
     { key: 'swirl', ok: !has('noSwirl') },
     { key: 'slowNearEnd', ok: !has('fastNearEnd'), skipped: rough },

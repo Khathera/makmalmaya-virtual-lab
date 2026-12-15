@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { useT } from '../i18n/useLang'
-import { isRunning, useElectro, type ElView } from '../store/electro'
+import { FILL_OK, isRunning, useElectro, type ElView } from '../store/electro'
 import LabBackBar, { LabBackButton } from '../components/LabBackBar'
 import { CameraMenu, DrawerButtons, IntroCard, LabDrawer, RestartButton, StatusChip, AboutButton, useAbout, ZoomPad } from '../components/LabChrome'
 import { Alert } from '../components/lab/MistakeAlerts'
@@ -39,12 +39,22 @@ function ElChip() {
   const running = useElectro(isRunning)
   const high = useElectro((s) => s.high)
   const seconds = useElectro((s) => s.runs.find((r) => r.id === s.runId)?.seconds ?? 0)
+  const pouring = useElectro((s) => s.pouring)
+  const fill = useElectro((s) => s.cellFill)
   const [, tick] = useState(0)
   useEffect(() => {
     if (!notice) return
     const tm = window.setTimeout(() => tick((n) => n + 1), 4200)
     return () => window.clearTimeout(tm)
   }, [notice])
+  if (pouring)
+    return (
+      <StatusChip
+        text={`${t('el.chip.pouring')} ${Math.round(fill)} cm³ · ${
+          fill < FILL_OK[0] ? t('el.chip.keepPouring') : fill <= FILL_OK[1] ? t('el.chip.letGo') : t('el.chip.tooMuch')
+        }`}
+      />
+    )
   if (notice && Date.now() - notice.at < 4000) return <StatusChip text={t(`el.n.${notice.key}`)} />
   if (held) {
     const name =

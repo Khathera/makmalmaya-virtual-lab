@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useEffect, useRef, useState } from 'react'
 import { useT } from '../../i18n/useLang'
-import { IONS, ION_LABEL, REAGENTS, stillPossible, type ExcessObs, type FewObs, type Ion, type Notebook, type Reagent } from '../../sim/salt'
+import { IONS, ION_LABEL, REAGENTS, TRUTH, stillPossible, type ExcessObs, type FewObs, type Ion, type Notebook, type Reagent } from '../../sim/salt'
 import { diagnoseSalt } from '../../sim/saltDiagnosis'
 import { TUBE_COUNT, useSalt } from '../../store/salt'
 import Icon from '../Icon'
@@ -84,6 +84,72 @@ function ObservationTable() {
   )
 }
 
+/** The first note that rules this ion out, in words: "with NaOH it gives …, but you saw …". */
+function whyOut(ion: Ion, nb: Notebook, t: (k: string) => string): string | null {
+  for (const r of REAGENTS) {
+    const rec = nb[r]
+    if (!rec) continue
+    const tr = TRUTH[ion][r]
+    if (rec.few && rec.few !== tr.few)
+      return t('sl.why.line')
+        .replace('{r}', t(`sl.r.${r}`))
+        .replace('{stage}', t('sl.few').toLowerCase())
+        .replace('{truth}', t(`sl.obs.${tr.few}`).toLowerCase())
+        .replace('{saw}', t(`sl.obs.${rec.few}`).toLowerCase())
+    if (r !== 'KI' && rec.excess && rec.excess !== tr.excess)
+      return t('sl.why.line')
+        .replace('{r}', t(`sl.r.${r}`))
+        .replace('{stage}', t('sl.excess').toLowerCase())
+        .replace('{truth}', t(`sl.ex.${tr.excess}`).toLowerCase())
+        .replace('{saw}', t(`sl.ex.${rec.excess}`).toLowerCase())
+  }
+  return null
+}
+
+/** The textbook chart: what each ion does with each reagent. Students compare it with what they saw. */
+function ClueChart() {
+  const t = useT()
+  const [r, setR] = useState<Reagent>('NaOH')
+  return (
+    <div className="mt-3 rounded-2xl bg-white p-3 ring-1 ring-line">
+      <p className="text-xs text-ink-soft">{t('sl.chart.help')}</p>
+      <div className="mt-2 grid grid-cols-3 gap-1 rounded-xl bg-paper p-1" role="tablist">
+        {REAGENTS.map((x) => (
+          <button
+            key={x}
+            role="tab"
+            aria-selected={r === x}
+            onClick={() => setR(x)}
+            className={`min-h-9 rounded-lg text-sm font-semibold ${r === x ? 'bg-ink text-white' : 'text-ink hover:bg-white'}`}
+          >
+            {t(`sl.r.${x}`)}
+          </button>
+        ))}
+      </div>
+      <table className="mt-2 w-full text-left text-[13px]">
+        <thead>
+          <tr className="text-xs text-ink-soft">
+            <th className="py-1 pr-2 font-semibold">{t('sl.chart.ion')}</th>
+            <th className="py-1 pr-2 font-semibold">{t('sl.few')}</th>
+            {r !== 'KI' && <th className="py-1 font-semibold">{t('sl.excess')}</th>}
+          </tr>
+        </thead>
+        <tbody>
+          {IONS.map((ion) => (
+            <tr key={ion} className="border-t border-line">
+              <td className="py-1.5 pr-2 font-bold text-ink">{ION_LABEL[ion]}</td>
+              <td className="py-1.5 pr-2 text-ink">{t(`sl.obs.${TRUTH[ion][r].few}`)}</td>
+              {r !== 'KI' && (
+                <td className="py-1.5 text-ink">{TRUTH[ion][r].few === 'none' ? '—' : t(`sl.ex.${TRUTH[ion][r].excess}`)}</td>
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
 /** Ions that don't fit the student's own records are crossed out; then they name the ion. */
 function EliminationBoard() {
   const t = useT()
@@ -94,9 +160,19 @@ function EliminationBoard() {
   const [pick, setPick] = useState<Ion | null>(null)
   const possible = stillPossible(nb)
   const last = answers.at(-1)
+  const [chart, setChart] = useState(false)
+  const outs = IONS.filter((ion) => !possible.includes(ion))
   return (
     <div>
       <p className="text-sm text-ink-soft">{t('sl.board.help')}</p>
+      <button
+        onClick={() => setChart((c) => !c)}
+        aria-expanded={chart}
+        className="mt-2 min-h-10 rounded-full bg-white px-4 text-sm font-semibold text-ink ring-1 ring-line hover:bg-paper"
+      >
+        {chart ? t('sl.chart.hide') : t('sl.chart.show')}
+      </button>
+      {chart && <ClueChart />}
       <div className="mt-3 grid grid-cols-4 gap-2">
         {IONS.map((ion) => {
           const out = !possible.includes(ion)
@@ -116,6 +192,16 @@ function EliminationBoard() {
           )
         })}
       </div>
+      {outs.length > 0 && (
+        <ul className="mt-3 space-y-1 rounded-xl bg-paper p-3 text-[13px] leading-snug text-ink ring-1 ring-line">
+          <li className="text-xs font-semibold text-ink-soft">{t('sl.why.title')}</li>
+          {outs.map((ion) => (
+            <li key={ion}>
+              <b>{ION_LABEL[ion]}</b> ✗ {whyOut(ion, nb, t)}
+            </li>
+          ))}
+        </ul>
+      )}
       {possible.length === 0 && <Contradiction />}
       <p className="mt-2 text-xs text-ink-soft">
         {t('sl.board.left')}: {possible.length ? possible.map((i) => ION_LABEL[i]).join(', ') : '—'}

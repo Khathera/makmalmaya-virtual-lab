@@ -4,10 +4,11 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import { useT } from '../../i18n/useLang'
-import { appearance, mix, type Reagent } from '../../sim/salt'
+import { appearance, EXCESS_DROPS, FEW_DROPS, mix, type Reagent } from '../../sim/salt'
 import { TUBE_COUNT, tubeVolume, useSalt, type SaltHeld, type SaltView } from '../../store/salt'
 import { AlkaliBench, Goggles } from '../alkali/AlkaliApparatus'
 import { HoverRing, LabLabel, useInteractive } from '../alkali/AlkaliInteract'
+import { Tag } from '../lab/Apparatus'
 
 /* =====================================================================
    Layout (scene units, bench top y = 0)
@@ -312,8 +313,11 @@ function TestTube({ i }: { i: number }) {
   const cloud = useRef<THREE.Mesh>(null)
   const drop = useRef<THREE.Mesh>(null)
   const x = TUBE_X[i]
+  // labels (HTML) only after the first frame, when the canvas is attached
+  const [ready, setReady] = useState(false)
 
   useFrame(() => {
+    if (!ready) setReady(true)
     const now = Date.now()
     // shake wobble
     const st = (now - shakeAt) / 1000
@@ -379,6 +383,8 @@ function TestTube({ i }: { i: number }) {
   if (held === 'sample') action = t('sl.hand.addSample')
   else if (held) action = tube.sampleCm3 > 0 ? t('sl.hand.addDrop') : t('sl.hand.sampleFirst')
   const label = `${contents} — ${action}`
+  // drop counter above the tube: the reagent in it and how many drops so far
+  const counted = (['NaOH', 'NH3', 'KI'] as Reagent[]).find((rg) => tube.drops[rg] > 0)
 
   const pptOpacity = look.murky ? 0.85 : Math.min(0.95, look.amount * 1.05)
   // once shaken, the precipitate is spread through the whole tube: the liquid itself looks that colour
@@ -420,6 +426,15 @@ function TestTube({ i }: { i: number }) {
         <HitBox args={[0.55, TUBE.h + 0.4, 0.5]} position={[x, TUBE.baseY + TUBE.h / 2, TUBE_Z]} />
       </group>
       <HoverRing show={it.hover} x={x} z={TUBE_Z + 0.05} r={0.26} label={label} labelY={2.0} />
+      {ready && !it.hover && counted && (
+        <Tag position={[x, TUBE.baseY + TUBE.h + 0.28, TUBE_Z]}>
+          {t(`sl.r.${counted}`)} · {tube.drops[counted]}
+          <span className="font-normal text-ink-soft">
+            {' '}
+            {tube.drops[counted] <= FEW_DROPS ? t('sl.count.few') : tube.drops[counted] >= EXCESS_DROPS ? t('sl.count.excess') : t('sl.drops')}
+          </span>
+        </Tag>
+      )}
     </group>
   )
 }

@@ -13,30 +13,13 @@ const FLOWS: { id: Flow; key: string; icon: string }[] = [
 function PrepCard() {
   const t = useT()
   const prep = useLab((s) => s.prep)
-  const alkaliFill = useLab((s) => s.alkaliFill)
-  const addAlkali = useLab((s) => s.addAlkali)
-  const addIndicator = useLab((s) => s.addIndicator)
-  const alkaliDone = prep !== 'empty' && alkaliFill >= 1
+  const alkaliVolume = useLab((s) => s.alkaliVolume)
+  const setView = useLab((s) => s.setView)
 
+  // Hands-on only: the student does each step with the things on the bench
   const steps = [
-    {
-      n: 1,
-      text: t('prep.step1'),
-      action: t('prep.step1.btn'),
-      done: prep !== 'empty',
-      busy: prep === 'alkali' && alkaliFill < 1,
-      enabled: prep === 'empty',
-      onClick: addAlkali,
-    },
-    {
-      n: 2,
-      text: t('prep.step2'),
-      action: t('prep.step2.btn'),
-      done: prep === 'ready',
-      busy: false,
-      enabled: alkaliDone && prep === 'alkali',
-      onClick: addIndicator,
-    },
+    { n: 1, text: t('prep.step1'), how: t('prep.step1.how'), done: prep !== 'empty' },
+    { n: 2, text: t('prep.step2'), how: t('prep.step2.how'), done: prep === 'ready' },
   ]
 
   return (
@@ -50,18 +33,21 @@ function PrepCard() {
               <span className="font-pen text-2xl leading-none font-bold text-gold">{st.done ? '✓' : st.n}</span>
               <p className="text-sm text-ink">{st.text}</p>
             </div>
-            {!st.done && (
-              <button
-                onClick={st.onClick}
-                disabled={!st.enabled}
-                className="mt-3 min-h-11 w-full rounded-full bg-ink px-4 text-sm font-semibold text-white enabled:hover:bg-ink/90 disabled:cursor-not-allowed disabled:opacity-35"
-              >
-                {st.busy ? t('prep.filling') : st.action}
-              </button>
+            {!st.done && <p className="mt-2 pl-8 font-pen text-lg leading-snug text-[#24408e]">→ {st.how}</p>}
+            {st.n === 1 && st.done && (
+              <p className="mt-1 pl-8 text-xs text-ink-soft">
+                {t('prep.inFlask')} <b className="text-ink">{alkaliVolume.toFixed(2)} cm³</b> NaOH
+              </p>
             )}
           </li>
         ))}
       </ol>
+      <button
+        onClick={() => setView('bench')}
+        className="mt-3 min-h-11 w-full rounded-full bg-white px-4 text-sm font-semibold text-ink ring-1 ring-line hover:bg-paper"
+      >
+        {t('prep.showBench')}
+      </button>
     </div>
   )
 }

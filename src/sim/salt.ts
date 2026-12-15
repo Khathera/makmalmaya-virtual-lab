@@ -66,6 +66,10 @@ const PPT_COLOUR: Record<Exclude<FewObs, 'none' | 'brownSoln'>, string> = {
 
 /** Drops needed before we call it "in excess" (KSSM: add until in excess, shaking). */
 export const EXCESS_DROPS = 10
+/** "A few drops": the tube stops here until it is shaken and looked at. */
+export const FEW_DROPS = 5
+/** Most drops a tube takes (it is full enough; excess is reached long before). */
+export const MAX_DROPS = 20
 /** Above this the student has added too much sample (about 2 cm³ is enough). */
 export const MAX_SAMPLE_CM3 = 3
 
@@ -97,8 +101,8 @@ export function appearance(ion: Ion, t: TubeContents): Appearance {
   const n = t.drops[r]
   const b = TRUTH[ion][r]
   const forming = Math.min(1, n / 3)
-  // in excess (5 → EXCESS_DROPS drops) a soluble precipitate disappears again
-  const dissolve = Math.min(1, Math.max(0, (n - 4) / (EXCESS_DROPS - 4)))
+  // in excess (more than FEW_DROPS, up to EXCESS_DROPS) a soluble precipitate disappears again
+  const dissolve = Math.min(1, Math.max(0, (n - FEW_DROPS) / (EXCESS_DROPS - FEW_DROPS)))
 
   if (b.few === 'none') return { solution: base, ppt: null, amount: 0, murky: false }
   if (b.few === 'brownSoln') {

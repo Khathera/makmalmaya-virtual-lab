@@ -8,6 +8,7 @@ export const EL_PENALTY: Record<ElMistake, number> = {
   elKeyAnode: 10,
   elNotCleaned: 10,
   elHighCurrent: 10,
+  elSpill: 10,
 }
 
 export interface ElDiagnosis {

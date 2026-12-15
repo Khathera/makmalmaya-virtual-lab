@@ -7,7 +7,8 @@ import { useT } from '../../i18n/useLang'
 import { gasOf, productAt, SOLUTION_COLOUR, SOLUTIONS, type ElectrodeId, type Side, type Solution } from '../../sim/electro'
 import { mix } from '../../sim/salt'
 import { pop, startHiss, unlockAudio, type Hiss } from '../../sim/sound'
-import { isRunning, useElectro, type ElHeld, type ElView } from '../../store/electro'
+import { CELL_CAP, FILL_LINE, isRunning, useElectro, type ElHeld, type ElView } from '../../store/electro'
+import type { ThreeEvent } from '@react-three/fiber'
 import { AlkaliBench, Goggles } from '../alkali/AlkaliApparatus'
 import { HoverRing, LabLabel, useInteractive } from '../alkali/AlkaliInteract'
 import { Tag } from '../lab/Apparatus'
@@ -461,10 +462,15 @@ function Post({ side }: { side: Side }) {
   useEffect(() => {
     if (!lastTest || lastTest.side !== side) return
     if (lastTest.result === 'pop') pop(0.6)
-    const tm = window.setTimeout(() => force((n) => n + 1), 2600)
+    const tm = window.setTimeout(() => force((n) => n + 1), 3600)
     return () => window.clearTimeout(tm)
   }, [lastTest, side])
-  const showTest = lastTest && lastTest.side === side && Date.now() - lastTest.at < 2500
+  const showTest = lastTest && lastTest.side === side && Date.now() - lastTest.at < 3500
+  // HTML tags only after the first frame (the canvas must be attached)
+  const [ready, setReady] = useState(false)
+  useFrame(() => {
+    if (!ready) setReady(true)
+  })
 
   let label = ''
   const sideName = side === 'anode' ? t('el.anodePlus') : t('el.cathodeMinus')
@@ -497,6 +503,21 @@ function Post({ side }: { side: Side }) {
         </group>
       )}
       {showTest && <TestEffect x={x} tester={lastTest!.tester} result={lastTest!.result} />}
+      {/* how much gas is in the tube: a test needs about a third of a tube */}
+      {ready && tube && !it.hover && !showTest && (
+        <Tag position={[x, TUBE_C.top + 0.3, CELL.z]}>
+          {tube.gas ? (
+            <>
+              {t('el.gasIn')} {Math.round(tube.fill * 100)}%
+              {tube.fill >= 0.3 && <span className="text-[#1f8a5b]"> · ✓ {t('el.readyTest')}</span>}
+            </>
+          ) : running && !gas ? (
+            <span className="text-ink-soft">{t('el.noGas')}</span>
+          ) : (
+            <span className="text-ink-soft">{t('el.gasIn')} 0%</span>
+          )}
+        </Tag>
+      )}
       <group {...it.props}>
         <HitBox args={[0.42, 1.2, 0.5]} position={[x, 0.75, CELL.z]} />
         {/* + / − sign on the front of the stand, right below the holder (clicking it works like the holder) */}
@@ -518,7 +539,8 @@ function TestEffect({ x, tester, result }: { x: number; tester: 'glowing' | 'lig
     const tm = window.setTimeout(() => setPhase(1), 900)
     return () => window.clearTimeout(tm)
   }, [])
-  const y = CELL.baseY + CELL.h + 0.15
+  // held just above the beaker rim, in front, where the camera can see it
+  const y = CELL.baseY + CELL.h - 0.25
   let inner: React.ReactNode
   if (tester === 'litmus') {
     const c = result === 'bleached' ? (phase ? '#f4f2ea' : '#d8434f') : '#3b6fd8'
@@ -529,13 +551,13 @@ function TestEffect({ x, tester, result }: { x: number; tester: 'glowing' | 'lig
     inner = result === 'out' ? <Splint kind="lighted" lit={false} /> : <Splint kind="lighted" big={result === 'brighter'} />
   }
   return (
-    <group position={[x, y, CELL.z + 0.05]}>
+    <group position={[x * 1.6, y, CELL.z + CELL.r + 0.12]} scale={0.8}>
       {inner}
-      {result === 'pop' && (
-        <Tag position={[0, 0.95, 0]}>
-          <span className="font-black text-[#d8343f]">{t('el.pop')}</span>
-        </Tag>
-      )}
+      <Tag position={[0, -0.2, 0]}>
+        <span className={result === 'pop' ? 'font-black text-[#d8343f]' : 'font-semibold text-ink'}>
+          {result === 'pop' ? t('el.pop') : t(`el.n.test.${result}`)}
+        </span>
+      </Tag>
     </group>
   )
 }
@@ -570,13 +592,17 @@ function signTexture(symbol: string, word: string, colour: string) {
 function Cell() {
   const colour = useCellColour()
   const running = useElectro(isRunning)
-  const pourAt = useElectro((s) => s.pourAt)
   const liquid = useRef<THREE.Mesh>(null)
+  const shown = useRef(0)
   useFrame(() => {
     if (!liquid.current) return
-    const k = Math.min(1, (Date.now() - pourAt) / 900)
-    liquid.current.scale.y = Math.max(0.001, k)
-    liquid.current.position.y = CELL.baseY + ((CELL.level - CELL.baseY) * k) / 2
+    // the level follows the cm³ in the cell (smoothly while pouring)
+    const want = levelFor(useElectro.getState().cellFill)
+    shown.current = THREE.MathUtils.lerp(shown.current, want, 0.3)
+    const k = Math.max(0.001, (shown.current - CELL.baseY) / (CELL.level - CELL.baseY))
+    liquid.current.visible = shown.current > CELL.baseY + 0.005
+    liquid.current.scale.y = k
+    liquid.current.position.y = CELL.baseY + (shown.current - CELL.baseY) / 2
   })
   // the bubbling sound while gas is given off
   const hiss = useRef<Hiss | null>(null)
@@ -610,6 +636,106 @@ function Cell() {
       )}
       <Post side="anode" />
       <Post side="cathode" />
+      <CellMarks />
+      <PouringBottle />
+    </group>
+  )
+}
+
+/** While a bottle is pressed: it tips over the beaker and a thin stream runs in. */
+function PouringBottle() {
+  const pouring = useElectro((s) => s.pouring)
+  const stream = useRef<THREE.Mesh>(null)
+  const MOUTH = { x: -0.38, y: CELL.baseY + CELL.h + 0.2 }
+  useFrame(({ clock }) => {
+    const m = stream.current
+    if (!m) return
+    const bottom = levelFor(useElectro.getState().cellFill)
+    const len = Math.max(0.01, MOUTH.y - bottom)
+    m.scale.set(1 + Math.sin(clock.elapsedTime * 40) * 0.08, len, 1)
+    m.position.y = bottom + len / 2
+  })
+  if (!pouring) return null
+  const th = -2.0
+  const ox = MOUTH.x + 0.8 * Math.sin(th)
+  const oy = MOUTH.y - 0.8 * Math.cos(th)
+  return (
+    <group>
+      <group position={[ox, oy, 0.1]} rotation={[0, 0, th]}>
+        <mesh position={[0, 0.34, 0]} renderOrder={3}>
+          <cylinderGeometry args={[0.22, 0.22, 0.68, 24, 1, true]} />
+          {glass(0.3)}
+        </mesh>
+        <mesh position={[0, 0.5, 0]} renderOrder={1}>
+          <cylinderGeometry args={[0.2, 0.2, 0.3, 24]} />
+          <meshPhysicalMaterial color={SOLUTION_COLOUR[pouring]} transparent opacity={0.65} depthWrite={false} />
+        </mesh>
+        <mesh position={[0, 0.74, 0]} renderOrder={3}>
+          <cylinderGeometry args={[0.09, 0.11, 0.12, 18, 1, true]} />
+          {glass(0.35)}
+        </mesh>
+      </group>
+      <mesh ref={stream} position={[MOUTH.x, 0.6, 0.1]} renderOrder={2} raycast={() => null}>
+        <cylinderGeometry args={[0.022, 0.016, 1, 10]} />
+        <meshPhysicalMaterial color={SOLUTION_COLOUR[pouring]} transparent opacity={0.7} depthWrite={false} />
+      </mesh>
+    </group>
+  )
+}
+
+/** Height of the liquid surface for a volume in the cell (cm³). */
+function levelFor(cm3: number) {
+  return CELL.baseY + 0.02 + (Math.min(cm3, CELL_CAP) / CELL_CAP) * (CELL.h - 0.04)
+}
+
+function markTexture(text: string, line: boolean) {
+  const c = document.createElement('canvas')
+  c.width = 256
+  c.height = 64
+  const g = c.getContext('2d')!
+  g.strokeStyle = line ? '#d8343f' : '#1f2547'
+  g.fillStyle = line ? '#d8343f' : '#1f2547'
+  g.lineWidth = line ? 7 : 4
+  g.beginPath()
+  g.moveTo(4, 32)
+  g.lineTo(line ? 120 : 60, 32)
+  g.stroke()
+  g.font = `bold ${line ? 30 : 26}px sans-serif`
+  g.textBaseline = 'middle'
+  g.fillText(text, line ? 128 : 70, 32)
+  const tex = new THREE.CanvasTexture(c)
+  tex.colorSpace = THREE.SRGBColorSpace
+  tex.anisotropy = 4
+  return tex
+}
+
+/** cm³ marks on the beaker, and the red fill line. */
+function CellMarks() {
+  const t = useT()
+  const marks = useMemo(
+    () =>
+      [20, 40, 60, FILL_LINE, 100].map((v) => ({
+        v,
+        y: levelFor(v),
+        tex: markTexture(v === FILL_LINE ? `${v} cm³` : `${v}`, v === FILL_LINE),
+      })),
+    [t],
+  )
+  // on the left of the beaker, away from the electrodes
+  const ang = -1.0
+  return (
+    <group rotation={[0, ang, 0]}>
+      {marks.map((m) => (
+        <mesh key={m.v} position={[0.3, m.y, CELL.r + 0.006]} renderOrder={7}>
+          <planeGeometry args={[0.52, 0.13]} />
+          <meshBasicMaterial map={m.tex} transparent depthWrite={false} toneMapped={false} />
+        </mesh>
+      ))}
+      {/* the fill line goes right round the beaker */}
+      <mesh position={[0, levelFor(FILL_LINE), 0]} rotation={[Math.PI / 2, 0, 0]} renderOrder={7}>
+        <torusGeometry args={[CELL.r + 0.003, 0.004, 6, 64]} />
+        <meshBasicMaterial color="#d8343f" transparent opacity={0.45} />
+      </mesh>
     </group>
   )
 }
@@ -620,9 +746,25 @@ function Cell() {
 
 function Bottle({ s, i }: { s: Solution; i: number }) {
   const t = useT()
-  const pour = useElectro((st) => st.pour)
   const current = useElectro((st) => st.solution)
-  const it = useInteractive(true, () => pour(s))
+  const pouring = useElectro((st) => st.pouring)
+  const fill = useElectro((st) => st.cellFill)
+  const controls = useThree((st) => st.controls) as OrbitControlsImpl | null
+  const it = useInteractive(true)
+  // press and hold = pour; let go = stop
+  const onDown = (e: ThreeEvent<PointerEvent>) => {
+    e.stopPropagation()
+    if (controls) controls.enabled = false
+    useElectro.getState().startPour(s)
+    const up = () => {
+      useElectro.getState().stopPour()
+      if (controls) controls.enabled = true
+      window.removeEventListener('pointerup', up)
+      window.removeEventListener('pointercancel', up)
+    }
+    window.addEventListener('pointerup', up)
+    window.addEventListener('pointercancel', up)
+  }
   const tex = useMemo(() => {
     const names: Record<Solution, [string, string]> = {
       H2SO4: ['H₂SO₄', '0.5 M'],
@@ -636,7 +778,7 @@ function Bottle({ s, i }: { s: Solution; i: number }) {
   const z = EL.bottles.z
   return (
     <group>
-      <group {...it.props} position={[x, 0, z]}>
+      <group {...it.props} onPointerDown={onDown} position={[x, 0, z]} visible={pouring !== s}>
         <mesh position={[0, 0.34, 0]} renderOrder={3}>
           <cylinderGeometry args={[0.22, 0.22, 0.68, 24, 1, true]} />
           {glass(0.3)}
@@ -660,7 +802,9 @@ function Bottle({ s, i }: { s: Solution; i: number }) {
         x={x}
         z={z}
         r={0.33}
-        label={current === s ? t('el.hand.pourAgain') : `${t('el.hand.pour')} ${t(`el.s.${s}`)}`}
+        label={
+          current === s && fill > 0 ? t('el.hand.pourMore') : current && fill > 0 ? t('el.hand.pourAgain') : `${t('el.hand.pour')} ${t(`el.s.${s}`)}`
+        }
         labelY={1.15}
       />
     </group>

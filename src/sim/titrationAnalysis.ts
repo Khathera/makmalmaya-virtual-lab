@@ -58,7 +58,7 @@ export function analyseTitration(results: TrialResult[]): TitrationAnalysis | nu
     molAlkali,
     Mb,
     trueConc,
-    trueEnd: endPointVolume(),
+    trueEnd: endPointVolume(TITRATION.alkali.volume),
     percentError,
     accuracy: accuracyOf(percentError),
   }

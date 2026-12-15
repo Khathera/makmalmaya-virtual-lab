@@ -1,9 +1,15 @@
 import { SAMPLE, TITRATION } from '../config/titration'
 
+/**
+ * NaOH actually pipetted into the flask for the current trial (cm³). It is 25.00 when the
+ * student fills the pipette exactly to the line; a careless fill changes it (and the end point).
+ */
+export const flaskAlkali = { volume: TITRATION.alkali.volume }
+
 /** True end point (cm³ of acid) for this session's unknown NaOH sample. */
-export function endPointVolume() {
-  const { alkali, acid, ratio } = TITRATION
-  const molAlkali = (SAMPLE.concentration * alkali.volume) / 1000
+export function endPointVolume(alkaliVolume = flaskAlkali.volume) {
+  const { acid, ratio } = TITRATION
+  const molAlkali = (SAMPLE.concentration * alkaliVolume) / 1000
   const molAcid = (molAlkali * ratio.acid) / ratio.alkali
   return (molAcid / acid.concentration) * 1000
 }
@@ -13,10 +19,11 @@ export function endPointVolume() {
  * Strong acid + strong base (HCl + NaOH).
  */
 export function phAfter(acidVolume: number) {
-  const { alkali, acid } = TITRATION
-  const molOH = (SAMPLE.concentration * alkali.volume) / 1000
+  const { acid } = TITRATION
+  const vb = flaskAlkali.volume
+  const molOH = (SAMPLE.concentration * vb) / 1000
   const molH = (acid.concentration * Math.max(0, acidVolume)) / 1000
-  const totalL = (alkali.volume + Math.max(0, acidVolume)) / 1000
+  const totalL = (vb + Math.max(0, acidVolume)) / 1000
   const diff = molOH - molH
   if (Math.abs(diff) < 1e-9) return 7
   if (diff > 0) {
