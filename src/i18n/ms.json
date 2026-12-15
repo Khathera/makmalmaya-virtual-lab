@@ -921,5 +921,7 @@
   "about.el.do1": "Tuang cecair",
   "about.el.do2": "Masukkan rod",
   "about.el.do3": "Hidupkan suis",
-  "about.el.do4": "Uji gas"
+  "about.el.do4": "Uji gas",
+  "el.anode": "Anod",
+  "el.cathode": "Katod"
 }

@@ -921,5 +921,7 @@
   "about.el.do1": "Pour a liquid",
   "about.el.do2": "Put in the rods",
   "about.el.do3": "Switch on",
-  "about.el.do4": "Test the gases"
+  "about.el.do4": "Test the gases",
+  "el.anode": "Anode",
+  "el.cathode": "Cathode"
 }

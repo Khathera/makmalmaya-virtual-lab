@@ -1,4 +1,4 @@
-import { ContactShadows, OrbitControls } from '@react-three/drei'
+import { Billboard, ContactShadows, OrbitControls } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
@@ -360,9 +360,25 @@ function PowerSupply() {
           <meshStandardMaterial color={String(c)} />
         </mesh>
       ))}
+      {[
+        [-0.25, '+', '#d8343f'],
+        [0.25, '−', '#22242b'],
+      ].map(([tx, sym, col]) => (
+        <TerminalMark key={String(sym)} x={Number(tx)} symbol={String(sym)} colour={String(col)} />
+      ))}
       <HoverRing show={sw.hover} x={-0.48} z={0.6} r={0.25} label={on ? t('el.hand.off') : t('el.hand.on')} labelY={0.95} />
       <HoverRing show={kn.hover} x={0.48} z={0.6} r={0.25} label={high ? t('el.hand.low') : t('el.hand.high')} labelY={0.95} />
     </group>
+  )
+}
+
+function TerminalMark({ x, symbol, colour }: { x: number; symbol: string; colour: string }) {
+  const tex = useMemo(() => textTexture([symbol], { bg: '#e9e4da', fg: colour, w: 128, h: 128, size: 110 }), [symbol, colour])
+  return (
+    <mesh position={[x, 0.32, 0.427]} raycast={() => null}>
+      <planeGeometry args={[0.13, 0.13]} />
+      <meshBasicMaterial map={tex} />
+    </mesh>
   )
 }
 
@@ -515,6 +531,62 @@ function TestEffect({ x, tester, result }: { x: number; tester: 'glowing' | 'lig
   )
 }
 
+/** A round + / − sign, so students always know which side is the anode and the cathode. */
+function signTexture(symbol: string, word: string, colour: string) {
+  const c = document.createElement('canvas')
+  c.width = 256
+  c.height = 300
+  const g = c.getContext('2d')!
+  g.fillStyle = colour
+  g.beginPath()
+  g.arc(128, 110, 100, 0, Math.PI * 2)
+  g.fill()
+  g.lineWidth = 10
+  g.strokeStyle = '#ffffff'
+  g.stroke()
+  g.fillStyle = '#ffffff'
+  g.textAlign = 'center'
+  g.textBaseline = 'middle'
+  g.font = 'bold 150px sans-serif'
+  g.fillText(symbol, 128, 116)
+  g.fillStyle = colour
+  g.font = 'bold 46px sans-serif'
+  g.fillText(word, 128, 262)
+  const tex = new THREE.CanvasTexture(c)
+  tex.colorSpace = THREE.SRGBColorSpace
+  tex.anisotropy = 4
+  return tex
+}
+
+function PolaritySigns() {
+  const t = useT()
+  const plus = useMemo(() => signTexture('+', t('el.anode').toUpperCase(), '#d8343f'), [t])
+  const minus = useMemo(() => signTexture('−', t('el.cathode').toUpperCase(), '#22242b'), [t])
+  return (
+    <group>
+      {(['anode', 'cathode'] as Side[]).map((side) => (
+        <Billboard key={side} position={[CELL.x + POST_X[side] * 1.6, CELL.baseY + CELL.h + 0.32, CELL.z]}>
+          <mesh raycast={() => null} renderOrder={8}>
+            <planeGeometry args={[0.34, 0.4]} />
+            <meshBasicMaterial map={side === 'anode' ? plus : minus} transparent depthWrite={false} />
+          </mesh>
+        </Billboard>
+      ))}
+      {/* small signs on the front of the stand, right below each holder */}
+      {(['anode', 'cathode'] as Side[]).map((side) => (
+        <mesh
+          key={`f-${side}`}
+          position={[CELL.x + POST_X[side], CELL.baseY / 2, CELL.z + CELL.r + 0.075]}
+          raycast={() => null}
+        >
+          <planeGeometry args={[0.17, 0.2]} />
+          <meshBasicMaterial map={side === 'anode' ? plus : minus} transparent />
+        </mesh>
+      ))}
+    </group>
+  )
+}
+
 function Cell() {
   const colour = useCellColour()
   const running = useElectro(isRunning)
@@ -558,6 +630,7 @@ function Cell() {
       )}
       <Post side="anode" />
       <Post side="cathode" />
+      <PolaritySigns />
     </group>
   )
 }
