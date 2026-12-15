@@ -96,7 +96,6 @@ export default function AlkaliReport() {
         labTitle={t('exp.alkali-metals.title')}
         articleRef={articleRef}
         note={C.template}
-        printLabel={t('report.print')}
         printBlocked={C.printBlocked}
       />
 

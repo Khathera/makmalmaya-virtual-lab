@@ -36,27 +36,28 @@ export function PerformanceBox({ rows }: { rows: [string, string][] }) {
 }
 
 /**
- * Download PDF + Print, both locked until the student has typed their name, so the
- * teacher always knows whose report it is. The PDF is made in the browser (no upload).
+ * "Download PDF", locked until the student has typed their name, so the teacher always
+ * knows whose report it is. The PDF is made in the browser (nothing is uploaded) as a
+ * clean A4 document: no web styling, pages only break between sections, and every page
+ * has a footer with the student's name and the page number.
  */
 export function ReportActions({
   name,
   labTitle,
   articleRef,
   note,
-  printLabel,
   printBlocked,
 }: {
   name: string
   labTitle: string
   articleRef: React.RefObject<HTMLElement | null>
   note: string
-  printLabel: string
   printBlocked: string
 }) {
   const t = useT()
   const [needName, setNeedName] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
   const inFrame = typeof window !== 'undefined' && window.self !== window.top
   const hasName = name.trim().length > 0
   useEffect(() => {
@@ -70,54 +71,17 @@ export function ReportActions({
     el?.focus({ preventScroll: true })
   }
 
-  const print = () => {
-    if (!hasName) return askName()
-    try {
-      window.print()
-    } catch {
-      // blocked in some previews
-    }
-  }
-
   const download = async () => {
     if (!hasName) return askName()
     const el = articleRef.current
     if (!el || busy) return
     setBusy(true)
+    setFailed(false)
     try {
-      const [{ default: html2canvas }, { jsPDF }] = await Promise.all([import('html2canvas-pro'), import('jspdf')])
-      // always lay the report out like on a laptop, so a PDF made on a phone looks the same
-      const canvas = await html2canvas(el, {
-        scale: 2,
-        backgroundColor: '#ffffff',
-        useCORS: true,
-        windowWidth: 1100,
-        onclone: (doc, clone) => {
-          clone.style.width = '860px'
-          clone.style.maxWidth = 'none'
-          doc.documentElement.style.width = '1100px'
-        },
-      })
-      const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' })
-      const pageW = pdf.internal.pageSize.getWidth()
-      const pageH = pdf.internal.pageSize.getHeight()
-      const margin = 10
-      const imgW = pageW - margin * 2
-      const pxPerMm = canvas.width / imgW
-      const sliceH = Math.floor((pageH - margin * 2) * pxPerMm)
-      // cut the tall report into A4 pages
-      for (let y = 0, page = 0; y < canvas.height; y += sliceH, page++) {
-        const h = Math.min(sliceH, canvas.height - y)
-        const part = document.createElement('canvas')
-        part.width = canvas.width
-        part.height = h
-        part.getContext('2d')!.drawImage(canvas, 0, y, canvas.width, h, 0, 0, canvas.width, h)
-        if (page > 0) pdf.addPage()
-        pdf.addImage(part.toDataURL('image/jpeg', 0.92), 'JPEG', margin, margin, imgW, h / pxPerMm)
-      }
-      const safe = (s: string) =>
-        s.replace(/\s*[&+]\s*/g, ' and ').replace(/[^\p{L}\p{N} ._-]/gu, '').replace(/\s+/g, ' ').trim()
-      pdf.save(`MakmalMaya Report - ${safe(labTitle)} - ${safe(name)}.pdf`)
+      await makeReportPdf(el, labTitle, name)
+    } catch (err) {
+      console.error(err)
+      setFailed(true)
     } finally {
       setBusy(false)
     }
@@ -127,31 +91,113 @@ export function ReportActions({
     <div className="mb-4 print:hidden">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-ink-soft">{note}</p>
-        <div className="flex flex-wrap gap-2">
-          <button
-            onClick={download}
-            aria-disabled={!hasName}
-            className={`min-h-11 rounded-full px-5 font-semibold text-white ${hasName ? 'bg-ink hover:bg-ink/90' : 'bg-ink/40'}`}
-          >
-            {busy ? t('report.making') : t('report.download')}
-          </button>
-          <button
-            onClick={print}
-            aria-disabled={!hasName}
-            className={`min-h-11 rounded-full bg-white px-5 font-semibold ring-1 ring-line ${hasName ? 'text-ink hover:bg-paper-2' : 'text-ink/40'}`}
-          >
-            {printLabel}
-          </button>
-        </div>
+        <button
+          onClick={download}
+          aria-disabled={!hasName}
+          className={`min-h-11 rounded-full px-5 font-semibold text-white ${hasName ? 'bg-ink hover:bg-ink/90' : 'bg-ink/40'}`}
+        >
+          {busy ? t('report.making') : t('report.download')}
+        </button>
       </div>
       {!hasName && (
         <p className={`mt-2 text-sm ${needName ? 'font-semibold text-[#b0283a]' : 'text-ink-soft'}`} role={needName ? 'alert' : undefined}>
           {t('report.needName')}
         </p>
       )}
+      {failed && (
+        <p className="mt-2 text-sm font-semibold text-[#b0283a]" role="alert">
+          {t('report.failed')}
+        </p>
+      )}
       {inFrame && <p className="mt-1 text-xs text-ink-soft">{printBlocked}</p>}
     </div>
   )
+}
+
+const safeName = (s: string) =>
+  s.replace(/[\u2013\u2014]/g, '-').replace(/\s*[&+]\s*/g, ' and ').replace(/[^\p{L}\p{N} ._-]/gu, '').replace(/\s+/g, ' ').trim()
+
+async function makeReportPdf(el: HTMLElement, labTitle: string, name: string) {
+  const [{ default: html2canvas }, { jsPDF }] = await Promise.all([import('html2canvas-pro'), import('jspdf')])
+  const WIDTH = 690 // report width in the PDF (css px): narrower = bigger text on A4
+  // keep the picture small enough for phone/tablet browsers (they refuse very large canvases)
+  const estH = (el.scrollHeight * Math.max(el.clientWidth, 320)) / WIDTH
+  const scale = Math.max(1, Math.min(2, Math.sqrt(9_000_000 / (WIDTH * estH))))
+  const breaks: number[] = []
+  const sectionBreaks: number[] = []
+  const canvas = await html2canvas(el, {
+    scale,
+    backgroundColor: '#ffffff',
+    useCORS: true,
+    windowWidth: 1100,
+    onclone: (doc, clone) => {
+      doc.documentElement.style.width = '1100px'
+      // a plain document: no card, no rounded corners, no shadow
+      Object.assign(clone.style, { width: `${WIDTH}px`, maxWidth: 'none', borderRadius: '0', boxShadow: 'none', padding: '0', margin: '0' })
+      // name and class as plain handwritten text instead of input boxes
+      clone.querySelectorAll('input').forEach((inp) => {
+        const div = doc.createElement('div')
+        div.textContent = (inp as HTMLInputElement).value || ' '
+        div.className = inp.className
+        div.style.minHeight = '30px'
+        inp.replaceWith(div)
+      })
+      // where a new page may start: between sections, paragraphs, list items and table rows
+      const top = clone.getBoundingClientRect().top
+      clone.querySelectorAll('header, section, h2, p, li, tr, dl > div, footer').forEach((b) => {
+        breaks.push(b.getBoundingClientRect().top - top)
+      })
+      // best places: the start of a whole section
+      clone.querySelectorAll(':scope > div > section, section, footer').forEach((b) => {
+        sectionBreaks.push(b.getBoundingClientRect().top - top)
+      })
+    },
+  })
+
+  const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' })
+  const pageW = pdf.internal.pageSize.getWidth()
+  const pageH = pdf.internal.pageSize.getHeight()
+  const margin = 14
+  const footer = 9
+  const imgW = pageW - margin * 2
+  const pxPerMm = canvas.width / imgW
+  const maxSlice = Math.floor((pageH - margin * 2 - footer) * pxPerMm)
+  const toPx = (list: number[]) => [...new Set(list.map((b) => Math.round(b * scale)))].filter((b) => b > 0).sort((a, b) => a - b)
+  const cuts = toPx(breaks)
+  const sectionCuts = toPx(sectionBreaks)
+
+  // end each page at the last break that fits, so nothing is cut in half
+  const slices: [number, number][] = []
+  for (let y = 0; y < canvas.height - 4; ) {
+    let end = Math.min(canvas.height, y + maxSlice)
+    if (end < canvas.height) {
+      // prefer ending the page before a new section; otherwise between two lines
+      const whole = sectionCuts.filter((c) => c > y + maxSlice * 0.55 && c <= y + maxSlice)
+      const fit = cuts.filter((c) => c > y + maxSlice * 0.4 && c <= y + maxSlice)
+      if (whole.length) end = whole[whole.length - 1]
+      else if (fit.length) end = fit[fit.length - 1]
+    }
+    slices.push([y, end])
+    y = end
+  }
+
+  const plain = (s: string) => s.replace(/[\u2013\u2014]/g, '-')
+  const who = `MakmalMaya · ${plain(labTitle)} · ${name.trim()}`
+  slices.forEach(([y0, y1], i) => {
+    if (i > 0) pdf.addPage()
+    const part = document.createElement('canvas')
+    part.width = canvas.width
+    part.height = y1 - y0
+    part.getContext('2d')!.drawImage(canvas, 0, y0, canvas.width, y1 - y0, 0, 0, canvas.width, y1 - y0)
+    pdf.addImage(part.toDataURL('image/jpeg', 0.92), 'JPEG', margin, margin, imgW, (y1 - y0) / pxPerMm)
+    pdf.setDrawColor(215)
+    pdf.line(margin, pageH - margin - 4, pageW - margin, pageH - margin - 4)
+    pdf.setFontSize(8)
+    pdf.setTextColor(110)
+    pdf.text(who, margin, pageH - margin)
+    pdf.text(`${i + 1} / ${slices.length}`, pageW - margin, pageH - margin, { align: 'right' })
+  })
+  pdf.save(`MakmalMaya Report - ${safeName(labTitle)} - ${safeName(name)}.pdf`)
 }
 
 /** id of the student's name box on every report, so the buttons can point to it. */

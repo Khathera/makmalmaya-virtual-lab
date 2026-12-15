@@ -90,7 +90,6 @@ export default function ElectroReport() {
         labTitle={t('exp.electrolysis.title')}
         articleRef={articleRef}
         note={C.template}
-        printLabel={t('report.print')}
         printBlocked={C.printBlocked}
       />
 

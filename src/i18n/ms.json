@@ -929,5 +929,6 @@
   "home.tagA": "Amali tanpa",
   "home.tagAccentA": "had",
   "home.tagB": "Belajar tanpa",
-  "home.tagAccentB": "takut"
+  "home.tagAccentB": "takut",
+  "report.failed": "Maaf, PDF tidak dapat dibuat pada peranti ini. Cuba lagi, atau buka laporan pada komputer riba."
 }

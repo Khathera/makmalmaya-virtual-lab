@@ -178,7 +178,12 @@ function CameraBridge() {
 function ScreenProbe() {
   const { camera, gl } = useThree()
   useEffect(() => {
-    const w = window as unknown as { __ttScreen?: (x: number, y: number, z: number) => [number, number] }
+    const w = window as unknown as {
+      __ttScreen?: (x: number, y: number, z: number) => [number, number]
+      __ttTest?: boolean
+      __ttStore?: typeof useLab
+    }
+    if (w.__ttTest) w.__ttStore = useLab
     w.__ttScreen = (x, y, z) => {
       const v = new THREE.Vector3(x, y, z).project(camera)
       const r = gl.domElement.getBoundingClientRect()

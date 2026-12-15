@@ -107,7 +107,6 @@ export default function SaltReport() {
         labTitle={t('exp.mystery-salt.title')}
         articleRef={articleRef}
         note={C.template}
-        printLabel={t('report.print')}
         printBlocked={C.printBlocked}
       />
 

@@ -929,5 +929,6 @@
   "home.tagA": "Practicals without",
   "home.tagAccentA": "limits",
   "home.tagB": "Learning without",
-  "home.tagAccentB": "fear"
+  "home.tagAccentB": "fear",
+  "report.failed": "Sorry, the PDF couldn't be made on this device. Try again, or open the report on a laptop."
 }

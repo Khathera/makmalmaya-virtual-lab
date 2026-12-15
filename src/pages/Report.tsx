@@ -136,7 +136,6 @@ export default function Report() {
         labTitle={t('exp.titration.title')}
         articleRef={articleRef}
         note={R.template}
-        printLabel={t('report.print')}
         printBlocked={R.printBlocked}
       />
 
