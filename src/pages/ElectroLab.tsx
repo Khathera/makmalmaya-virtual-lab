@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { useT } from '../i18n/useLang'
 import { isRunning, useElectro, type ElView } from '../store/electro'
 import LabBackBar, { LabBackButton } from '../components/LabBackBar'
-import { CameraMenu, DrawerButtons, IntroCard, LabDrawer, RestartButton, StatusChip, ZoomPad } from '../components/LabChrome'
+import { CameraMenu, DrawerButtons, IntroCard, LabDrawer, RestartButton, StatusChip, AboutButton, useAbout, ZoomPad } from '../components/LabChrome'
 import { Alert } from '../components/lab/MistakeAlerts'
 import { GogglesView } from '../components/alkali/GogglesOverlay'
 import { ElectroGuide, ElectroNotebook, simMinutes } from '../components/electro/ElectroPanels'
@@ -68,6 +68,7 @@ function ElChip() {
 
 export default function ElectroLab() {
   const t = useT()
+  const about = useAbout('el')
   const view = useElectro((s) => s.view)
   const setView = useElectro((s) => s.setView)
   const showLabels = useElectro((s) => s.showLabels)
@@ -108,6 +109,7 @@ export default function ElectroLab() {
             <DrawerButtons open={panelOpen} tab={panelTab} count={runCount} onToggle={onToggle} resultsLabel={t('sl.notebook')} />
           </div>
           <div className={`pointer-events-auto flex gap-2 ${panelOpen ? 'max-lg:hidden' : ''}`}>
+            <AboutButton />
             <RestartButton onRestart={resetAll} question={t('el.restart.q')} />
             <CameraMenu views={views} view={view} onView={setView} showLabels={showLabels} onToggleLabels={toggleLabels} />
           </div>
@@ -120,6 +122,7 @@ export default function ElectroLab() {
         </div>
         <IntroCard
           storageKey="mm-el-intro"
+          about={about}
           title={t('el.intro.title')}
           accent={t('el.intro.accent')}
           lines={[t('el.intro.l1'), t('el.intro.l2'), t('el.intro.l3')]}

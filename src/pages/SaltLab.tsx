@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { useT } from '../i18n/useLang'
 import { useSalt, type SaltView } from '../store/salt'
 import LabBackBar, { LabBackButton } from '../components/LabBackBar'
-import { CameraMenu, DrawerButtons, IntroCard, LabDrawer, RestartButton, StatusChip, ZoomPad } from '../components/LabChrome'
+import { CameraMenu, DrawerButtons, IntroCard, LabDrawer, RestartButton, StatusChip, AboutButton, useAbout, ZoomPad } from '../components/LabChrome'
 import { Alert } from '../components/lab/MistakeAlerts'
 import { GogglesView } from '../components/alkali/GogglesOverlay'
 import SaltNotebook, { SaltGuide } from '../components/salt/SaltNotebook'
@@ -79,6 +79,7 @@ function SaltChip() {
 
 export default function SaltLab() {
   const t = useT()
+  const about = useAbout('sl')
   const view = useSalt((s) => s.view)
   const setView = useSalt((s) => s.setView)
   const showLabels = useSalt((s) => s.showLabels)
@@ -125,6 +126,7 @@ export default function SaltLab() {
             />
           </div>
           <div className={`pointer-events-auto flex gap-2 ${panelOpen ? 'max-lg:hidden' : ''}`}>
+            <AboutButton />
             <RestartButton onRestart={resetAll} question={t('sl.restart.q')} />
             <CameraMenu views={views} view={view} onView={setView} showLabels={showLabels} onToggleLabels={toggleLabels} />
           </div>
@@ -138,6 +140,7 @@ export default function SaltLab() {
         </div>
         <IntroCard
           storageKey="mm-salt-intro"
+          about={about}
           title={t('sl.intro.title')}
           accent={t('sl.intro.accent')}
           lines={[t('sl.intro.l1'), t('sl.intro.l2'), t('sl.intro.l3')]}

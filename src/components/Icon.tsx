@@ -1,5 +1,5 @@
 /** Small line icons (same stroke style everywhere), used instead of emojis in the lab. */
-type Name = 'sound' | 'mute' | 'camera' | 'close' | 'chevron' | 'check' | 'restart'
+type Name = 'sound' | 'mute' | 'camera' | 'close' | 'chevron' | 'check' | 'restart' | 'info'
 
 const PATHS: Record<Name, React.ReactNode> = {
   sound: (
@@ -23,6 +23,13 @@ const PATHS: Record<Name, React.ReactNode> = {
   close: <path d="M6 6l12 12M18 6L6 18" />,
   chevron: <path d="M7 10l5 5 5-5" />,
   check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
+  info: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 11v5.5" />
+      <path d="M12 7.6v.4" />
+    </>
+  ),
   restart: (
     <>
       <path d="M5.5 9.5A7 7 0 1 1 5 14" />

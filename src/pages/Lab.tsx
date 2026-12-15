@@ -11,7 +11,7 @@ import LabBackBar, { LabBackButton } from '../components/LabBackBar'
 import GuideBar from '../components/lab/GuideBar'
 import ResultsTable from '../components/lab/ResultsTable'
 import { ConcordanceCard, DiagnosisPanel } from '../components/lab/DiagnosisPanel'
-import { CameraMenu, DrawerButtons, IntroCard, LabDrawer, RestartButton, StatusChip, ZoomPad } from '../components/LabChrome'
+import { CameraMenu, DrawerButtons, IntroCard, LabDrawer, RestartButton, StatusChip, AboutButton, useAbout, ZoomPad } from '../components/LabChrome'
 
 const LabScene = lazy(() => import('../components/lab/LabScene'))
 const PhGraph = lazy(() => import('../components/lab/PhGraph'))
@@ -118,6 +118,7 @@ function ResultsPanel() {
 
 export default function Lab() {
   const t = useT()
+  const about = useAbout('tt')
   const { experimentId } = useParams()
   const view = useLab((s) => s.view)
   const setView = useLab((s) => s.setView)
@@ -167,6 +168,7 @@ export default function Lab() {
             <DrawerButtons open={panelOpen} tab={panelTab} count={count} onToggle={onToggle} />
           </div>
           <div className={`pointer-events-auto flex gap-2 ${panelOpen ? 'max-lg:hidden' : ''}`}>
+            <AboutButton />
             <RestartButton onRestart={() => useLab.getState().resetAll()} question={t('tt.restart.q')} />
             <CameraMenu views={views} view={view} onView={setView} showLabels={showLabels} onToggleLabels={toggleLabels} />
           </div>
@@ -179,6 +181,7 @@ export default function Lab() {
         </div>
         <IntroCard
           storageKey="mm-titration-intro"
+          about={about}
           title={t('ak.intro.title')}
           accent={t('ak.intro.titleAccent')}
           lines={[t('tt.intro.l1'), t('tt.intro.l2'), t('tt.intro.l3')]}

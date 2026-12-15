@@ -1,10 +1,10 @@
-import { RestartButton } from '../components/LabChrome'
+import { AboutButton, IntroCard, RestartButton, useAbout } from '../components/LabChrome'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import Icon from '../components/Icon'
 import { useT } from '../i18n/useLang'
 import { useAlkali, type AlkaliView } from '../store/alkali'
 import LabBackBar, { LabBackButton } from '../components/LabBackBar'
-import { GuideDrawer, HandChip, HandsIntro } from '../components/alkali/HandsUI'
+import { GuideDrawer, HandChip } from '../components/alkali/HandsUI'
 import GogglesOverlay from '../components/alkali/GogglesOverlay'
 import AlkaliAlerts, { HurtFlash } from '../components/alkali/AlkaliAlerts'
 
@@ -175,6 +175,7 @@ function GuideButton() {
 
 export default function AlkaliLab() {
   const t = useT()
+  const about = useAbout('ak')
   const panelOpen = useAlkali((s) => s.panelOpen)
 
   return (
@@ -197,6 +198,7 @@ export default function AlkaliLab() {
             <GuideButton />
           </div>
           <div className={`pointer-events-auto flex gap-2 ${panelOpen ? 'max-lg:hidden' : ''}`}>
+            <AboutButton />
             <RestartButton onRestart={() => useAlkali.getState().resetAll()} question={t('ak.restart.q')} />
             <CameraMenu />
             <SoundButton />
@@ -209,7 +211,14 @@ export default function AlkaliLab() {
         <div className={panelOpen ? 'md:hidden' : ''}>
           <ZoomButtons />
         </div>
-        <HandsIntro />
+        <IntroCard
+          storageKey="mm-alkali-intro"
+          title={t('ak.intro.title')}
+          accent={t('ak.intro.titleAccent')}
+          lines={[t('ak.intro.l1'), t('ak.intro.l2'), t('ak.intro.l3')]}
+          onGuide={() => useAlkali.getState().togglePanel(true)}
+          about={about}
+        />
         <GuideDrawer />
       </section>
     </div>

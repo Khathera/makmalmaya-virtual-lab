@@ -236,18 +236,61 @@ export function LabDrawer({
 
 /* ---------- Welcome card ---------- */
 
+export interface AboutLab {
+  /** big friendly question/title */
+  title: string
+  /** what the lab is, linked to everyday life */
+  what: string
+  /** what the student will learn (short points) */
+  learn: string[]
+  /** what the student will do (short steps) */
+  steps: string[]
+}
+
+const ABOUT_EVENT = 'mm-about-open'
+
+/** Builds the About content for a lab from its text keys: about.<id>.title / .what / .learn1-3 / .do1-4 */
+export function useAbout(id: string): AboutLab {
+  const t = useT()
+  const list = (k: string, n: number) =>
+    Array.from({ length: n }, (_, i) => t(`about.${id}.${k}${i + 1}`)).filter((x) => !x.startsWith('about.'))
+  return { title: t(`about.${id}.title`), what: t(`about.${id}.what`), learn: list('learn', 3), steps: list('do', 4) }
+}
+
+/** Opens the "About this lab" card again (used by the About button). */
+export function AboutButton() {
+  const t = useT()
+  return (
+    <button
+      onClick={() => window.dispatchEvent(new Event(ABOUT_EVENT))}
+      aria-label={t('about.button')}
+      title={t('about.button')}
+      className="flex h-10 items-center gap-1.5 rounded-full bg-white/95 px-3 text-sm font-semibold text-ink shadow-sm ring-1 ring-line hover:bg-white"
+    >
+      <Icon name="info" className="h-[18px] w-[18px]" />
+      <span className="hidden xl:inline">{t('about.button')}</span>
+    </button>
+  )
+}
+
+/**
+ * First thing a student sees in a lab. Page 1: what this lab is and what you'll learn,
+ * in simple words. Page 2: how to use the lab. Opens again from the About button.
+ */
 export function IntroCard({
   storageKey,
   title,
   accent,
   lines,
   onGuide,
+  about,
 }: {
   storageKey: string
   title: string
   accent: string
   lines: string[]
   onGuide: () => void
+  about?: AboutLab
 }) {
   const t = useT()
   const [show, setShow] = useState(() => {
@@ -257,6 +300,15 @@ export function IntroCard({
       return true
     }
   })
+  const [page, setPage] = useState(about ? 0 : 1)
+  useEffect(() => {
+    const open = () => {
+      setPage(about ? 0 : 1)
+      setShow(true)
+    }
+    window.addEventListener(ABOUT_EVENT, open)
+    return () => window.removeEventListener(ABOUT_EVENT, open)
+  }, [about])
   const close = () => {
     setShow(false)
     try {
@@ -266,34 +318,96 @@ export function IntroCard({
     }
   }
   if (!show) return null
+  const dots = about && (
+    <div className="flex gap-1.5" aria-hidden="true">
+      {[0, 1].map((i) => (
+        <span key={i} className={`h-2 w-2 rounded-full ${i === page ? 'bg-ink' : 'bg-line'}`} />
+      ))}
+    </div>
+  )
   return (
-    <div className="pointer-events-none absolute inset-0 z-30 grid place-items-center p-4">
-      <div className="pointer-events-auto w-full max-w-sm rounded-3xl bg-paper p-6 shadow-[0_18px_40px_-14px_rgba(31,37,71,0.5)] ring-1 ring-line">
-        <p className="text-2xl leading-tight font-bold tracking-tight text-ink">
-          {title} <span className="accent-word">{accent}</span>
-        </p>
-        <ol className="mt-3 space-y-2 text-sm text-ink">
-          {lines.map((l, i) => (
-            <li key={i} className="flex gap-2.5">
-              <span className="font-pen text-xl leading-none font-bold text-gold">{i + 1}</span>
-              <span>{l}</span>
-            </li>
-          ))}
-        </ol>
-        <div className="mt-4 flex flex-wrap gap-2">
-          <button onClick={close} className="min-h-11 rounded-full bg-ink px-5 text-sm font-semibold text-white hover:bg-ink/90">
-            {t('ak.intro.start')}
-          </button>
-          <button
-            onClick={() => {
-              close()
-              onGuide()
-            }}
-            className="min-h-11 rounded-full bg-white px-5 text-sm font-semibold text-ink ring-1 ring-line hover:bg-paper-2"
-          >
-            {t('ak.guide.open')}
-          </button>
-        </div>
+    <div className="absolute inset-0 z-30 grid place-items-center bg-ink/10 p-3 sm:p-4">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={page === 0 ? t('about.label') : `${title} ${accent}`}
+        className="relative max-h-full w-full max-w-md overflow-y-auto rounded-3xl bg-paper p-5 shadow-[0_18px_40px_-14px_rgba(31,37,71,0.5)] ring-1 ring-line sm:p-6"
+      >
+        <button
+          onClick={close}
+          aria-label={t('lab.restart.no')}
+          className="absolute top-3 right-3 grid h-9 w-9 place-items-center rounded-full text-ink-soft hover:bg-paper-2"
+        >
+          <Icon name="close" className="h-4 w-4" />
+        </button>
+        {page === 0 && about ? (
+          <>
+            <p className="text-xs font-bold tracking-widest text-gold uppercase">{t('about.label')}</p>
+            <p className="mt-1 pr-8 text-2xl leading-tight font-bold tracking-tight text-ink">{about.title}</p>
+            <p className="mt-2 text-[15px] leading-relaxed text-ink">{about.what}</p>
+
+            <p className="mt-4 text-sm font-bold text-ink">{t('about.learn')}</p>
+            <ul className="mt-1.5 space-y-1.5 text-[15px] text-ink">
+              {about.learn.map((l, i) => (
+                <li key={i} className="flex gap-2">
+                  <Icon name="check" className="mt-1 h-4 w-4 shrink-0 text-[#1f8a5b]" />
+                  <span>{l}</span>
+                </li>
+              ))}
+            </ul>
+
+            <p className="mt-4 text-sm font-bold text-ink">{t('about.do')}</p>
+            <ol className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-2 text-sm text-ink">
+              {about.steps.map((st, i) => (
+                <li key={i} className="flex items-center gap-1.5">
+                  <span className="rounded-full bg-white px-3 py-1 ring-1 ring-line">{st}</span>
+                  {i < about.steps.length - 1 && <span className="text-ink-soft" aria-hidden="true">→</span>}
+                </li>
+              ))}
+            </ol>
+
+            <div className="mt-5 flex items-center justify-between gap-3">
+              {dots}
+              <button onClick={() => setPage(1)} className="min-h-11 rounded-full bg-ink px-5 text-sm font-semibold text-white hover:bg-ink/90">
+                {t('about.next')} →
+              </button>
+            </div>
+          </>
+        ) : (
+          <>
+            <p className="pr-8 text-2xl leading-tight font-bold tracking-tight text-ink">
+              {title} <span className="accent-word">{accent}</span>
+            </p>
+            <ol className="mt-3 space-y-2 text-sm text-ink">
+              {lines.map((l, i) => (
+                <li key={i} className="flex gap-2.5">
+                  <span className="font-pen text-xl leading-none font-bold text-gold">{i + 1}</span>
+                  <span>{l}</span>
+                </li>
+              ))}
+            </ol>
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <button onClick={close} className="min-h-11 rounded-full bg-ink px-5 text-sm font-semibold text-white hover:bg-ink/90">
+                {t('ak.intro.start')}
+              </button>
+              <button
+                onClick={() => {
+                  close()
+                  onGuide()
+                }}
+                className="min-h-11 rounded-full bg-white px-5 text-sm font-semibold text-ink ring-1 ring-line hover:bg-paper-2"
+              >
+                {t('ak.guide.open')}
+              </button>
+              {about && (
+                <button onClick={() => setPage(0)} className="min-h-11 px-2 text-sm font-semibold text-ink-soft underline-offset-2 hover:underline">
+                  ← {t('about.back')}
+                </button>
+              )}
+              <span className="ml-auto">{dots}</span>
+            </div>
+          </>
+        )}
       </div>
     </div>
   )
