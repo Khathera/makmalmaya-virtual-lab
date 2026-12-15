@@ -137,7 +137,12 @@ function ZoomPanHandler({ controls }: { controls: React.RefObject<OrbitControlsI
 function ScreenProbe() {
   const { camera, gl } = useThree()
   useEffect(() => {
-    const w = window as unknown as { __akScreen?: (x: number, y: number, z: number) => [number, number] }
+    const w = window as unknown as {
+      __akScreen?: (x: number, y: number, z: number) => [number, number]
+      __akTest?: boolean
+      __akStore?: typeof useAlkali
+    }
+    if (w.__akTest) w.__akStore = useAlkali
     w.__akScreen = (x, y, z) => {
       const v = new THREE.Vector3(x, y, z).project(camera)
       const r = gl.domElement.getBoundingClientRect()

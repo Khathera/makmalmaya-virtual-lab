@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import ReportSwitch from '../components/ReportSwitch'
-import { PerformanceBox, ReportBackBar } from '../components/ReportParts'
+import { PerformanceBox, ReportBackBar, REPORT_NAME_ID, ReportActions } from '../components/ReportParts'
 import { useLangStore, useT } from '../i18n/useLang'
 import { IONS, ION_LABEL, REAGENTS, stillPossible, type Ion, type Notebook, type Reagent } from '../sim/salt'
 import { diagnoseSalt } from '../sim/saltDiagnosis'
@@ -54,17 +54,10 @@ export default function SaltReport() {
   const solved = useSalt((s) => s.solved)
   const startedAt = useSalt((s) => s.startedAt)
   const [name, setName] = useState('')
+  const articleRef = useRef<HTMLElement>(null)
   const [klass, setKlass] = useState('')
-  const inFrame = typeof window !== 'undefined' && window.self !== window.top
   const d = useMemo(() => diagnoseSalt(sample.ion, nb, mistakes, answers), [sample.ion, nb, mistakes, answers])
 
-  const print = () => {
-    try {
-      window.print()
-    } catch {
-      // blocked in some previews
-    }
-  }
 
   if (d.recorded.length === 0 && answers.length === 0) {
     return (
@@ -109,17 +102,16 @@ export default function SaltReport() {
     <div className="mx-auto max-w-4xl px-4 py-8 print:max-w-none print:p-0">
       <ReportBackBar to="/lab/mystery-salt" />
       <ReportSwitch />
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 print:hidden">
-        <p className="text-sm text-ink-soft">{C.template}</p>
-        <div className="text-right">
-          <button onClick={print} className="min-h-11 rounded-full bg-ink px-5 font-semibold text-white hover:bg-ink/90">
-            {C.print}
-          </button>
-          {inFrame && <p className="mt-1 max-w-xs text-xs text-ink-soft">{C.printBlocked}</p>}
-        </div>
-      </div>
+      <ReportActions
+        name={name}
+        labTitle={t('exp.mystery-salt.title')}
+        articleRef={articleRef}
+        note={C.template}
+        printLabel={t('report.print')}
+        printBlocked={C.printBlocked}
+      />
 
-      <article className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-line md:p-10 print:rounded-none print:shadow-none print:ring-0">
+      <article ref={articleRef} className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-line md:p-10 print:rounded-none print:shadow-none print:ring-0">
         <header>
           <div className="text-sm font-semibold text-gold">
             {t('subject.chemistry')} · {t('home.form')} 4 · MakmalMaya
@@ -131,6 +123,7 @@ export default function SaltReport() {
             <label className="text-sm text-ink-soft">
               {C.name}
               <input
+                id={REPORT_NAME_ID}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 className="mt-1 block w-full border-b border-ink/40 bg-transparent font-hand text-xl text-[#24408e] outline-none focus:border-gold"

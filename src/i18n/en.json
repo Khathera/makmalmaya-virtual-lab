@@ -923,5 +923,9 @@
   "about.el.do3": "Switch on",
   "about.el.do4": "Test the gases",
   "el.anode": "Anode",
-  "el.cathode": "Cathode"
+  "el.cathode": "Cathode",
+  "report.download": "Download PDF",
+  "report.making": "Making PDF…",
+  "report.print": "Print",
+  "report.needName": "Type your name on the report first, so your teacher knows it's yours."
 }

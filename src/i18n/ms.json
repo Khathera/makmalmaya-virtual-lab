@@ -923,5 +923,9 @@
   "about.el.do3": "Hidupkan suis",
   "about.el.do4": "Uji gas",
   "el.anode": "Anod",
-  "el.cathode": "Katod"
+  "el.cathode": "Katod",
+  "report.download": "Muat turun PDF",
+  "report.making": "Menyediakan PDF…",
+  "report.print": "Cetak",
+  "report.needName": "Tulis nama anda pada laporan dahulu, supaya guru tahu ia milik anda."
 }
