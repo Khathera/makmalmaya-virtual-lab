@@ -8,9 +8,7 @@
   "lang.toggle": "EN",
   "lang.label": "Switch to English",
   "home.kicker": "Makmal maya 3D percuma untuk amali KSSM",
-  "home.title1": "Setiap kesilapan mengajar satu",
-  "home.titleAccent": "pelajaran",
-  "home.sub": "Jalankan eksperimen Amali Wajib dalam pelayar. Tuang terlalu laju atau baca buret dari sudut yang salah, data anda akan terjejas — sama seperti makmal sebenar. Kemudian lihat apa yang berlaku dan cara membetulkannya.",
+  "home.sub": "Jalankan amali wajib anda dalam 3D, terus di pelayar, dengan alat sebenar, perubahan warna sebenar dan keputusan sebenar. Setiap murid boleh mencuba dengan selamat, seberapa kerap yang perlu, dan mendapat laporan amali sendiri.",
   "home.cta": "Mula makmal pentitratan",
   "home.cta2": "Cara ia berfungsi",
   "home.trust": "Percuma • Tiada log masuk • Tiada data murid dikumpul",
@@ -927,5 +925,9 @@
   "report.download": "Muat turun PDF",
   "report.making": "Menyediakan PDF…",
   "report.print": "Cetak",
-  "report.needName": "Tulis nama anda pada laporan dahulu, supaya guru tahu ia milik anda."
+  "report.needName": "Tulis nama anda pada laporan dahulu, supaya guru tahu ia milik anda.",
+  "home.tagA": "Amali tanpa",
+  "home.tagAccentA": "had",
+  "home.tagB": "Belajar tanpa",
+  "home.tagAccentB": "takut"
 }

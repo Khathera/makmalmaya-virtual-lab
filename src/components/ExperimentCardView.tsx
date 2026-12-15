@@ -20,7 +20,7 @@ export default function ExperimentCardView({ exp }: { exp: ExperimentCard }) {
     >
       <div>
         <div className="text-sm font-semibold text-gold">
-          {t(`subject.${exp.subject}`)} · {t('home.form')} {exp.form}
+          {t(`subject.${exp.subject}`)}
         </div>
         <h3 className="mt-1 text-2xl font-bold text-ink">{t(`exp.${exp.id}.title`)}</h3>
         <p className="mt-2 text-ink-soft">{t(`exp.${exp.id}.desc`)}</p>

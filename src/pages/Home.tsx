@@ -27,7 +27,9 @@ export default function Home() {
         <div>
           <Label>{t('home.kicker')}</Label>
           <h1 className="mt-5 text-5xl leading-[1.02] font-bold tracking-tight text-ink md:text-6xl xl:text-7xl">
-            {t('home.title1')} <span className="accent-word">{t('home.titleAccent')}</span>.
+            {t('home.tagA')} <span className="accent-word">{t('home.tagAccentA')}</span>.
+            <br />
+            {t('home.tagB')} <span className="accent-word">{t('home.tagAccentB')}</span>.
           </h1>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-soft">{t('home.sub')}</p>
           <div className="mt-8 flex flex-wrap gap-3">

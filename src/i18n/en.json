@@ -8,9 +8,7 @@
   "lang.toggle": "BM",
   "lang.label": "Tukar ke Bahasa Melayu",
   "home.kicker": "Free 3D virtual lab for KSSM practicals",
-  "home.title1": "Every mistake teaches a",
-  "home.titleAccent": "lesson",
-  "home.sub": "Run your Amali Wajib experiments in the browser. Pour too fast or read the burette from the wrong angle, and your data goes wrong — just like a real lab. Then see exactly what happened and how to fix it.",
+  "home.sub": "Do your Amali Wajib practicals in 3D, right in the browser, with real tools, real colour changes and real results. Every student can try safely, as many times as they need, and gets their own lab report.",
   "home.cta": "Start the titration lab",
   "home.cta2": "How it works",
   "home.trust": "Free • No login • No student data collected",
@@ -927,5 +925,9 @@
   "report.download": "Download PDF",
   "report.making": "Making PDF…",
   "report.print": "Print",
-  "report.needName": "Type your name on the report first, so your teacher knows it's yours."
+  "report.needName": "Type your name on the report first, so your teacher knows it's yours.",
+  "home.tagA": "Practicals without",
+  "home.tagAccentA": "limits",
+  "home.tagB": "Learning without",
+  "home.tagAccentB": "fear"
 }

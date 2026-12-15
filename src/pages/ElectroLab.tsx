@@ -93,7 +93,7 @@ export default function ElectroLab() {
 
   return (
     <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-4 md:px-8">
-      <LabBackBar title={t('exp.electrolysis.title')} subject={`${t('subject.chemistry')} · ${t('home.form')} 5`} />
+      <LabBackBar title={t('exp.electrolysis.title')} subject={t('subject.chemistry')} />
 
       <section className="relative isolate h-[74vh] min-h-[460px] overflow-hidden rounded-3xl ring-1 ring-line lg:h-[calc(100vh-9.5rem)]">
         <Suspense fallback={<Loading />}>

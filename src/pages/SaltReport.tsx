@@ -114,7 +114,7 @@ export default function SaltReport() {
       <article ref={articleRef} className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-line md:p-10 print:rounded-none print:shadow-none print:ring-0">
         <header>
           <div className="text-sm font-semibold text-gold">
-            {t('subject.chemistry')} · {t('home.form')} 4 · MakmalMaya
+            {t('subject.chemistry')} · MakmalMaya
           </div>
           <h1 className="mt-1 text-3xl font-bold tracking-tight text-ink">
             {t('sl.rep.title')} · {t('sl.case')} {sample.code}
