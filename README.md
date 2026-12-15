@@ -48,6 +48,8 @@ To make sure every Malaysian student can learn science practicals properly — e
 | Personal reports: "My performance" box, discussion and conclusion written from the student's own trials | ✅ Done |
 | Mystery Salt (Form 4 Chemistry): identify the cation of an unknown salt with NaOH, NH₃ and KI, hands-on with droppers and test tubes | ✅ Done |
 | Every Mystery Salt session is a real-world "case" (8 possible ions), with a detective notebook, a suspects board that crosses out ions from the student's own notes, and a "CASE SOLVED" stamp | ✅ Done |
+| Electrolysis & copper plating (Form 5 Chemistry): pour a solution, place electrodes in the + and − holders, switch on, collect gases in test tubes and test them with splints and litmus | ✅ Done |
+| 4 missions covering the KSSM factors (electrochemical series, concentration, type of electrode) plus copper-plating a key; half-equations in a personal report | ✅ Done |
 | Rate of reaction, free fall, radioactivity, microorganisms | 🗓️ Planned |
 | Teacher Monitor dashboard | 🗓️ Planned |
 
@@ -82,6 +84,15 @@ Each session gives you a new unknown sample and a short real-world case (for exa
 4. **Notebook** — write what you saw. Suspects that don't match your notes are crossed out.
 5. **Solve** — pick the ion. If you're right, the case file is stamped **CASE SOLVED** and you can open your report.
 
+## How to use (electrolysis lab)
+
+1. **Goggles** — click the goggles on the bench.
+2. **Solution** — click a bottle to pour it into the cell (dilute H₂SO₄, dilute NaCl, concentrated NaCl or CuSO₄).
+3. **Electrodes** — take a carbon rod, the copper plate or the iron key from the tray and click the red (+) or black (−) holder.
+4. **Switch on** — click the switch on the power supply. LOW/HIGH sets the current.
+5. **Test the gases** — place a test tube over an electrode, wait for it to fill, then hold the glowing splint, lighted splint or moist blue litmus at the tube.
+6. **Missions** — split water, make chlorine, keep the CuSO₄ blue, and copper-plate the key (clean it with sandpaper first, and plate slowly).
+
 ## Mistakes the lab can detect
 
 | Mistake | Real effect in the lab |
@@ -104,6 +115,11 @@ Each session gives you a new unknown sample and a short real-world case (for exa
 | Never shaking the tube | The precipitate only shows at the top and can be missed |
 | Too much sample in a tube | Hard to shake, and needs far more drops to reach excess |
 | Writing observations that don't match the test | Flagged in the report, which asks the student to repeat it |
+| **Electrolysis:** no goggles | Acid and gases near the eyes |
+| Changing the set-up with the power on | Sparks and shocks: the change is blocked until switched off |
+| Key on the anode (+) | The key dissolves instead of being plated |
+| Key not cleaned with sandpaper | Patchy copper coat |
+| High current while plating | Dark, powdery coat that rubs off |
 
 ## Why it's different
 
