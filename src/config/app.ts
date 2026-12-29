@@ -7,6 +7,7 @@ export type ExperimentId =
   | 'mystery-salt'
   | 'electrolysis'
   | 'rate-of-reaction'
+  | 'neutralisation'
   | 'free-fall'
   | 'radioactivity'
   | 'microorganisms'
@@ -36,6 +37,7 @@ export const EXPERIMENTS: ExperimentCard[] = [
   { id: 'mystery-salt', status: 'ready', subject: 'chemistry', form: 4, why: 'dangerous' },
   { id: 'electrolysis', status: 'ready', subject: 'chemistry', form: 5, why: 'noLab' },
   { id: 'rate-of-reaction', status: 'ready', subject: 'chemistry', form: 4, why: 'noLab' },
+  { id: 'neutralisation', status: 'ready', subject: 'chemistry', form: 5, why: 'noLab' },
   { id: 'free-fall', status: 'soon', subject: 'physics', form: 4, why: 'noLab' },
   { id: 'radioactivity', status: 'soon', subject: 'physics', form: 5, why: 'impossible' },
   { id: 'microorganisms', status: 'soon', subject: 'biology', form: 5, why: 'slow' },

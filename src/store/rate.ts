@@ -89,6 +89,7 @@ export type RrNoticeKey =
   | 'holdFlask'
   | 'alreadyClean'
   | 'startWatch'
+  | 'heatFirst'
 
 /** 1 real second = this many lab seconds (the stopwatch shows lab seconds). */
 export const TIME_SCALE = 4
@@ -377,7 +378,7 @@ export const useRate = create<RrState>((set, get) => {
           set({ swirlAt: Date.now() })
           return notify('swirled')
         }
-        return notify(!r.swirled ? 'swirlLate' : 'waitX')
+        return notify(!r.swirled ? 'swirlLate' : 'heatFirst')
       }
       set({ held: 'flask', flask: { ...s.flask, spot: 'hand' } })
     },
@@ -385,6 +386,8 @@ export const useRate = create<RrState>((set, get) => {
     placeFlask: (spot) => {
       const s = get()
       if (s.held !== 'flask') return
+      // a flask with acid in it can't be heated: warm the thiosulphate first
+      if (spot === 'plate' && s.flask.acid) return notify('heatFirst')
       set({ held: null, flask: { ...s.flask, spot } })
       if (spot === 'plate') notify('onPlate')
     },
