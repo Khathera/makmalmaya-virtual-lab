@@ -23,6 +23,9 @@ export default function ReportSwitch() {
       <NavLink to="/report/electrolysis" className={cls}>
         {t('exp.electrolysis.title')}
       </NavLink>
+      <NavLink to="/report/rate-of-reaction" className={cls}>
+        {t('exp.rate-of-reaction.title')}
+      </NavLink>
     </nav>
   )
 }
