@@ -305,8 +305,9 @@ export const useHeat = create<HnState>((set, get) => {
         if (s.cal.vol <= 0) return notify('emptyCup')
         set({ thermo: 'cal', reading: s.cal.tempC })
         if (!active() && s.cal.reagent) {
-          set({ initAlkali: s.cal.tempC })
-          notify('measured', s.cal.tempC.toFixed(1))
+          const v = Math.round(s.cal.tempC * 10) / 10
+          set({ initAlkali: v })
+          notify('measured', v.toFixed(1))
         } else notify('thermoIn')
         return
       }
@@ -318,8 +319,9 @@ export const useHeat = create<HnState>((set, get) => {
       const s = get()
       if (s.thermo === 'hand') {
         if (s.beaker.vol <= 0) return notify('emptyCup')
-        set({ thermo: 'beaker', reading: s.beaker.tempC, initAcid: s.beaker.tempC })
-        return notify('measured', s.beaker.tempC.toFixed(1))
+        const v = Math.round(s.beaker.tempC * 10) / 10
+        set({ thermo: 'beaker', reading: s.beaker.tempC, initAcid: v })
+        return notify('measured', v.toFixed(1))
       }
       get().mix()
     },

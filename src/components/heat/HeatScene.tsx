@@ -522,7 +522,9 @@ function ThermoStand() {
   const t = useT()
   const thermo = useHeat((s) => s.thermo)
   const click = useHeat((s) => s.clickThermo)
-  const it = useInteractive(thermo === 'rest' || thermo === 'hand', click)
+  const active = useHeat(isActive)
+  // the stand always gives you the thermometer, wherever it is (except during a reaction)
+  const it = useInteractive(!(active && thermo === 'cal'), click)
   const { x, z } = HN.thermo
   return (
     <group>
