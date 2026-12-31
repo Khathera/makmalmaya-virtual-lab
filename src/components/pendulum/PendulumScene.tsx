@@ -10,6 +10,7 @@ import { phys, usePendulum, type PdView } from '../../store/pendulum'
 import { AlkaliBench } from '../alkali/AlkaliApparatus'
 import { HoverRing, LabLabel, useInteractive } from '../alkali/AlkaliInteract'
 import { Tag } from '../lab/Apparatus'
+import Scenery from './Scenery'
 
 /* =====================================================================
    Layout (1 unit = 1 m, bench top y = 0)
@@ -27,7 +28,7 @@ const P = {
   notebook: { x: 1.5, z: 0.22 },
 }
 
-export const PLANET_BG: Record<Planet, string> = { earth: '#f5f1ea', moon: '#0b0f1f', mars: '#e7a07a', jupiter: '#ead2a8' }
+export const PLANET_BG: Record<Planet, string> = { earth: '#bfe3f7', moon: '#0b0f1f', mars: '#e7a07a', jupiter: '#ead2a8' }
 
 function HitBox({ args, position }: { args: [number, number, number]; position: [number, number, number] }) {
   return (
@@ -554,8 +555,9 @@ function Sky() {
   return (
     <>
       <color attach="background" args={[bg]} />
-      <fog attach="fog" args={[bg, 12, 30]} />
-      {planet === 'moon' && <Stars radius={20} depth={10} count={1500} factor={2.5} fade speed={0.3} />}
+      <fog attach="fog" args={[bg, planet === 'jupiter' ? 12 : 30, planet === 'jupiter' ? 30 : 110]} />
+      <Scenery planet={planet} />
+      {planet === 'moon' && <Stars radius={60} depth={20} count={1500} factor={2.5} fade speed={0.3} />}
       <ambientLight intensity={planet === 'moon' ? 0.55 : 0.8} />
       <directionalLight position={[2, 5, 3]} intensity={1.4} castShadow shadow-mapSize={[1024, 1024]} />
       <directionalLight position={[-3, 3, -2]} intensity={0.4} color={planet === 'mars' ? '#ffd0b0' : '#ffe3ea'} />
@@ -754,7 +756,7 @@ export default function PendulumScene() {
 
   return (
     <div ref={wrap} className="h-full w-full">
-      <Canvas shadows="percentage" dpr={[1, 1.75]} camera={{ position: start.pos.toArray(), fov: 40, near: 0.02, far: 60 }} gl={{ antialias: true }}>
+      <Canvas shadows="percentage" dpr={[1, 1.75]} camera={{ position: start.pos.toArray(), fov: 40, near: 0.02, far: 160 }} gl={{ antialias: true }}>
         <Sky />
         <AlkaliBench />
         <Stand />
