@@ -106,7 +106,7 @@ export default function ElectroReport() {
                 id={REPORT_NAME_ID}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="mt-1 block w-full border-b border-ink/40 bg-transparent font-hand text-xl text-[#24408e] outline-none focus:border-gold"
+                className="mt-1 block w-full border-b border-ink/40 bg-transparent font-hand text-xl text-ink outline-none focus:border-gold"
               />
             </label>
             <label className="text-sm text-ink-soft">
@@ -114,12 +114,12 @@ export default function ElectroReport() {
               <input
                 value={klass}
                 onChange={(e) => setKlass(e.target.value)}
-                className="mt-1 block w-full border-b border-ink/40 bg-transparent font-hand text-xl text-[#24408e] outline-none focus:border-gold"
+                className="mt-1 block w-full border-b border-ink/40 bg-transparent font-hand text-xl text-ink outline-none focus:border-gold"
               />
             </label>
             <div className="text-sm text-ink-soft">
               {C.date}
-              <div className="mt-1 border-b border-ink/40 font-hand text-xl text-[#24408e]">{todayLocal()}</div>
+              <div className="mt-1 border-b border-ink/40 font-hand text-xl text-ink">{todayLocal()}</div>
             </div>
           </div>
         </header>
@@ -166,7 +166,7 @@ export default function ElectroReport() {
                         const bad = d.wrong.some((w) => w.runId === r.id && w.side === side)
                         return (
                           <td key={side} className="py-2 pr-3">
-                            <span className="font-hand text-lg text-[#24408e]">{rec ? t(`el.p.${rec}`) : '—'}</span>
+                            <span className="font-hand text-lg text-ink">{rec ? t(`el.p.${rec}`) : '—'}</span>
                             {rec && (bad ? <span className="ml-1 text-[#b0283a]">({t('sl.rep.recheck')})</span> : <span className="ml-1 text-[#1f8a5b]">✓</span>)}
                           </td>
                         )
@@ -208,7 +208,7 @@ export default function ElectroReport() {
                   <li key={m}>
                     <span className="font-semibold text-[#b0283a]">{t(`err.${m}.title`)}</span>
                     <br />
-                    {t(`err.${m}.body`)} <span className="text-[#24408e]">→ {t(`err.${m}.fix`)}</span>
+                    {t(`err.${m}.body`)} <span className="text-ink">→ {t(`err.${m}.fix`)}</span>
                   </li>
                 ))}
               </ul>

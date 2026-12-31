@@ -108,7 +108,7 @@ export default function RateReport() {
                 id={REPORT_NAME_ID}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="mt-1 block w-full border-b border-ink/40 bg-transparent font-hand text-xl text-[#24408e] outline-none focus:border-gold"
+                className="mt-1 block w-full border-b border-ink/40 bg-transparent font-hand text-xl text-ink outline-none focus:border-gold"
               />
             </label>
             <label className="text-sm text-ink-soft">
@@ -116,12 +116,12 @@ export default function RateReport() {
               <input
                 value={klass}
                 onChange={(e) => setKlass(e.target.value)}
-                className="mt-1 block w-full border-b border-ink/40 bg-transparent font-hand text-xl text-[#24408e] outline-none focus:border-gold"
+                className="mt-1 block w-full border-b border-ink/40 bg-transparent font-hand text-xl text-ink outline-none focus:border-gold"
               />
             </label>
             <div className="text-sm text-ink-soft">
               {C.date}
-              <div className="mt-1 border-b border-ink/40 font-hand text-xl text-[#24408e]">{todayLocal()}</div>
+              <div className="mt-1 border-b border-ink/40 font-hand text-xl text-ink">{todayLocal()}</div>
             </div>
           </div>
         </header>
@@ -221,7 +221,7 @@ export default function RateReport() {
                   <li key={m}>
                     <span className="font-semibold text-[#b0283a]">{t(`err.${m}.title`)}</span>
                     <br />
-                    {t(`err.${m}.body`)} <span className="text-[#24408e]">→ {t(`err.${m}.fix`)}</span>
+                    {t(`err.${m}.body`)} <span className="text-ink">→ {t(`err.${m}.fix`)}</span>
                   </li>
                 ))}
               </ul>

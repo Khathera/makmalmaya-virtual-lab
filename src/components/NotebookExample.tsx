@@ -65,7 +65,7 @@ export default function NotebookExample() {
         <div className="mt-6 grid gap-8 md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] md:gap-6">
           {/* Results table, written in "blue pen" */}
           <div className="overflow-x-auto">
-            <table className="w-full border-collapse font-hand text-[1.05rem] md:text-xl text-[#24408e]">
+            <table className="w-full border-collapse font-hand text-[1.05rem] md:text-xl text-ink">
               <thead>
                 <tr className="border-b-2 border-ink/70 text-left text-[0.8rem] leading-tight text-ink md:text-base">
                   <th className="py-2 pr-3 font-normal">{t('nb.col.trial')}</th>
@@ -105,7 +105,7 @@ export default function NotebookExample() {
                 </tr>
               </tbody>
             </table>
-            <p className="mt-4 font-hand text-xl text-[#24408e]">
+            <p className="mt-4 font-hand text-xl text-ink">
               {t('nb.average')} = (25.00 + 25.05) ÷ 2 = <span className="marker-underline px-1">25.03 cm³</span>
             </p>
           </div>

@@ -3,12 +3,9 @@ import { useParams, Link } from 'react-router-dom'
 import { SAMPLE, TITRATION } from '../config/titration'
 import { useT } from '../i18n/useLang'
 import { useLab, type CameraView } from '../store/lab'
-import Controls from '../components/lab/Controls'
-import AnswerReveal from '../components/lab/AnswerReveal'
 import MistakeAlerts from '../components/lab/MistakeAlerts'
-import ReadingCard from '../components/lab/ReadingCard'
 import LabBackBar, { LabBackButton } from '../components/LabBackBar'
-import GuideBar from '../components/lab/GuideBar'
+import TitrationGuide from '../components/lab/TitrationGuide'
 import { BuretteCloseUp, PipetteCloseUp } from '../components/lab/BuretteCloseUp'
 import ResultsTable from '../components/lab/ResultsTable'
 import { ConcordanceCard, DiagnosisPanel } from '../components/lab/DiagnosisPanel'
@@ -68,7 +65,7 @@ function ReadingNote() {
   const cell = (label: string, v: string) => (
     <div className="flex items-baseline justify-between gap-3">
       <span className="text-[11px] text-ink-soft">{label}</span>
-      <span className="font-hand text-lg leading-none text-[#24408e]">{v}</span>
+      <span className="font-hand text-lg leading-none text-ink">{v}</span>
     </div>
   )
   return (
@@ -202,15 +199,7 @@ export default function Lab() {
           tab={panelTab}
           count={count}
           onToggle={onToggle}
-          guide={
-            <>
-              <GuideBar compact />
-              <ReadingCard />
-              <Controls />
-              <AboutTitration />
-              <AnswerReveal />
-            </>
-          }
+          guide={<TitrationGuide about={<AboutTitration />} />}
           results={<ResultsPanel />}
         />
       </section>

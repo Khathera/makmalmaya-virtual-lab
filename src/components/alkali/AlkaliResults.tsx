@@ -138,7 +138,7 @@ export function RankingQuestion() {
           ) : (
             <p className="mt-1 text-ink">{t('ak.rank.hint')}</p>
           )}
-          {ok && <p className="mt-1 font-pen text-lg text-[#24408e]">{CORRECT_RANKING.join(' > ')}</p>}
+          {ok && <p className="mt-1 font-pen text-lg text-ink">{CORRECT_RANKING.join(' > ')}</p>}
         </div>
       )}
     </div>

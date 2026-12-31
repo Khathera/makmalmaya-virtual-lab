@@ -124,7 +124,7 @@ export function Alert({
       )}
       {type === 'parallaxAbove' && <EyeDiagram eye="above" />}
       {type === 'parallaxBelow' && <EyeDiagram eye="below" />}
-      <p className="mt-1.5 font-pen text-base leading-snug font-semibold text-[#24408e]">→ {t(`err.${type}.fix`)}</p>
+      <p className="mt-1.5 font-pen text-base leading-snug font-semibold text-ink">→ {t(`err.${type}.fix`)}</p>
       <button onClick={() => setWhy((w) => !w)} className="mt-1 text-xs font-semibold text-ink-soft underline hover:text-ink">
         {why ? t('err.less') : t('err.why')}
       </button>

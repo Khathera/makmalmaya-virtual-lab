@@ -65,7 +65,7 @@ export default function GuideBar({ compact = false }: { compact?: boolean }) {
         })}
       </ol>
       <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 pl-1">
-        <p className="font-pen text-xl leading-snug font-semibold text-[#24408e]">→ {tip}</p>
+        <p className="font-pen text-xl leading-snug font-semibold text-ink">→ {tip}</p>
         {step === 'repeat' && conc.concordant && (
           <Link to="/report" className="rounded-full bg-gold px-3 py-1 text-sm font-semibold text-white hover:bg-gold/90">
             {t('read.viewReport')} →

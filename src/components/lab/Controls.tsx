@@ -33,7 +33,7 @@ function PrepCard() {
               <span className="font-pen text-2xl leading-none font-bold text-gold">{st.done ? '✓' : st.n}</span>
               <p className="text-sm text-ink">{st.text}</p>
             </div>
-            {!st.done && <p className="mt-2 pl-8 font-pen text-lg leading-snug text-[#24408e]">→ {st.how}</p>}
+            {!st.done && <p className="mt-2 pl-8 font-pen text-lg leading-snug text-ink">→ {st.how}</p>}
             {st.n === 1 && st.done && (
               <p className="mt-1 pl-8 text-xs text-ink-soft">
                 {t('prep.inFlask')} <b className="text-ink">{alkaliVolume.toFixed(2)} cm³</b> NaOH

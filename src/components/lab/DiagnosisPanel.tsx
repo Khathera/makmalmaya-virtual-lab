@@ -3,7 +3,7 @@ import { concordance, diagnose, type Effect } from '../../sim/diagnosis'
 import { useLab } from '../../store/lab'
 
 const RED = 'text-[#d8343f]'
-const BLUE = 'text-[#24408e]'
+const BLUE = 'text-ink'
 
 function EffectTag({ effect }: { effect: Effect }) {
   const t = useT()
@@ -12,7 +12,7 @@ function EffectTag({ effect }: { effect: Effect }) {
     effect === 'tooHigh'
       ? 'bg-[#fde5e7] text-[#b3202b]'
       : effect === 'tooLow'
-        ? 'bg-[#e4ecfb] text-[#24408e]'
+        ? 'bg-[#e4ecfb] text-ink'
         : 'bg-paper-2 text-ink'
   const arrow = effect === 'tooHigh' ? '▲' : effect === 'tooLow' ? '▼' : '≈'
   return (
@@ -128,7 +128,7 @@ export function ConcordanceCard() {
           ✓ {t('cc.agree')} {a.n} &amp; {b.n}: {a.volume.toFixed(2)} cm³ {t('cc.and')} {b.volume.toFixed(2)} cm³ ({t('cc.diff')}{' '}
           {c.diff?.toFixed(2)} cm³)
         </p>
-        <p className="mt-2 font-hand text-2xl text-[#24408e]">
+        <p className="mt-2 font-hand text-2xl text-ink">
           {t('nb.average')} = ({a.volume.toFixed(2)} + {b.volume.toFixed(2)}) ÷ 2 ={' '}
           <span className="marker-underline px-1">{c.average.toFixed(2)} cm³</span>
         </p>

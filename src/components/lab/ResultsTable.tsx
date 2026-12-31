@@ -10,7 +10,7 @@ export default function ResultsTable() {
   return (
     <div className="grid-paper rounded-3xl p-5 ring-1 ring-line">
       <h2 className="font-bold text-ink">{t('results.title')}</h2>
-      <table className="mt-3 w-full border-collapse font-hand text-lg text-[#24408e]">
+      <table className="mt-3 w-full border-collapse font-hand text-lg text-ink">
         <thead>
           <tr className="border-b-2 border-ink/60 text-left text-xs leading-tight text-ink">
             <th className="py-1.5 pr-2 font-normal">{t('nb.col.trial')}</th>

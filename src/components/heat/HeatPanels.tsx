@@ -1,3 +1,4 @@
+import StepGuide from '../StepGuide'
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useT } from '../../i18n/useLang'
@@ -118,7 +119,7 @@ export function ResultsTable({ runs, compact = false }: { runs: HnRun[]; compact
                   {r.lid ? ` + ${t('hn.lidShort')}` : ''}
                 </td>
                 <td className="py-1.5 pr-2">{init != null ? init.toFixed(1) : '—'}</td>
-                <td className="py-1.5 pr-2 font-hand text-base text-[#24408e]">{r.recorded != null ? r.recorded.toFixed(1) : '…'}</td>
+                <td className="py-1.5 pr-2 font-hand text-base text-ink">{r.recorded != null ? r.recorded.toFixed(1) : '…'}</td>
                 <td className="py-1.5 pr-2">{theta != null ? theta.toFixed(1) : '—'}</td>
                 {!compact && <td className="py-1.5 pr-2">{theta != null ? (heatQ(theta, r.vAcid + r.vAlkali) / 1000).toFixed(2) : '—'}</td>}
                 <td className="py-1.5 font-semibold">
@@ -246,24 +247,26 @@ export function HeatGuide() {
   const s = useHeat()
   const btn = 'min-h-10 rounded-full px-3 text-xs font-semibold ring-1'
   const off = `${btn} bg-white text-ink ring-line hover:bg-paper disabled:opacity-40`
+  const inRun = s.runId != null
+  const r = s.runs.find((x) => x.id === s.runId)
+  const steps = [
+    { key: 'goggles', icon: '🥽', text: t('g.hn.goggles'), done: s.goggles },
+    { key: 'cup', icon: '🥤', text: t('g.hn.cup'), done: !!s.cup },
+    { key: 'alkali', icon: '🧪', text: t('g.hn.alkali'), done: s.cal.vol > 0 || inRun },
+    { key: 'acid', icon: '🧪', text: t('g.hn.acid'), done: s.beaker.vol > 0 || inRun },
+    { key: 'measure', icon: '🌡️', text: t('g.hn.measure'), done: (s.initAcid != null && s.initAlkali != null) || inRun },
+    { key: 'mix', icon: '🥄', text: t('g.hn.mix'), done: inRun },
+    { key: 'record', icon: '📈', text: t('g.hn.record'), done: !!r && r.recorded != null },
+    { key: 'clean', icon: '🚰', text: t('g.hn.clean'), done: false },
+  ]
+  const missions = MISSIONS.map((m) => ({ key: m, label: t(`g.hn.m.${m}`), hint: t(`hn.m.${m}.hint`), done: s.missions[m] }))
   return (
-    <div className="space-y-3">
-      <Missions />
-      <div className="rounded-3xl bg-white p-4 ring-1 ring-line">
-        <h3 className="font-bold text-ink">{t('el.how')}</h3>
-        <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-sm text-ink">
-          {['1', '2', '3', '4', '5', '6', '7'].map((k) => (
-            <li key={k}>{t(`hn.step${k}`)}</li>
-          ))}
-        </ol>
-        <div className="mt-3 rounded-2xl bg-paper p-3 text-sm">
-          <p className="font-semibold text-ink">{t('hn.calcTitle')}</p>
-          <p className="mt-1 font-mono text-xs text-ink">Q = m c θ = (V₁ + V₂) × 4.2 × θ</p>
-          <p className="font-mono text-xs text-ink">n(H₂O) = 2.0 × V ÷ 1000</p>
-          <p className="font-mono text-xs text-ink">ΔH = − Q ÷ n</p>
-        </div>
-      </div>
-
+    <StepGuide
+      steps={steps}
+      doneText={t('g.hn.done')}
+      missions={missions}
+      more={
+        <>
       <details className="rounded-3xl bg-white p-4 ring-1 ring-line">
         <summary className="cursor-pointer text-sm font-semibold text-ink">{t('sl.buttons')}</summary>
         <div className="mt-3 space-y-3">
@@ -331,7 +334,9 @@ export function HeatGuide() {
         </div>
       </details>
       <RealLife />
-    </div>
+        </>
+      }
+    />
   )
 }
 

@@ -1,3 +1,4 @@
+import StepGuide, { Chip } from '../StepGuide'
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useT } from '../../i18n/useLang'
@@ -215,29 +216,30 @@ export function ElectroGuide() {
       {label}
     </button>
   )
+  const tested = s.runs.some((r) => r.tests.length > 0)
+  const recorded = s.runs.some((r) => Object.keys(r.records).length > 0)
+  const steps = [
+    { key: 'goggles', icon: '🥽', text: t('g.el.goggles'), done: s.goggles },
+    {
+      key: 'fill',
+      icon: '🧪',
+      text: t('g.el.fill'),
+      done: filled || s.runs.length > 0,
+      extra: <Chip ok={filled}>{Math.round(s.cellFill)} / 80 cm³</Chip>,
+    },
+    { key: 'electrodes', icon: '🔩', text: t('g.el.electrodes'), done: (!!s.anode && !!s.cathode) || s.runs.length > 0 },
+    { key: 'switch', icon: '⚡', text: t('g.el.switch'), done: s.on || s.runs.length > 0 },
+    { key: 'test', icon: '🔥', text: t('g.el.test'), done: tested },
+    { key: 'record', icon: '📝', text: t('g.el.record'), done: recorded },
+  ]
+  const missions = MISSIONS.map((m) => ({ key: m, label: t(`g.el.m.${m}`), hint: t(`el.m.${m}.hint`), done: s.missions[m] }))
   return (
-    <div className="space-y-3">
-      <Missions />
-      <div className="rounded-3xl bg-white p-4 ring-1 ring-line">
-        <h3 className="font-bold text-ink">{t('el.how')}</h3>
-        <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-sm text-ink">
-          {['1', '2', '3', '4', '5', '6'].map((k) => (
-            <li key={k}>
-              {t(`el.step${k}`)}
-              {k === '1' && (
-                <span
-                  className={`ml-1 inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${
-                    filled ? 'bg-mint/50 text-ink' : 'bg-paper text-ink-soft'
-                  }`}
-                >
-                  {filled ? `✓ ${Math.round(s.cellFill)} cm³` : s.cellFill > 0 ? `${Math.round(s.cellFill)} / 80 cm³` : '0 / 80 cm³'}
-                </span>
-              )}
-            </li>
-          ))}
-        </ol>
-      </div>
-
+    <StepGuide
+      steps={steps}
+      doneText={t('g.el.done')}
+      missions={missions}
+      more={
+        <>
       <details className="rounded-3xl bg-white p-4 ring-1 ring-line">
         <summary className="cursor-pointer text-sm font-semibold text-ink">{t('sl.buttons')}</summary>
         <div className="mt-3 space-y-3">
@@ -302,6 +304,8 @@ export function ElectroGuide() {
           </p>
         </div>
       </details>
-    </div>
+        </>
+      }
+    />
   )
 }

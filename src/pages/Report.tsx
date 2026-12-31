@@ -152,7 +152,7 @@ export default function Report() {
                 id={REPORT_NAME_ID}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="mt-1 block w-full border-b border-ink/40 bg-transparent font-hand text-xl text-[#24408e] outline-none focus:border-gold"
+                className="mt-1 block w-full border-b border-ink/40 bg-transparent font-hand text-xl text-ink outline-none focus:border-gold"
               />
             </label>
             <label className="text-sm text-ink-soft">
@@ -160,12 +160,12 @@ export default function Report() {
               <input
                 value={klass}
                 onChange={(e) => setKlass(e.target.value)}
-                className="mt-1 block w-full border-b border-ink/40 bg-transparent font-hand text-xl text-[#24408e] outline-none focus:border-gold"
+                className="mt-1 block w-full border-b border-ink/40 bg-transparent font-hand text-xl text-ink outline-none focus:border-gold"
               />
             </label>
             <div className="text-sm text-ink-soft">
               {R.date}
-              <div className="mt-1 border-b border-ink/40 font-hand text-xl text-[#24408e]">{todayLocal()}</div>
+              <div className="mt-1 border-b border-ink/40 font-hand text-xl text-ink">{todayLocal()}</div>
             </div>
           </div>
         </header>
@@ -222,7 +222,7 @@ export default function Report() {
                     <th className="py-2">{t('nb.col.volume')}</th>
                   </tr>
                 </thead>
-                <tbody className="font-hand text-xl text-[#24408e]">
+                <tbody className="font-hand text-xl text-ink">
                   {results.map((r) => (
                     <tr key={r.n} className="border-b border-ink/15">
                       <td className="py-2 pr-3">{r.n === 0 ? t('trial.rough') : r.n}</td>
@@ -292,7 +292,7 @@ export default function Report() {
                       </span>
                     </div>
                     <div className="text-sm text-ink">{t(`dx.${id}.effect`)}</div>
-                    <div className="font-pen text-lg text-[#24408e]">→ {t(`dx.${id}.fix`)}</div>
+                    <div className="font-pen text-lg text-ink">→ {t(`dx.${id}.fix`)}</div>
                   </li>
                 ))}
               </ul>

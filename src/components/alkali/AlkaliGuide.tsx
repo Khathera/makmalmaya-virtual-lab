@@ -1,9 +1,38 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
+import StepGuide from '../StepGuide'
 import { useT } from '../../i18n/useLang'
 import { useAlkali } from '../../store/alkali'
 
 export const AK_STEPS = ['goggles', 'water', 'pick', 'takeOut', 'cut', 'dry', 'drop', 'litmus'] as const
 export type AkStep = (typeof AK_STEPS)[number]
+
+/** Which steps are done (goggles can be skipped, but the guide still asks). */
+export function useAkDone(): boolean[] {
+  const goggles = useAlkali((s) => s.goggles)
+  const volumeL = useAlkali((s) => s.volumeL)
+  const stage = useAlkali((s) => s.stage)
+  const litmusDone = useAlkali((s) => stage === 'dropped' && !!s.trials.at(-1)?.litmus)
+  const order = ['none', 'inBottle', 'onTile', 'cut', 'dried', 'dropped']
+  const at = order.indexOf(stage)
+  return [goggles, volumeL > 0, at >= 1, at >= 2, at >= 3, at >= 4, at >= 5, litmusDone]
+}
+
+const AK_ICON: Record<AkStep, string> = { goggles: '🥽', water: '💧', pick: '🧴', takeOut: '🥢', cut: '🔪', dry: '📄', drop: '💦', litmus: '🟥' }
+
+/** The alkali-metals Guide for children: one short step at a time. */
+export function AlkaliStepGuide({ more }: { more: ReactNode }) {
+  const t = useT()
+  const done = useAkDone()
+  const reacting = useAlkali((s) => s.reacting)
+  const trials = useAlkali((s) => s.trials)
+  const tested = new Set(trials.filter((x) => x.result).map((x) => x.metal)).size
+  const steps = AK_STEPS.map((k, i) => ({ key: k, icon: AK_ICON[k], text: t(`g.ak.${k}`), done: done[i] }))
+  return (
+    <StepGuide steps={steps} doneText={tested >= 3 ? t('g.ak.allDone') : t('g.ak.next')} more={more}>
+      {reacting && <p className="rounded-2xl bg-butter/50 px-4 py-3 text-base font-semibold text-ink">👀 {t('ak.react.watch')}</p>}
+    </StepGuide>
+  )
+}
 
 /** Which guide step comes next (the first one not done yet). Goggles can be skipped, but the guide still asks. */
 export function useAkCurrentStep(): number {
@@ -88,7 +117,7 @@ export default function AlkaliGuide({ compact = false }: { compact?: boolean }) 
           )
         })}
       </ol>
-      <p className="mt-1 pl-1 font-pen text-xl leading-snug font-semibold text-[#24408e]">→ {tip}</p>
+      <p className="mt-1 pl-1 font-pen text-xl leading-snug font-semibold text-ink">→ {tip}</p>
     </div>
   )
 }

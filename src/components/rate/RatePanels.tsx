@@ -1,3 +1,4 @@
+import StepGuide, { Chip } from '../StepGuide'
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useT } from '../../i18n/useLang'
@@ -272,7 +273,7 @@ export function ResultsTable({ runs, compact = false }: { runs: RrRun[]; compact
                 <td className="py-1.5 pr-2">{fmtVol(r.vWater)}</td>
                 <td className="py-1.5 pr-2">{r.conc.toFixed(3)}</td>
                 <td className="py-1.5 pr-2">{r.tempC.toFixed(1)}</td>
-                <td className="py-1.5 pr-2 font-hand text-base text-[#24408e]">
+                <td className="py-1.5 pr-2 font-hand text-base text-ink">
                   {r.recorded != null ? r.recorded.toFixed(1) : '…'}
                   {flagged && r.recorded != null && <span className="ml-1 font-sans text-xs text-[#b0283a]">!</span>}
                 </td>
@@ -353,51 +354,31 @@ export function RateGuide() {
   const s = useRate()
   const btn = 'min-h-10 rounded-full px-3 text-xs font-semibold ring-1'
   const v = s.cyl.thio + s.cyl.water
+  const r = s.runs.find((x) => x.id === s.runId)
+  const inFlask = s.flask.thio + s.flask.water > 0
+  const steps = [
+    { key: 'goggles', icon: '🥽', text: t('g.rr.goggles'), done: s.goggles },
+    {
+      key: 'measure',
+      icon: '🧪',
+      text: t('g.rr.measure'),
+      done: v === TOTAL_CM3 || inFlask,
+      extra: !inFlask ? <Chip ok={v === TOTAL_CM3}>{fmtVol(v)} / {TOTAL_CM3} cm³</Chip> : undefined,
+    },
+    { key: 'pour', icon: '🫗', text: t('g.rr.pour'), done: inFlask, extra: <p className="text-sm text-ink-soft">🔥 {t('g.rr.heatTip')}</p> },
+    { key: 'acid', icon: '⏱️', text: t('g.rr.acid'), done: !!r && r.offset != null },
+    { key: 'swirl', icon: '🔄', text: t('g.rr.swirl'), done: !!r && (r.swirled || r.recorded != null) },
+    { key: 'stop', icon: '👁️', text: t('g.rr.stop'), done: !!r && r.recorded != null },
+    { key: 'clean', icon: '🚰', text: t('g.rr.clean'), done: false },
+  ]
+  const missions = MISSIONS.map((m) => ({ key: m, label: t(`g.rr.m.${m}`), hint: t(`rr.m.${m}.hint`), done: s.missions[m] }))
   return (
-    <div className="space-y-3">
-      <Missions />
-      <div className="rounded-3xl bg-white p-4 ring-1 ring-line">
-        <h3 className="font-bold text-ink">{t('el.how')}</h3>
-        <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-sm text-ink">
-          {['1', '2', '3', '4', '5', '6'].map((k) => (
-            <li key={k}>
-              {t(`rr.step${k}`)}
-              {k === '2' && (
-                <span
-                  className={`ml-1 inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${
-                    v === TOTAL_CM3 ? 'bg-mint/50 text-ink' : 'bg-paper text-ink-soft'
-                  }`}
-                >
-                  {v === TOTAL_CM3 ? `✓ ${TOTAL_CM3} cm³` : `${fmtVol(v)} / ${TOTAL_CM3} cm³`}
-                </span>
-              )}
-            </li>
-          ))}
-        </ol>
-        <div className="mt-3 rounded-2xl bg-paper p-3 text-sm">
-          <p className="font-semibold text-ink">{t('rr.setTitle')}</p>
-          <p className="mt-0.5 text-ink-soft">{t('rr.setHelp')}</p>
-          <table className="mt-2 w-full text-xs">
-            <thead>
-              <tr className="text-left text-ink-soft">
-                <th className="py-0.5 font-semibold">Na₂S₂O₃</th>
-                <th className="py-0.5 font-semibold">{t('rr.waterShort')}</th>
-                <th className="py-0.5 font-semibold">{t('rr.col.conc')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {CONC_SET.map(([a, b]) => (
-                <tr key={a}>
-                  <td>{a} cm³</td>
-                  <td>{b} cm³</td>
-                  <td>{((0.2 * a) / 50).toFixed(2)} mol dm⁻³</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
+    <StepGuide
+      steps={steps}
+      doneText={t('g.rr.done')}
+      missions={missions}
+      more={
+        <>
       <details className="rounded-3xl bg-white p-4 ring-1 ring-line">
         <summary className="cursor-pointer text-sm font-semibold text-ink">{t('sl.buttons')}</summary>
         <div className="mt-3 space-y-3">
@@ -462,6 +443,8 @@ export function RateGuide() {
           </p>
         </div>
       </details>
-    </div>
+        </>
+      }
+    />
   )
 }

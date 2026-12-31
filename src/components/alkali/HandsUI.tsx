@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useT } from '../../i18n/useLang'
 import { useAlkali } from '../../store/alkali'
 import ActionPanel from './ActionPanel'
-import AlkaliGuide from './AlkaliGuide'
+import { AlkaliStepGuide } from './AlkaliGuide'
 import AlkaliResults from './AlkaliResults'
 import Icon from '../Icon'
 
@@ -175,9 +175,14 @@ export function GuideDrawer() {
         <div className="flex-1 space-y-3 overflow-y-auto px-3 pb-4">
           {tab === 'guide' ? (
             <>
-              <AlkaliGuide compact />
-              <ActionPanel />
-              <AboutLab />
+              <AlkaliStepGuide
+                more={
+                  <>
+                    <ActionPanel />
+                    <AboutLab />
+                  </>
+                }
+              />
             </>
           ) : (
             <AlkaliResults />

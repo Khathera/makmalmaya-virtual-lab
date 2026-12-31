@@ -1,3 +1,4 @@
+import StepGuide from '../StepGuide'
 import { Link } from 'react-router-dom'
 import { useEffect, useRef, useState } from 'react'
 import { useT } from '../../i18n/useLang'
@@ -379,6 +380,7 @@ export function useSaltStep(): number {
 }
 
 export const SL_STEPS = ['goggles', 'sample', 'naoh', 'nh3', 'ki', 'record', 'solve'] as const
+const SL_ICON: Record<(typeof SL_STEPS)[number], string> = { goggles: '🥽', sample: '🧪', naoh: '💧', nh3: '💧', ki: '💛', record: '📝', solve: '🔎' }
 
 export function SaltGuide() {
   const t = useT()
@@ -395,26 +397,13 @@ export function SaltGuide() {
       {label}
     </button>
   )
+  const steps = SL_STEPS.map((k, n) => ({ key: k, icon: SL_ICON[k], text: t(`g.sl.${k}`), done: n < current }))
   return (
-    <div className="space-y-3">
-      <div className="rounded-3xl bg-white p-4 ring-1 ring-line">
-        <ol className="space-y-2">
-          {SL_STEPS.map((k, i) => {
-            const done = i < current
-            const active = i === current
-            return (
-              <li
-                key={k}
-                className={`flex gap-3 rounded-2xl p-2.5 text-sm ${active ? 'bg-butter/30 ring-2 ring-gold' : done ? 'bg-mint/25' : ''}`}
-              >
-                <span className="font-pen text-xl leading-none font-bold text-gold">{done ? '✓' : i + 1}</span>
-                <span className={done ? 'text-ink-soft' : 'text-ink'}>{t(`sl.step.${k}`)}</span>
-              </li>
-            )
-          })}
-        </ol>
-      </div>
-
+    <StepGuide
+      steps={steps}
+      doneText={t('g.sl.done')}
+      more={
+        <>
       <details className="rounded-3xl bg-white p-4 ring-1 ring-line">
         <summary className="cursor-pointer text-sm font-semibold text-ink">{t('sl.buttons')}</summary>
         <div className="mt-3 space-y-3">
@@ -463,6 +452,8 @@ export function SaltGuide() {
           </p>
         </div>
       </details>
-    </div>
+        </>
+      }
+    />
   )
 }

@@ -112,7 +112,7 @@ export default function AlkaliReport() {
                 id={REPORT_NAME_ID}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="mt-1 block w-full border-b border-ink/40 bg-transparent font-hand text-xl text-[#24408e] outline-none focus:border-gold"
+                className="mt-1 block w-full border-b border-ink/40 bg-transparent font-hand text-xl text-ink outline-none focus:border-gold"
               />
             </label>
             <label className="text-sm text-ink-soft">
@@ -120,12 +120,12 @@ export default function AlkaliReport() {
               <input
                 value={klass}
                 onChange={(e) => setKlass(e.target.value)}
-                className="mt-1 block w-full border-b border-ink/40 bg-transparent font-hand text-xl text-[#24408e] outline-none focus:border-gold"
+                className="mt-1 block w-full border-b border-ink/40 bg-transparent font-hand text-xl text-ink outline-none focus:border-gold"
               />
             </label>
             <div className="text-sm text-ink-soft">
               {C.date}
-              <div className="mt-1 border-b border-ink/40 font-hand text-xl text-[#24408e]">{todayLocal()}</div>
+              <div className="mt-1 border-b border-ink/40 font-hand text-xl text-ink">{todayLocal()}</div>
             </div>
           </div>
         </header>
@@ -203,7 +203,7 @@ export default function AlkaliReport() {
                     <span className="font-semibold text-[#b0283a]">{t(`err.${m.id}.title`)}</span>{' '}
                     <span className="text-ink-soft">({m.metals.join(', ')})</span>
                     <br />
-                    {t(`err.${m.id}.body`)} <span className="text-[#24408e]">→ {t(`err.${m.id}.fix`)}</span>
+                    {t(`err.${m.id}.body`)} <span className="text-ink">→ {t(`err.${m.id}.fix`)}</span>
                   </li>
                 ))}
               </ul>

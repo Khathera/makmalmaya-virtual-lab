@@ -125,7 +125,7 @@ export default function SaltReport() {
                 id={REPORT_NAME_ID}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="mt-1 block w-full border-b border-ink/40 bg-transparent font-hand text-xl text-[#24408e] outline-none focus:border-gold"
+                className="mt-1 block w-full border-b border-ink/40 bg-transparent font-hand text-xl text-ink outline-none focus:border-gold"
               />
             </label>
             <label className="text-sm text-ink-soft">
@@ -133,12 +133,12 @@ export default function SaltReport() {
               <input
                 value={klass}
                 onChange={(e) => setKlass(e.target.value)}
-                className="mt-1 block w-full border-b border-ink/40 bg-transparent font-hand text-xl text-[#24408e] outline-none focus:border-gold"
+                className="mt-1 block w-full border-b border-ink/40 bg-transparent font-hand text-xl text-ink outline-none focus:border-gold"
               />
             </label>
             <div className="text-sm text-ink-soft">
               {C.date}
-              <div className="mt-1 border-b border-ink/40 font-hand text-xl text-[#24408e]">{todayLocal()}</div>
+              <div className="mt-1 border-b border-ink/40 font-hand text-xl text-ink">{todayLocal()}</div>
             </div>
           </div>
         </header>
@@ -180,8 +180,8 @@ export default function SaltReport() {
                   {REAGENTS.map((r) => (
                     <tr key={r} className="border-b border-line/60">
                       <td className="py-2 pr-3 font-semibold">{t(`sl.r.long.${r}`)}</td>
-                      <td className="py-2 pr-3 font-hand text-lg text-[#24408e]">{fewLabel(r)}</td>
-                      <td className="py-2 pr-3 font-hand text-lg text-[#24408e]">{exLabel(r)}</td>
+                      <td className="py-2 pr-3 font-hand text-lg text-ink">{fewLabel(r)}</td>
+                      <td className="py-2 pr-3 font-hand text-lg text-ink">{exLabel(r)}</td>
                       <td className="py-2">
                         {!nb[r]?.few ? '—' : d.wrongRecords.includes(r) ? (
                           <span className="text-[#b0283a]">{t('sl.rep.recheck')}</span>
@@ -219,7 +219,7 @@ export default function SaltReport() {
                   <li key={m}>
                     <span className="font-semibold text-[#b0283a]">{t(`err.${m}.title`)}</span>
                     <br />
-                    {t(`err.${m}.body`)} <span className="text-[#24408e]">→ {t(`err.${m}.fix`)}</span>
+                    {t(`err.${m}.body`)} <span className="text-ink">→ {t(`err.${m}.fix`)}</span>
                   </li>
                 ))}
               </ul>

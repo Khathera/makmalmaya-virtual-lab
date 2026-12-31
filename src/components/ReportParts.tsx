@@ -27,7 +27,7 @@ export function PerformanceBox({ rows }: { rows: [string, string][] }) {
         {rows.map(([k, v]) => (
           <div key={k} className="flex items-baseline justify-between gap-3 border-b border-ink/10 py-1">
             <dt className="text-sm text-ink-soft">{k}</dt>
-            <dd className="text-right font-hand text-lg leading-none text-[#24408e]">{v}</dd>
+            <dd className="text-right font-hand text-lg leading-none text-ink">{v}</dd>
           </div>
         ))}
       </dl>

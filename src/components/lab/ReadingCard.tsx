@@ -54,7 +54,7 @@ export default function ReadingCard() {
   const row = (label: string, v: string | null) => (
     <div className="flex items-baseline justify-between border-b border-ink/15 py-1.5">
       <span className="text-sm text-ink-soft">{label}</span>
-      <span className="font-hand text-2xl text-[#24408e]">{v ?? '—'}</span>
+      <span className="font-hand text-2xl text-ink">{v ?? '—'}</span>
     </div>
   )
 

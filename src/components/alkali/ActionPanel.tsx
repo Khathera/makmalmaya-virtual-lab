@@ -272,7 +272,7 @@ export default function ActionPanel() {
           {inWater && (
             <div className="mt-3 rounded-xl bg-white p-3 ring-1 ring-line">
               {s.reacting ? (
-                <p className="font-pen text-xl text-[#24408e]">{t('ak.react.watch')}</p>
+                <p className="font-pen text-xl text-ink">{t('ak.react.watch')}</p>
               ) : (
                 <Observation r={s.trials.at(-1)?.result} metal={s.trials.at(-1)?.metal} />
               )}
