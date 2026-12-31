@@ -29,6 +29,9 @@ export default function ReportSwitch() {
       <NavLink to="/report/neutralisation" className={cls}>
         {t('exp.neutralisation.title')}
       </NavLink>
+      <NavLink to="/report/voltaic-cell" className={cls}>
+        {t('exp.voltaic-cell.title')}
+      </NavLink>
     </nav>
   )
 }

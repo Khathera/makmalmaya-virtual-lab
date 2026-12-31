@@ -115,3 +115,100 @@ export function pop(strength = 1) {
     /* no audio */
   }
 }
+
+/** A short click (a crocodile clip snapping on, a switch). */
+export function click(strength = 1) {
+  if (muted || !ctx || !noise) return
+  try {
+    const c = ctx
+    const t = c.currentTime
+    const src = c.createBufferSource()
+    src.buffer = noise
+    const hp = c.createBiquadFilter()
+    hp.type = 'highpass'
+    hp.frequency.value = 2500
+    const g = c.createGain()
+    g.gain.setValueAtTime(0.35 * strength, t)
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.05)
+    src.connect(hp).connect(g).connect(c.destination)
+    src.start(t)
+    src.stop(t + 0.06)
+  } catch {
+    /* no audio */
+  }
+}
+
+/** A soft fizz for a moment (filter paper soaking up the salt solution, sandpaper). */
+export function brush(kind: 'soak' | 'sand' = 'soak') {
+  if (muted || !ctx) return
+  const h = startHiss(kind === 'soak' ? 'fizz' : 'hiss', kind === 'soak' ? 1.4 : 0.8)
+  window.setTimeout(() => h.stop(), kind === 'soak' ? 700 : 450)
+}
+
+/** Two happy notes (a mission done, the LED lights). */
+export function chime(high = false) {
+  if (muted || !ctx) return
+  try {
+    const c = ctx
+    const t = c.currentTime
+    const notes = high ? [784, 1175] : [523, 784]
+    notes.forEach((f, i) => {
+      const o = c.createOscillator()
+      o.type = 'sine'
+      o.frequency.value = f
+      const g = c.createGain()
+      g.gain.setValueAtTime(0.0001, t + i * 0.12)
+      g.gain.exponentialRampToValueAtTime(0.18, t + i * 0.12 + 0.02)
+      g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.12 + 0.4)
+      o.connect(g).connect(c.destination)
+      o.start(t + i * 0.12)
+      o.stop(t + i * 0.12 + 0.45)
+    })
+  } catch {
+    /* no audio */
+  }
+}
+
+export interface Tone {
+  set: (freq: number, level: number) => void
+  stop: () => void
+}
+const SILENT_TONE: Tone = { set: () => {}, stop: () => {} }
+
+/** A steady tone: a buzzer ('square') or a little motor humming ('motor'). */
+export function startTone(kind: 'buzzer' | 'motor', freq: number, level: number): Tone {
+  if (muted || !ctx) return SILENT_TONE
+  try {
+    const c = ctx
+    const o = c.createOscillator()
+    o.type = kind === 'buzzer' ? 'square' : 'sawtooth'
+    o.frequency.value = freq
+    const lp = c.createBiquadFilter()
+    lp.type = 'lowpass'
+    lp.frequency.value = kind === 'buzzer' ? 2400 : 900
+    const g = c.createGain()
+    const base = kind === 'buzzer' ? 0.05 : 0.06
+    g.gain.value = 0
+    g.gain.setTargetAtTime(base * level, c.currentTime, 0.05)
+    o.connect(lp).connect(g).connect(c.destination)
+    o.start()
+    return {
+      set: (f, l) => {
+        o.frequency.setTargetAtTime(f, c.currentTime, 0.08)
+        g.gain.setTargetAtTime(base * l, c.currentTime, 0.08)
+      },
+      stop: () => {
+        try {
+          g.gain.setTargetAtTime(0, c.currentTime, 0.05)
+          o.stop(c.currentTime + 0.3)
+        } catch {
+          /* already stopped */
+        }
+      },
+    }
+  } catch {
+    return SILENT_TONE
+  }
+}
+
+export const isMuted = () => muted
