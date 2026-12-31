@@ -9,6 +9,7 @@ export type ExperimentId =
   | 'rate-of-reaction'
   | 'neutralisation'
   | 'voltaic-cell'
+  | 'pendulum'
   | 'free-fall'
   | 'radioactivity'
   | 'microorganisms'
@@ -40,6 +41,7 @@ export const EXPERIMENTS: ExperimentCard[] = [
   { id: 'rate-of-reaction', status: 'ready', subject: 'chemistry', form: 4, why: 'noLab' },
   { id: 'neutralisation', status: 'ready', subject: 'chemistry', form: 5, why: 'noLab' },
   { id: 'voltaic-cell', status: 'ready', subject: 'chemistry', form: 4, why: 'noLab' },
+  { id: 'pendulum', status: 'ready', subject: 'physics', form: 4, why: 'noLab' },
   { id: 'free-fall', status: 'soon', subject: 'physics', form: 4, why: 'noLab' },
   { id: 'radioactivity', status: 'soon', subject: 'physics', form: 5, why: 'impossible' },
   { id: 'microorganisms', status: 'soon', subject: 'biology', form: 5, why: 'slow' },

@@ -212,3 +212,24 @@ export function startTone(kind: 'buzzer' | 'motor', freq: number, level: number)
 }
 
 export const isMuted = () => muted
+
+/** A short electronic beep (a light gate). */
+export function beep(freq = 1400) {
+  if (muted || !ctx) return
+  try {
+    const c = ctx
+    const t = c.currentTime
+    const o = c.createOscillator()
+    o.type = 'sine'
+    o.frequency.value = freq
+    const g = c.createGain()
+    g.gain.setValueAtTime(0.0001, t)
+    g.gain.exponentialRampToValueAtTime(0.12, t + 0.01)
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.08)
+    o.connect(g).connect(c.destination)
+    o.start(t)
+    o.stop(t + 0.1)
+  } catch {
+    /* no audio */
+  }
+}
