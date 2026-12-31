@@ -1562,10 +1562,10 @@
   "cl.zoom.pos": "{m} strip (+): ions take electrons",
   "cl.zoom.cap": "Electrons leave the more reactive metal and flow through the wire. The ions in the salt bridge move to keep both beakers balanced, so the flow never stops until the chemicals run out.",
   "g.cl.goggles": "Click the goggles to put them on.",
-  "g.cl.left": "Take the zinc strip. Rub it on the sandpaper, then click the left beaker.",
-  "g.cl.right": "Do the same with the copper strip and the right beaker.",
+  "g.cl.left": "Take the {m} strip. Rub it on the sandpaper, then click the left beaker.",
+  "g.cl.right": "Take the {m} strip. Rub it on the sandpaper, then click the right beaker.",
   "g.cl.bridge": "Take a filter paper strip, soak it in KNO₃, then lay it across both beakers.",
-  "g.cl.wires": "Clip the black wire to zinc and the red wire to copper.",
+  "g.cl.wires": "Clip the black wire to {neg} and the red wire to {pos}.",
   "g.cl.record": "Read the voltmeter. Press Record.",
   "g.cl.power": "Join the fan. Then try to light the LED!",
   "g.cl.clean": "Empty the beakers in the sink to try other metals.",
@@ -1627,5 +1627,10 @@
   "cl.conc.all": "A voltaic cell changes chemical energy into electrical energy. The further apart the two metals are in the electrochemical series, the bigger the voltage. The hypothesis is accepted.",
   "cl.conc.some": "You finished {n} of {total} missions. So far, your results show that a voltaic cell changes chemical energy into electrical energy.",
   "cl.part.papers": "Filter paper",
-  "cl.perf.runs": "Readings recorded"
+  "cl.perf.runs": "Readings recorded",
+  "cl.name.Mg": "magnesium",
+  "cl.name.Zn": "zinc",
+  "cl.name.Fe": "iron",
+  "cl.name.Pb": "lead",
+  "cl.name.Cu": "copper"
 }

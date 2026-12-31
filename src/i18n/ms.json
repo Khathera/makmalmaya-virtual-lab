@@ -1563,10 +1563,10 @@
   "cl.zoom.pos": "Jalur {m} (+): ion menerima elektron",
   "cl.zoom.cap": "Elektron meninggalkan logam yang lebih reaktif dan mengalir melalui wayar. Ion dalam titian garam bergerak supaya kedua-dua bikar seimbang, jadi aliran tidak berhenti sehingga bahan kimia habis.",
   "g.cl.goggles": "Klik gogal untuk memakainya.",
-  "g.cl.left": "Ambil jalur zink. Gosok pada kertas pasir, kemudian klik bikar kiri.",
-  "g.cl.right": "Buat yang sama dengan jalur kuprum dan bikar kanan.",
+  "g.cl.left": "Ambil jalur {m}. Gosok pada kertas pasir, kemudian klik bikar kiri.",
+  "g.cl.right": "Ambil jalur {m}. Gosok pada kertas pasir, kemudian klik bikar kanan.",
   "g.cl.bridge": "Ambil jalur kertas turas, rendam dalam KNO₃, kemudian letakkan merentasi kedua-dua bikar.",
-  "g.cl.wires": "Sepit wayar hitam pada zink dan wayar merah pada kuprum.",
+  "g.cl.wires": "Sepit wayar hitam pada {neg} dan wayar merah pada {pos}.",
   "g.cl.record": "Baca voltmeter. Tekan Rekod.",
   "g.cl.power": "Sambung kipas. Kemudian cuba nyalakan LED!",
   "g.cl.clean": "Kosongkan bikar di sinki untuk mencuba logam lain.",
@@ -1627,5 +1627,10 @@
   "cl.prec4": "Pakai gogal dan basuh tangan selepas mengendalikan larutan.",
   "cl.conc.all": "Sel volta menukar tenaga kimia kepada tenaga elektrik. Semakin jauh jarak dua logam dalam siri elektrokimia, semakin besar voltannya. Hipotesis diterima.",
   "cl.conc.some": "Anda telah menyelesaikan {n} daripada {total} misi. Setakat ini, keputusan anda menunjukkan bahawa sel volta menukar tenaga kimia kepada tenaga elektrik.",
-  "cl.perf.runs": "Bacaan direkod"
+  "cl.perf.runs": "Bacaan direkod",
+  "cl.name.Mg": "magnesium",
+  "cl.name.Zn": "zink",
+  "cl.name.Fe": "besi",
+  "cl.name.Pb": "plumbum",
+  "cl.name.Cu": "kuprum"
 }

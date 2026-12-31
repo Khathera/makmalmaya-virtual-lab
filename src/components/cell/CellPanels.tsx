@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useT } from '../../i18n/useLang'
-import { METALS, MISSIONS, theoryV } from '../../sim/cell'
+import { E0, METALS, MISSIONS, theoryV } from '../../sim/cell'
 import { diagnoseCell, type ClBar } from '../../sim/cellDiagnosis'
 import { startTone, type Tone } from '../../sim/sound'
 import { circuitOk, emfOf, fanSpeed, useCell, voltsOf, type ClRun } from '../../store/cell'
@@ -197,12 +197,21 @@ export function CellGuide() {
   const btn = 'min-h-10 rounded-full px-3 text-xs font-semibold ring-1'
   const off = `${btn} bg-white text-ink ring-line hover:bg-paper disabled:opacity-40`
   const both = !!s.beakers.L && !!s.beakers.R
+  // name the metals the student is really using (zinc and copper only as the starting suggestion)
+  const L = s.beakers.L?.metal
+  const R = s.beakers.R?.metal
+  const heldM = s.held?.kind === 'strip' ? s.held.metal : undefined
+  const leftM = L ?? heldM ?? (R === 'Zn' ? 'Cu' : 'Zn')
+  const rightM = R ?? (L && heldM ? heldM : L === 'Cu' ? 'Zn' : 'Cu')
+  const neg = L && R && L !== R ? (E0[L] < E0[R] ? L : R) : 'Zn'
+  const pos = L && R && L !== R ? (E0[L] < E0[R] ? R : L) : 'Cu'
+  const name = (m: string) => t(`cl.name.${m}`)
   const steps = [
     { key: 'goggles', icon: '🥽', text: t('g.cl.goggles'), done: s.goggles },
-    { key: 'left', icon: '🧽', text: t('g.cl.left'), done: !!s.beakers.L },
-    { key: 'right', icon: '🧽', text: t('g.cl.right'), done: !!s.beakers.R },
+    { key: 'left', icon: '🧽', text: t('g.cl.left').replace('{m}', name(leftM)), done: !!s.beakers.L },
+    { key: 'right', icon: '🧽', text: t('g.cl.right').replace('{m}', name(rightM)), done: !!s.beakers.R },
     { key: 'bridge', icon: '🌉', text: t('g.cl.bridge'), done: s.bridgeOn && s.paperWet },
-    { key: 'wires', icon: '🔌', text: t('g.cl.wires'), done: !!s.leads.red && !!s.leads.black },
+    { key: 'wires', icon: '🔌', text: t('g.cl.wires').replace('{neg}', name(neg)).replace('{pos}', name(pos)), done: !!s.leads.red && !!s.leads.black },
     { key: 'record', icon: '📝', text: t('g.cl.record'), done: s.runs.length > 0 },
     { key: 'power', icon: '💡', text: t('g.cl.power'), done: s.missions.led },
     { key: 'clean', icon: '🚰', text: t('g.cl.clean'), done: false },
