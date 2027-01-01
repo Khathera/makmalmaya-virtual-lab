@@ -28,7 +28,7 @@ const P = {
   notebook: { x: 1.5, z: 0.22 },
 }
 
-export const PLANET_BG: Record<Planet, string> = { earth: '#bfe3f7', moon: '#0b0f1f', mars: '#e7a07a', jupiter: '#ead2a8' }
+export const PLANET_BG: Record<Planet, string> = { earth: '#d6e6f0', moon: '#0b0f1f', mars: '#e7a07a', jupiter: '#ead2a8' }
 
 function HitBox({ args, position }: { args: [number, number, number]; position: [number, number, number] }) {
   return (
@@ -555,7 +555,7 @@ function Sky() {
   return (
     <>
       <color attach="background" args={[bg]} />
-      <fog attach="fog" args={[bg, planet === 'jupiter' ? 12 : 30, planet === 'jupiter' ? 30 : 110]} />
+      <fog attach="fog" args={[bg, planet === 'jupiter' ? 12 : planet === 'earth' ? 40 : 30, planet === 'jupiter' ? 30 : planet === 'earth' ? 330 : 110]} />
       <Scenery planet={planet} />
       {planet === 'moon' && <Stars radius={60} depth={20} count={1500} factor={2.5} fade speed={0.3} />}
       <ambientLight intensity={planet === 'moon' ? 0.55 : 0.8} />
@@ -756,7 +756,7 @@ export default function PendulumScene() {
 
   return (
     <div ref={wrap} className="h-full w-full">
-      <Canvas shadows="percentage" dpr={[1, 1.75]} camera={{ position: start.pos.toArray(), fov: 40, near: 0.02, far: 160 }} gl={{ antialias: true }}>
+      <Canvas shadows="percentage" dpr={[1, 1.75]} camera={{ position: start.pos.toArray(), fov: 40, near: 0.02, far: 6000 }} gl={{ antialias: true }}>
         <Sky />
         <AlkaliBench />
         <Stand />

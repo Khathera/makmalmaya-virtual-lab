@@ -1,5 +1,6 @@
+import { Cloud, Clouds } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import type { Planet } from '../../sim/pendulum'
 
@@ -17,101 +18,10 @@ function noRaycast(o: THREE.Object3D | null) {
   })
 }
 
-function windowsTexture(cols: number, rows: number, wall: string) {
-  const c = document.createElement('canvas')
-  c.width = cols * 32
-  c.height = rows * 40
-  const g = c.getContext('2d')!
-  g.fillStyle = wall
-  g.fillRect(0, 0, c.width, c.height)
-  for (let i = 0; i < cols; i++)
-    for (let j = 0; j < rows; j++) {
-      g.fillStyle = (i * 7 + j * 3) % 5 === 0 ? '#ffe9a8' : '#9ccbe8'
-      g.fillRect(i * 32 + 8, j * 40 + 8, 16, 22)
-    }
-  const t = new THREE.CanvasTexture(c)
-  t.colorSpace = THREE.SRGBColorSpace
-  return t
-}
 
-function House({ x, z, wall, roof, s = 1, rot = 0 }: { x: number; z: number; wall: string; roof: string; s?: number; rot?: number }) {
-  return (
-    <group position={[x, FLOOR_Y, z]} rotation={[0, rot, 0]} scale={s}>
-      <mesh position={[0, 0.6, 0]}>
-        <boxGeometry args={[1.6, 1.2, 1.3]} />
-        <meshStandardMaterial color={wall} roughness={0.9} />
-      </mesh>
-      <mesh position={[0, 1.55, 0]} rotation={[0, Math.PI / 4, 0]}>
-        <coneGeometry args={[1.25, 0.8, 4]} />
-        <meshStandardMaterial color={roof} roughness={0.8} />
-      </mesh>
-      <mesh position={[0, 0.35, 0.66]}>
-        <boxGeometry args={[0.35, 0.7, 0.02]} />
-        <meshStandardMaterial color="#7a4e2d" />
-      </mesh>
-      {[-0.5, 0.5].map((dx) => (
-        <mesh key={dx} position={[dx, 0.75, 0.66]}>
-          <boxGeometry args={[0.3, 0.3, 0.02]} />
-          <meshStandardMaterial color="#9ccbe8" />
-        </mesh>
-      ))}
-    </group>
-  )
-}
 
-function Building({ x, z, w, h, d, wall }: { x: number; z: number; w: number; h: number; d: number; wall: string }) {
-  const tex = useMemo(() => windowsTexture(Math.round(w * 2), Math.round(h * 1.5), wall), [w, h, wall])
-  useEffect(() => () => tex.dispose(), [tex])
-  return (
-    <mesh position={[x, FLOOR_Y + h / 2, z]}>
-      <boxGeometry args={[w, h, d]} />
-      <meshStandardMaterial map={tex} roughness={0.9} />
-    </mesh>
-  )
-}
 
-function Tree({ x, z, s = 1 }: { x: number; z: number; s?: number }) {
-  return (
-    <group position={[x, FLOOR_Y, z]} scale={s}>
-      <mesh position={[0, 0.5, 0]}>
-        <cylinderGeometry args={[0.09, 0.13, 1, 8]} />
-        <meshStandardMaterial color="#7a5232" />
-      </mesh>
-      <mesh position={[0, 1.35, 0]}>
-        <sphereGeometry args={[0.6, 14, 10]} />
-        <meshStandardMaterial color="#3f9b4b" roughness={0.9} />
-      </mesh>
-      <mesh position={[0.25, 1.65, 0.1]}>
-        <sphereGeometry args={[0.38, 12, 9]} />
-        <meshStandardMaterial color="#4fb35a" roughness={0.9} />
-      </mesh>
-    </group>
-  )
-}
 
-function Cloud({ x, y, z, s = 1 }: { x: number; y: number; z: number; s?: number }) {
-  const g = useRef<THREE.Group>(null)
-  useFrame((_, dt) => {
-    if (!g.current) return
-    g.current.position.x += dt * 0.15
-    if (g.current.position.x > 30) g.current.position.x = -30
-  })
-  return (
-    <group ref={g} position={[x, y, z]} scale={s}>
-      {[
-        [0, 0, 0, 1],
-        [1, 0.2, 0, 0.8],
-        [-1, 0.1, 0, 0.75],
-        [0.4, 0.55, 0, 0.7],
-      ].map(([dx, dy, dz, r], i) => (
-        <mesh key={i} position={[dx, dy, dz]}>
-          <sphereGeometry args={[r, 14, 10]} />
-          <meshStandardMaterial color="#ffffff" roughness={1} />
-        </mesh>
-      ))}
-    </group>
-  )
-}
 
 /** A bird gliding in a big circle, flapping now and then. */
 function Bird({ cx, cy, cz, r, speed, phase }: { cx: number; cy: number; cz: number; r: number; speed: number; phase: number }) {
@@ -146,42 +56,259 @@ function Bird({ cx, cy, cz, r, speed, phase }: { cx: number; cy: number; cz: num
   )
 }
 
-function EarthTown() {
-  // far behind the bench, and nothing straight behind the pendulum, so the swing is always easy to see
+/* ---------- Earth: a real-looking countryside ---------- */
+
+/** smooth hills from a few layers of waves (no textures to download) */
+function hillHeight(x: number, z: number) {
+  const far = THREE.MathUtils.smoothstep(-z, 25, 90) // flat near the bench, gentle hills further away
+  const h =
+    Math.sin(x * 0.045 + 1.3) * Math.cos(z * 0.05) * 2.4 +
+    Math.sin(x * 0.11 + z * 0.07) * 1.4 +
+    Math.sin(x * 0.27 - z * 0.19) * 0.45
+  return (h + 2.2) * far
+}
+
+const GRASS = ['#5f9a3d', '#6aa845', '#78b44e', '#8bbd59', '#557f34'].map((c) => new THREE.Color(c))
+
+function Meadow() {
+  const geo = useMemo(() => {
+    const g = new THREE.PlaneGeometry(260, 150, 160, 90)
+    g.rotateX(-Math.PI / 2)
+    g.translate(0, 0, -70)
+    const pos = g.attributes.position as THREE.BufferAttribute
+    const col = new Float32Array(pos.count * 3)
+    const c = new THREE.Color()
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i)
+      const z = pos.getZ(i)
+      const y = hillHeight(x, z)
+      pos.setY(i, y)
+      // patchy grass, a little lighter on the tops of the hills
+      const n = (Math.sin(x * 0.9) * Math.cos(z * 0.7) + Math.sin(x * 0.23 + z * 0.31)) * 0.5
+      const k = THREE.MathUtils.clamp(0.5 + n * 0.5 + y * 0.05, 0, 0.999) * (GRASS.length - 1)
+      c.copy(GRASS[Math.floor(k)]).lerp(GRASS[Math.ceil(k)], k % 1)
+      col.set([c.r, c.g, c.b], i * 3)
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3))
+    g.computeVertexNormals()
+    return g
+  }, [])
+  useEffect(() => () => geo.dispose(), [geo])
+  return (
+    <mesh geometry={geo} position={[0, FLOOR_Y, 0]} receiveShadow>
+      <meshStandardMaterial vertexColors roughness={1} />
+    </mesh>
+  )
+}
+
+/** blue-grey mountains on the horizon, softened by the haze */
+function Mountains() {
+  const geo = useMemo(() => {
+    const g = new THREE.PlaneGeometry(700, 60, 240, 12)
+    const pos = g.attributes.position as THREE.BufferAttribute
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i)
+      const y = pos.getY(i) + 30 // 0 at the bottom edge
+      // the top edge follows a ridge line; the bottom edge sits on the ground
+      const ridge = 16 + Math.sin(x * 0.02 + 0.7) * 8 + Math.sin(x * 0.053 + 2.1) * 4 + Math.abs(Math.sin(x * 0.13)) * 3
+      pos.setY(i, (y / 60) * ridge)
+    }
+    g.computeVertexNormals()
+    return g
+  }, [])
+  useEffect(() => () => geo.dispose(), [geo])
+  return (
+    <mesh geometry={geo} position={[0, FLOOR_Y - 3, -240]}>
+      <meshStandardMaterial color="#7f9bb0" roughness={1} />
+    </mesh>
+  )
+}
+
+/** many trees as two instanced meshes: round leafy trees and pines */
+function Forest() {
+  const leafy = useRef<THREE.InstancedMesh>(null)
+  const pines = useRef<THREE.InstancedMesh>(null)
+  const trunks = useRef<THREE.InstancedMesh>(null)
+  const spots = useMemo(() => {
+    const out: { x: number; z: number; s: number; pine: boolean; tint: number }[] = []
+    let seed = 7
+    const rnd = () => {
+      seed = (seed * 16807) % 2147483647
+      return seed / 2147483647
+    }
+    for (let i = 0; i < 320; i++) {
+      const z = -34 - rnd() * 95
+      const x = (rnd() - 0.5) * (70 + -z * 1.8)
+      // keep a clear view straight behind the pendulum
+      if (Math.abs(x) < 10 && z > -60) continue
+      out.push({ x, z, s: 0.7 + rnd() * 0.8, pine: rnd() < 0.3, tint: rnd() })
+    }
+    return out
+  }, [])
+  useLayoutEffect(() => {
+    const m = new THREE.Object3D()
+    const c = new THREE.Color()
+    let li = 0
+    let pi = 0
+    spots.forEach((t, ti) => {
+      const y = FLOOR_Y + hillHeight(t.x, t.z)
+      m.position.set(t.x, y + 0.6 * t.s, t.z)
+      m.scale.set(0.18 * t.s, 1.2 * t.s, 0.18 * t.s)
+      m.rotation.set(0, 0, 0)
+      m.updateMatrix()
+      trunks.current?.setMatrixAt(ti, m.matrix)
+      if (t.pine) {
+        m.position.set(t.x, y + 2.1 * t.s, t.z)
+        m.scale.set(1.1 * t.s, 2.8 * t.s, 1.1 * t.s)
+        m.updateMatrix()
+        pines.current?.setMatrixAt(pi, m.matrix)
+        pines.current?.setColorAt(pi, c.set('#2f5e2e').lerp(new THREE.Color('#3f7a3a'), t.tint))
+        pi++
+      } else {
+        m.position.set(t.x, y + 2.0 * t.s, t.z)
+        m.scale.set(1.5 * t.s, 1.3 * t.s, 1.5 * t.s)
+        m.rotation.set(0, t.tint * 6, 0)
+        m.updateMatrix()
+        leafy.current?.setMatrixAt(li, m.matrix)
+        leafy.current?.setColorAt(li, c.set('#3c7d32').lerp(new THREE.Color('#6da843'), t.tint))
+        li++
+      }
+    })
+    if (leafy.current) {
+      leafy.current.count = li
+      leafy.current.instanceMatrix.needsUpdate = true
+      if (leafy.current.instanceColor) leafy.current.instanceColor.needsUpdate = true
+    }
+    if (pines.current) {
+      pines.current.count = pi
+      pines.current.instanceMatrix.needsUpdate = true
+      if (pines.current.instanceColor) pines.current.instanceColor.needsUpdate = true
+    }
+    if (trunks.current) trunks.current.instanceMatrix.needsUpdate = true
+  }, [spots])
   return (
     <group>
-      <mesh position={[0, FLOOR_Y, -50]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[220, 110]} />
-        <meshStandardMaterial color="#7cc46a" roughness={1} />
-      </mesh>
-      <mesh position={[0, FLOOR_Y + 0.01, -16]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[160, 2.2]} />
-        <meshStandardMaterial color="#9a9ca3" roughness={1} />
-      </mesh>
-      <House x={-14} z={-24} wall="#f4e1c1" roof="#c4553a" s={1.3} />
-      <House x={-8} z={-26} wall="#e8f1f7" roof="#3b6fd8" s={1.2} rot={0.2} />
-      <House x={9} z={-24} wall="#fff2b3" roof="#1f8a5b" s={1.3} rot={-0.15} />
-      <House x={16} z={-27} wall="#f7d6df" roof="#7b4bb3" s={1.4} />
-      <Building x={-24} z={-48} w={5} h={11} d={4} wall="#c9d1dc" />
-      <Building x={-15} z={-52} w={5} h={15} d={4} wall="#d9cbb7" />
-      <Building x={17} z={-50} w={5} h={13} d={4} wall="#bfd3c7" />
-      <Building x={26} z={-46} w={4} h={9} d={4} wall="#cfc6dc" />
-      {[
-        [-19, -22, 1.6],
-        [-11, -30, 1.8],
-        [-4.5, -20, 1.3],
-        [5.5, -21, 1.4],
-        [13, -31, 1.8],
-        [22, -24, 1.7],
-      ].map(([x, z, s], i) => (
-        <Tree key={i} x={x} z={z} s={s} />
-      ))}
-      <Cloud x={-18} y={13} z={-60} s={2.5} />
-      <Cloud x={6} y={16} z={-70} s={3} />
-      <Cloud x={24} y={12} z={-58} s={2.2} />
-      <Bird cx={-6} cy={6} cz={-22} r={6} speed={0.25} phase={0} />
-      <Bird cx={-5.5} cy={6.4} cz={-22.5} r={6} speed={0.25} phase={0.4} />
-      <Bird cx={10} cy={7} cz={-26} r={5} speed={0.2} phase={2} />
+      <instancedMesh ref={trunks} args={[undefined, undefined, spots.length]}>
+        <cylinderGeometry args={[0.6, 0.9, 1, 6]} />
+        <meshStandardMaterial color="#5b3d26" roughness={1} />
+      </instancedMesh>
+      <instancedMesh ref={leafy} args={[undefined, undefined, spots.length]}>
+        <icosahedronGeometry args={[1, 2]} />
+        <meshStandardMaterial flatShading roughness={0.95} />
+      </instancedMesh>
+      <instancedMesh ref={pines} args={[undefined, undefined, spots.length]}>
+        <coneGeometry args={[1, 1, 7]} />
+        <meshStandardMaterial flatShading roughness={0.95} />
+      </instancedMesh>
+    </group>
+  )
+}
+
+/** a few white houses with red roofs on the hillside, far away */
+function Village() {
+  const houses = [
+    { x: -30, z: -62, r: 0.4 },
+    { x: -23, z: -68, r: -0.3 },
+    { x: 26, z: -58, r: 0.2 },
+    { x: 34, z: -66, r: -0.5 },
+    { x: 18, z: -78, r: 0.1 },
+  ]
+  return (
+    <group>
+      {houses.map((h, i) => {
+        const y = FLOOR_Y + hillHeight(h.x, h.z)
+        return (
+          <group key={i} position={[h.x, y, h.z]} rotation={[0, h.r, 0]} scale={1.4}>
+            <mesh position={[0, 0.7, 0]}>
+              <boxGeometry args={[2.2, 1.4, 1.6]} />
+              <meshStandardMaterial color="#f3efe6" roughness={0.9} />
+            </mesh>
+            <mesh position={[0, 1.75, 0]} rotation={[0, Math.PI / 4, 0]} scale={[1.25, 1, 0.95]}>
+              <coneGeometry args={[1.45, 0.8, 4]} />
+              <meshStandardMaterial color="#b4553a" roughness={0.85} />
+            </mesh>
+          </group>
+        )
+      })}
+    </group>
+  )
+}
+
+/** a soft round cloud puff, drawn once on a canvas (so nothing is downloaded) */
+function useCloudTexture() {
+  return useMemo(() => {
+    const c = document.createElement('canvas')
+    c.width = 128
+    c.height = 128
+    const g = c.getContext('2d')!
+    const grd = g.createRadialGradient(64, 64, 4, 64, 64, 62)
+    grd.addColorStop(0, 'rgba(255,255,255,1)')
+    grd.addColorStop(0.55, 'rgba(255,255,255,0.75)')
+    grd.addColorStop(1, 'rgba(255,255,255,0)')
+    g.fillStyle = grd
+    g.fillRect(0, 0, 128, 128)
+    return c.toDataURL()
+  }, [])
+}
+
+function SoftClouds() {
+  const texture = useCloudTexture()
+  return (
+    <Clouds texture={texture} limit={200} material={THREE.MeshLambertMaterial}>
+      <Cloud seed={1} segments={26} bounds={[14, 2.5, 4]} volume={9} position={[-28, 18, -95]} color="#ffffff" fade={60} speed={0.05} opacity={0.9} />
+      <Cloud seed={2} segments={22} bounds={[12, 2, 4]} volume={8} position={[8, 22, -110]} color="#ffffff" fade={60} speed={0.04} opacity={0.85} />
+      <Cloud seed={3} segments={20} bounds={[10, 2, 3]} volume={7} position={[34, 16, -90]} color="#f7f9fc" fade={60} speed={0.05} opacity={0.85} />
+    </Clouds>
+  )
+}
+
+/** a clear blue sky: deep blue overhead, pale near the horizon, with a soft glow where the sun is */
+function BlueSky() {
+  const mat = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        side: THREE.BackSide,
+        depthWrite: false,
+        fog: false,
+        uniforms: {
+          top: { value: new THREE.Color('#3f8fe0') },
+          mid: { value: new THREE.Color('#8cc3f0') },
+          horizon: { value: new THREE.Color('#dcecf6') },
+          sunDir: { value: new THREE.Vector3(0.55, 0.35, -0.75).normalize() },
+        },
+        vertexShader: `varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+        fragmentShader: `uniform vec3 top; uniform vec3 mid; uniform vec3 horizon; uniform vec3 sunDir; varying vec3 vDir;
+          void main(){
+            float h = clamp(vDir.y, 0.0, 1.0);
+            vec3 c = mix(horizon, mid, smoothstep(0.0, 0.18, h));
+            c = mix(c, top, smoothstep(0.18, 0.65, h));
+            float sun = max(dot(normalize(vDir), sunDir), 0.0);
+            c += vec3(1.0, 0.95, 0.8) * (pow(sun, 200.0) * 1.2 + pow(sun, 8.0) * 0.18);
+            gl_FragColor = vec4(c, 1.0);
+          }`,
+      }),
+    [],
+  )
+  useEffect(() => () => mat.dispose(), [mat])
+  return (
+    <mesh material={mat} renderOrder={-1}>
+      <sphereGeometry args={[2500, 32, 16]} />
+    </mesh>
+  )
+}
+
+function EarthTown() {
+  return (
+    <group>
+      <BlueSky />
+      <Meadow />
+      <Mountains />
+      <Forest />
+      <Village />
+      <SoftClouds />
+      <Bird cx={-8} cy={9} cz={-30} r={7} speed={0.18} phase={0} />
+      <Bird cx={-7.4} cy={9.4} cz={-30.6} r={7} speed={0.18} phase={0.35} />
+      <Bird cx={12} cy={11} cz={-38} r={6} speed={0.15} phase={2} />
     </group>
   )
 }
