@@ -310,7 +310,11 @@ export function RaHud() {
           )
         })}
         <span className="px-1.5 text-base font-bold text-ink tabular-nums">⭐ {totalStars(s.runs)}</span>
-        {s.tongs && <span className="rounded-full bg-[#fff4cf] px-3 py-2 text-sm font-bold text-ink">🗜️ {t('ra.hud.tongs')}</span>}
+        {s.tongs && (
+          <button onClick={s.toggleTongs} title={t('ra.hand.dropTongs')} className="rounded-full bg-[#fff4cf] px-3 py-2 text-sm font-bold text-ink hover:bg-[#ffe9a8]">
+            🗜️ {t('ra.hud.tongs')} ✕
+          </button>
+        )}
         {s.background !== null && <span className="rounded-full bg-paper px-3 py-2 text-sm font-semibold text-ink">{t('ra.hud.bg').replace('{v}', String(s.background))}</span>}
       </div>
     </div>

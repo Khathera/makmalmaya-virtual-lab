@@ -105,14 +105,21 @@ function BoxSlot({ kind, x }: { kind: Exclude<Source, null>; x: number }) {
   const open = useRadio((s) => unlocked(s, kind))
   const tongs = useRadio((s) => s.tongs)
   const take = useRadio((s) => s.takeSource)
-  const it = useInteractive(!inHolder, () => take(kind))
+  const back = useRadio((s) => s.returnSource)
+  // the empty place in the box: click it to put the source back
+  const it = useInteractive(true, () => (inHolder ? back() : take(kind)))
   return (
     <group position={[x, 0.056, 0]}>
       <group {...it.props}>
-        {!inHolder && (
+        {!inHolder ? (
           <group rotation={[0, 0, kind === 'mystery' ? 0 : -Math.PI / 2]}>
             <Capsule kind={kind} />
           </group>
+        ) : (
+          <mesh position={[0, -0.0155, 0]} rotation={[-Math.PI / 2, 0, 0]} raycast={() => null}>
+            <ringGeometry args={[0.007, 0.011, 24]} />
+            <meshBasicMaterial color={RAY_COLOUR[kind]} />
+          </mesh>
         )}
         <HitBox args={[0.045, 0.06, 0.06]} />
       </group>
@@ -123,7 +130,7 @@ function BoxSlot({ kind, x }: { kind: Exclude<Source, null>; x: number }) {
         x={P.box.x + x}
         z={P.box.z}
         r={0.025}
-        label={!open ? t(`ra.n.locked.${kind}`) : tongs ? t('ra.hand.take') : t('ra.hand.needTongs')}
+        label={!open ? t(`ra.n.locked.${kind}`) : !tongs ? t('ra.hand.needTongs') : inHolder ? t('ra.hand.putBack') : t('ra.hand.take')}
         labelY={0.14}
       />
     </group>
