@@ -6,6 +6,7 @@ import LabBackBar, { LabBackButton } from '../components/LabBackBar'
 import { AboutButton, CameraMenu, DrawerButtons, IntroCard, LabDrawer, RestartButton, useAbout, ZoomPad } from '../components/LabChrome'
 import { Alert } from '../components/lab/MistakeAlerts'
 import { Lumi, PsAskCard, PsBadge, PsConfetti, PsGuessCard, PsGuide, PsHud, PsNotebook, PsStarBurst } from '../components/photo/PhotoPanels'
+import { Greenhouse } from '../components/photo/PhotoGreenhouse'
 import { PhotoZoom } from '../components/photo/PhotoZoom'
 import Icon from '../components/Icon'
 
@@ -113,6 +114,7 @@ export default function PhotoLab() {
         <PhotoZoom />
         <PsAskCard />
         <PsBadge />
+        <Greenhouse />
         <PsGuessCard waiting={introOpen} />
         <IntroCard
           storageKey="mm-ps-intro"

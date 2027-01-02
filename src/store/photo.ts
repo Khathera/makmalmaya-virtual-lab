@@ -13,7 +13,13 @@ import {
   T_MAX,
   T_MIN,
   T_STEP,
+  GH_DAYS,
+  GH_START,
+  GH_TARGET,
+  ghDay,
   type Filter,
+  type GhProblem,
+  type GhSettings,
   type PsLevel,
 } from '../sim/photo'
 
@@ -30,6 +36,14 @@ export type PsMistake = 'psRush' | 'psFair' | 'psHeat'
 export interface PsAlert {
   id: number
   type: PsMistake
+}
+
+export interface GhRun {
+  id: number
+  settings: GhSettings
+  height: number
+  problems: GhProblem[]
+  win: boolean
 }
 
 export interface PsRun {
@@ -91,6 +105,18 @@ const freshRun = () => ({
   lastStars: null as { stars: number; at: number } | null,
   celebrateAt: 0,
   zoomOpen: false,
+  /** Level 5: the greenhouse */
+  gh: {
+    open: false,
+    settings: { light: 60, water: 2, co2: 'normal', temp: 28 } as GhSettings,
+    running: false,
+    day: 0,
+    height: GH_START,
+    problems: [] as GhProblem[],
+    result: null as GhRun | null,
+    runs: [] as GhRun[],
+  },
+  greenDone: false,
   zoomLevel: 1 as 1 | 2,
   badgeOpen: false,
 })
@@ -127,6 +153,9 @@ interface PsState extends Fresh {
   openZoom: (open: boolean) => void
   setZoomLevel: (l: 1 | 2) => void
   closeBadge: () => void
+  openGreenhouse: (open: boolean) => void
+  setGh: (patch: Partial<GhSettings>) => void
+  growGh: () => void
   /** advance the water temperature (real seconds) */
   tick: (dt: number) => void
   dismissAlert: (id: number) => void
@@ -328,6 +357,44 @@ export const usePhoto = create<PsState>((set, get) => {
     },
     setZoomLevel: (zoomLevel) => set({ zoomLevel }),
     closeBadge: () => set({ badgeOpen: false }),
+
+    openGreenhouse: (open) => {
+      const s = get()
+      if (open && !PS_LEVELS.every((l) => s.missions[l])) return notify('ghLocked')
+      set({ gh: { ...s.gh, open, result: open ? s.gh.result : null } })
+    },
+    setGh: (patch) => {
+      const s = get()
+      if (s.gh.running) return
+      set({ gh: { ...s.gh, settings: { ...s.gh.settings, ...patch }, day: 0, height: GH_START, problems: [], result: null } })
+    },
+    growGh: () => {
+      const s = get()
+      if (s.gh.running) return
+      click(0.6)
+      set({ gh: { ...s.gh, running: true, day: 0, height: GH_START, problems: [], result: null } })
+      const day = ghDay(s.gh.settings)
+      let d = 0
+      const id = window.setInterval(() => {
+        d++
+        const now = get()
+        const height = Math.round((now.gh.height + day.grow) * 10) / 10
+        // problems show up after a couple of days
+        const problems = d >= 2 ? day.problems : []
+        set({ gh: { ...now.gh, day: d, height, problems } })
+        plop(d % 2 === 0)
+        if (d < GH_DAYS) return
+        window.clearInterval(id)
+        const win = height >= GH_TARGET && day.problems.length === 0
+        const run: GhRun = { id: ++runSeq, settings: { ...now.gh.settings }, height, problems: day.problems, win }
+        set({ gh: { ...get().gh, running: false, result: run, runs: [...get().gh.runs, run] } })
+        twinkle(win ? 3 : 1)
+        if (win && !get().greenDone) {
+          set({ greenDone: true, celebrateAt: Date.now() })
+          fanfare()
+        }
+      }, 650)
+    },
 
     tick: (dt) => {
       const s = get()

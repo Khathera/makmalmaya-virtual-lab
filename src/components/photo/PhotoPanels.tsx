@@ -201,6 +201,12 @@ export function PsHud() {
         <button onClick={() => s.openZoom(true)} className="h-11 rounded-full bg-[#1f8a5b] px-4 text-base font-bold text-white hover:bg-[#1a774e]">
           🔬 {t('ps.btn.zoom')}
         </button>
+        {PS_LEVELS.every((l) => s.missions[l]) && (
+          <button onClick={() => s.openGreenhouse(true)} className="h-11 rounded-full bg-[#ffb703] px-4 text-base font-bold text-ink">
+            5 🏡 {t('ps.gh.btn')}
+            {s.greenDone && ' ✓'}
+          </button>
+        )}
       </div>
     </div>
   )
@@ -298,8 +304,17 @@ export function PsBadge() {
         <p className="mt-3 rounded-2xl bg-paper p-3 text-sm font-semibold text-ink">
           {guess === ANSWER.colour ? t('ps.badge.guessRight') : t('ps.badge.guessWrong').replace('{g}', t(`ps.filter.${guess ?? 'red'}`))}
         </p>
-        <button onClick={close} className="mt-3 h-12 w-full rounded-full bg-[#ffb703] text-base font-bold text-ink">
-          🎉 {t('ra.badge.close')}
+        <button
+          onClick={() => {
+            close()
+            usePhoto.getState().openGreenhouse(true)
+          }}
+          className="mt-3 h-12 w-full rounded-full bg-[#1f8a5b] text-base font-bold text-white"
+        >
+          🏡 {t('ps.gh.next')}
+        </button>
+        <button onClick={close} className="mt-2 h-11 w-full rounded-full bg-paper text-sm font-bold text-ink">
+          {t('ra.badge.close')}
         </button>
       </div>
     </div>

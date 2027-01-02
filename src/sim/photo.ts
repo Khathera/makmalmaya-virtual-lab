@@ -99,3 +99,43 @@ export const CHOICES: Record<PsLevel, string[]> = {
   temp: ['peak', 'rise', 'fall'],
   colour: ['red', 'blue', 'green'],
 }
+
+/* ---------- Level 5: the greenhouse (a land plant in a pot, 7 days) ---------- */
+
+export type Co2Level = 'normal' | 'extra'
+export interface GhSettings {
+  /** sunlight through the shade cloth, % */
+  light: number
+  /** cups of water a day */
+  water: number
+  co2: Co2Level
+  /** °C */
+  temp: number
+}
+export const GH_DAYS = 7
+export const GH_START = 5
+/** the plant has to reach this height (cm) and stay healthy */
+export const GH_TARGET = 24
+
+export type GhProblem = 'dry' | 'rot' | 'scorch' | 'dark' | 'hot' | 'cold'
+
+/** what one day in the greenhouse does to the plant */
+export function ghDay(g: GhSettings) {
+  const L = 1 - Math.exp(-2.6 * (g.light / 100))
+  const C = g.co2 === 'extra' ? co2Term(3) : co2Term(1)
+  const T = tempTerm(g.temp)
+  const gross = T * Math.min(L, C)
+  // water: too little and the plant wilts, too much and the roots can't breathe (they rot)
+  const waterOk = [0.15, 0.8, 1, 0.9, 0.3][Math.round(Math.min(4, Math.max(0, g.water)))]
+  const problems: GhProblem[] = []
+  if (g.water <= 0) problems.push('dry')
+  if (g.water >= 4) problems.push('rot')
+  if (g.light >= 85 && g.temp >= 38) problems.push('scorch')
+  if (g.light <= 20 || gross <= 0.12) problems.push('dark')
+  else if (g.temp >= 40) problems.push('hot')
+  else if (g.temp <= 15) problems.push('cold')
+  const scorch = problems.includes('scorch') ? 0.5 : 1
+  // respiration uses some of the food every day; below the compensation point the plant can't grow
+  const grow = Math.max(0, 4.5 * (gross - 0.12)) * waterOk * scorch
+  return { grow, problems, gross }
+}
