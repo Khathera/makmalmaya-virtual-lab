@@ -342,3 +342,26 @@ export function twinkle(stars = 3) {
     /* no audio */
   }
 }
+
+/** One Geiger counter tick: a very short, sharp crack. */
+export function geiger() {
+  if (muted || !ctx || !noise) return
+  try {
+    const c = ctx
+    const t = c.currentTime
+    const src = c.createBufferSource()
+    src.buffer = noise
+    const bp = c.createBiquadFilter()
+    bp.type = 'bandpass'
+    bp.frequency.value = 3200
+    bp.Q.value = 0.8
+    const g = c.createGain()
+    g.gain.setValueAtTime(0.5, t)
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.012)
+    src.connect(bp).connect(g).connect(c.destination)
+    src.start(t)
+    src.stop(t + 0.02)
+  } catch {
+    /* no audio */
+  }
+}

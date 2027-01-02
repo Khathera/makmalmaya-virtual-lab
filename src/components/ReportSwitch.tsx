@@ -38,6 +38,9 @@ export default function ReportSwitch() {
       <NavLink to="/report/real-depth" className={cls}>
         {t('exp.real-depth.title')}
       </NavLink>
+      <NavLink to="/report/radioactivity" className={cls}>
+        {t('exp.radioactivity.title')}
+      </NavLink>
     </nav>
   )
 }

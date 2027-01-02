@@ -44,8 +44,8 @@ export const EXPERIMENTS: ExperimentCard[] = [
   { id: 'voltaic-cell', status: 'ready', subject: 'chemistry', form: 4, why: 'noLab' },
   { id: 'pendulum', status: 'ready', subject: 'physics', form: 4, why: 'noLab' },
   { id: 'real-depth', status: 'ready', subject: 'physics', form: 4, why: 'noLab' },
+  { id: 'radioactivity', status: 'ready', subject: 'physics', form: 5, why: 'dangerous' },
   { id: 'free-fall', status: 'soon', subject: 'physics', form: 4, why: 'noLab' },
-  { id: 'radioactivity', status: 'soon', subject: 'physics', form: 5, why: 'impossible' },
   { id: 'microorganisms', status: 'soon', subject: 'biology', form: 5, why: 'slow' },
 ]
 
