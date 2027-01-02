@@ -90,6 +90,12 @@ function useNoRaycast(ref: React.RefObject<THREE.Object3D | null>) {
 }
 
 /** A label that is always on screen; mounts a moment after the canvas (labels mounted with it can get lost). */
+/** an object's name: only shown when "Show labels" is on */
+function NameTag(props: { position: [number, number, number]; children: React.ReactNode }) {
+  const show = useCell((s) => s.showLabels)
+  return show ? <LateTag {...props} /> : null
+}
+
 function LateTag({ position, children }: { position: [number, number, number]; children: React.ReactNode }) {
   const [ready, setReady] = useState(false)
   useEffect(() => {
@@ -479,7 +485,7 @@ function Voltmeter() {
           <meshStandardMaterial color={l === 'red' ? '#d8343f' : '#1d1f26'} />
         </mesh>
       ))}
-      <LateTag position={[0, METER_TOP + 0.35, 0]}>{t('cl.part.meter')}</LateTag>
+      {<NameTag position={[0, METER_TOP + 0.35, 0]}>{t('cl.part.meter')}</NameTag>}
     </group>
   )
 }

@@ -47,6 +47,12 @@ function useNoRaycast(ref: React.RefObject<THREE.Object3D | null>) {
   })
 }
 
+/** an object's name: only shown when "Show labels" is on */
+function NameTag(props: { position: [number, number, number]; children: React.ReactNode }) {
+  const show = usePendulum((s) => s.showLabels)
+  return show ? <LateTag {...props} /> : null
+}
+
 function LateTag({ position, children }: { position: [number, number, number]; children: React.ReactNode }) {
   const [ready, setReady] = useState(false)
   useEffect(() => {
@@ -405,7 +411,7 @@ function LightGate() {
         )}
         <HitBox args={[0.12, 0.18, 0.26]} position={[0, 0.08, 0]} />
       </group>
-      {!on && <LateTag position={[P.gateRest.x, 0.25, P.gateRest.z]}>{t('pd.part.gate')}</LateTag>}
+      {!on && <NameTag position={[P.gateRest.x, 0.25, P.gateRest.z]}>{t('pd.part.gate')}</NameTag>}
       <HoverRing show={it.hover} x={pos[0]} z={pos[2]} r={0.14} label={on ? t('pd.hand.gateOff') : t('pd.hand.gateOn')} labelY={pos[1] + 0.35} />
     </group>
   )

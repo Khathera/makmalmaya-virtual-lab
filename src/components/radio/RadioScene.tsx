@@ -37,15 +37,15 @@ function HitBox({ args, position }: { args: [number, number, number]; position?:
   )
 }
 
-/** a name tag that appears a moment after the scene; `name` tags are left out on small phones, where they crowd */
+/** a tag that appears a moment after the scene; `name` tags only show when "Show labels" is on */
 function LateTag({ position, children, name = false }: { position: [number, number, number]; children: React.ReactNode; name?: boolean }) {
-  const { size } = useThree()
+  const showNames = useRadio((s) => s.showLabels)
   const [ready, setReady] = useState(false)
   useEffect(() => {
     const id = window.setTimeout(() => setReady(true), 300)
     return () => window.clearTimeout(id)
   }, [])
-  if (!ready || (name && size.width < 640)) return null
+  if (!ready || (name && !showNames)) return null
   return <Tag position={position}>{children}</Tag>
 }
 
@@ -378,7 +378,7 @@ function Tube() {
       </group>
       <Cable from={[x + 0.106, BEAM_Y, 0]} />
       <LateTag position={[x + 0.05, BEAM_Y + 0.035, 0]}>
-        {t('ra.part.tube')} · 📏 {dist} cm
+        📏 {dist} cm
       </LateTag>
       <HoverRing show={it.hover && !drag} x={x + 0.05} z={0} r={0.05} label={t('ra.hand.dragTube')} labelY={0.17} />
     </group>

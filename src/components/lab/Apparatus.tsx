@@ -26,7 +26,7 @@ function Glass() {
 export function Tag({ position, children }: { position: [number, number, number]; children: React.ReactNode }) {
   return (
     <Html position={position} center zIndexRange={[10, 0]} style={{ pointerEvents: 'none' }}>
-      <div className="rounded-full bg-white/90 px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap text-ink shadow ring-1 ring-line">
+      <div className="rounded-full bg-white/85 px-2 text-xs leading-5 font-semibold whitespace-nowrap text-ink shadow-sm">
         {children}
       </div>
     </Html>
