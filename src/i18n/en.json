@@ -1996,7 +1996,7 @@
   "rd.hand.dragPin": "Drag up or down to move the pin",
   "rd.hand.holdPour": "Press and hold to pour",
   "rd.top.pin": "drag up / down: move the pin",
-  "rd.top.head": "drag sideways: move your head",
+  "rd.top.head": "it must stay on the dot in the middle of the coin",
   "rd.top.back": "Back",
   "rd.top.read": "Read the ruler",
   "rd.read.title": "Read the ruler",
@@ -2015,5 +2015,5 @@
   "rd.fish.warmWhy": "Why does a fish under water trick your eyes? Let's find out in the lab!",
   "rd.fish.startLab": "Start the lab",
   "rd.ika.tryFish": "Hi, I'm Ika! 🐠 First, can you catch a fish? Press 🎣",
-  "rd.ika.align": "Drag up/down until the dotted line touches the coin. Then drag sideways: if it stays on the coin, read the ruler! 📏"
+  "rd.ika.align": "Watch the dotted line. Drag up/down until it stops sliding and stays on the dot in the middle of the coin. Then read the ruler! 📏"
 }

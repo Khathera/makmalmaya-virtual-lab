@@ -1996,7 +1996,7 @@
   "rd.hand.dragPin": "Seret ke atas atau ke bawah untuk menggerakkan pin",
   "rd.hand.holdPour": "Tekan dan tahan untuk menuang",
   "rd.top.pin": "seret atas / bawah: gerakkan pin",
-  "rd.top.head": "seret ke sisi: gerakkan kepala",
+  "rd.top.head": "ia mesti kekal pada titik di tengah syiling",
   "rd.top.back": "Kembali",
   "rd.top.read": "Baca pembaris",
   "rd.read.title": "Baca pembaris",
@@ -2015,5 +2015,5 @@
   "rd.fish.warmWhy": "Kenapa ikan dalam air menipu mata kita? Jom ketahui dalam makmal!",
   "rd.fish.startLab": "Mulakan makmal",
   "rd.ika.tryFish": "Hai, saya Ika! 🐠 Mula-mula, bolehkah anda tangkap ikan? Tekan 🎣",
-  "rd.ika.align": "Seret atas/bawah sehingga garis putus-putus menyentuh syiling. Kemudian seret ke sisi: jika ia kekal pada syiling, baca pembaris! 📏"
+  "rd.ika.align": "Perhatikan garis putus-putus. Seret atas/bawah sehingga ia berhenti menggelongsor dan kekal pada titik di tengah syiling. Kemudian baca pembaris! 📏"
 }

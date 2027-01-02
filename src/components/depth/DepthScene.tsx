@@ -57,6 +57,8 @@ const hands = {
   /** head offset sideways while looking down (m), and where the drag wants it */
   head: 0,
   headTarget: 0,
+  /** when the student last moved their head by hand: until then (and 2.5 s after) the head rocks by itself */
+  manualAt: -1e9,
   /** 1 while the jug is pouring, -1 while the tap drains, 0 otherwise */
   flow: 0 as -1 | 0 | 1,
 }
@@ -179,7 +181,7 @@ function TopDrag() {
     const el = gl.domElement
     let start: { x: number; y: number; head: number; pin: number; axis: 'x' | 'y' | null } | null = null
     const down = (e: PointerEvent) => {
-      start = { x: e.clientX, y: e.clientY, head: hands.headTarget, pin: useDepth.getState().pin, axis: null }
+      start = { x: e.clientX, y: e.clientY, head: hands.head, pin: useDepth.getState().pin, axis: null }
       el.setPointerCapture?.(e.pointerId)
     }
     const move = (e: PointerEvent) => {
@@ -190,8 +192,10 @@ function TopDrag() {
         if (Math.hypot(dx, dy) < 6) return
         start.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'
       }
-      if (start.axis === 'x') hands.headTarget = THREE.MathUtils.clamp(start.head + dx * 0.00025, -0.035, 0.035)
-      else useDepth.getState().setPin(start.pin - dy * 0.03)
+      if (start.axis === 'x') {
+        hands.manualAt = performance.now()
+        hands.headTarget = THREE.MathUtils.clamp(start.head + dx * 0.00025, -0.035, 0.035)
+      } else useDepth.getState().setPin(start.pin - dy * 0.01)
     }
     const up = () => {
       start = null
@@ -409,6 +413,10 @@ function Treasure() {
         <meshStandardMaterial color="#f5c542" emissive="#f5c542" emissiveIntensity={0.3} metalness={0.7} roughness={0.25} />
       </mesh>
       {/* the coin we measure */}
+      <mesh position={[COIN_X, 0.0037, 0.045]} rotation={[-Math.PI / 2, 0, 0]} raycast={() => null}>
+        <circleGeometry args={[0.0028, 20]} />
+        <meshBasicMaterial color="#7a4a00" />
+      </mesh>
       <mesh ref={coin} position={[COIN_X, 0.002, 0.045]}>
         <cylinderGeometry args={[0.013, 0.013, 0.003, 28]} />
         <meshStandardMaterial color="#f2c14e" emissive="#f2c14e" emissiveIntensity={0.3} metalness={0.7} roughness={0.25} />
@@ -890,7 +898,7 @@ function Lights() {
 const TOP_X = -0.118
 const TOP_Y = 0.29
 /** how far (m) the pin seems to slide per m of head movement per cm it is off the image */
-const PARALLAX_GAIN = 0.6
+const PARALLAX_GAIN = 2
 const UP_TOP = new THREE.Vector3(1, 0, 0)
 const UP_Y = new THREE.Vector3(0, 1, 0)
 
@@ -927,10 +935,13 @@ function CameraRig({ controls }: { controls: React.RefObject<OrbitControlsImpl |
       c.update()
     }
   }, [view, controls, camera])
-  useFrame((_, dt) => {
+  useFrame(({ clock }, dt) => {
     if (view === 'top') {
       const k = 1 - Math.exp(-dt * 4)
-      hands.head += (hands.headTarget - hands.head) * Math.min(1, dt * 10)
+      // the head rocks gently by itself, unless the student is moving it
+      const auto = performance.now() - hands.manualAt > 2500
+      const want = auto ? 0.03 * Math.sin(clock.elapsedTime * 1.6) : hands.headTarget
+      hands.head += (want - hands.head) * Math.min(1, dt * (auto ? 4 : 10))
       camera.position.lerp(new THREE.Vector3(TOP_X, TOP_Y, COIN_Z + hands.head * 0.5), k)
       camera.up.lerp(UP_TOP, k).normalize()
       camera.lookAt(TOP_X, 0, COIN_Z + hands.head * 0.5)

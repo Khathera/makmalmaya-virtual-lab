@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useT } from '../../i18n/useLang'
-import { apparentDepth, CANDIDATE_N, DEPTHS_NEEDED, CANDIDATES, FISH_TO_WIN, LIQUIDS, MISSIONS, N, type Liquid } from '../../sim/depth'
+import { apparentDepth, CANDIDATE_N, DEPTHS_NEEDED, JAR_H, CANDIDATES, FISH_TO_WIN, LIQUIDS, MISSIONS, N, type Liquid } from '../../sim/depth'
 import { diagnoseDepth, type RdFit } from '../../sim/depthDiagnosis'
 import { plop } from '../../sim/sound'
 import { nFrom, settling, totalStars, unlocked, useDepth, type RdRun } from '../../store/depth'
@@ -552,8 +552,16 @@ export function TopBar() {
   const setView = useDepth((s) => s.setView)
   const openRead = useDepth((s) => s.openRead)
   const readOpen = useDepth((s) => s.readOpen)
+  const pin = useDepth((s) => s.pin)
   if (view !== 'top' || readOpen) return null
   return (
+    <>
+    {/* where the pin is: moves while you drag, no numbers (reading the ruler is the student's job) */}
+    <div className="pointer-events-none absolute top-1/2 left-4 z-20 h-56 w-3 -translate-y-1/2 rounded-full bg-white/70 shadow" aria-hidden>
+      <span className="absolute -left-1.5 text-xl transition-[bottom] duration-75" style={{ bottom: `calc(${(pin / JAR_H) * 100}% - 12px)` }}>
+        🚩
+      </span>
+    </div>
     <div className="pointer-events-auto absolute right-3 bottom-3 left-3 z-20 flex flex-col items-center gap-2">
       <p className="rounded-full bg-[#123a5e]/85 px-4 py-2 text-center text-sm font-semibold text-white">
         ↕ {t('rd.top.pin')} &nbsp;·&nbsp; ↔ {t('rd.top.head')}
@@ -567,6 +575,7 @@ export function TopBar() {
         </button>
       </div>
     </div>
+    </>
   )
 }
 
