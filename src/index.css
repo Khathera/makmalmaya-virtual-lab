@@ -92,3 +92,26 @@ html.motion-off *::after {
 @media (prefers-reduced-motion: reduce) {
   .stamp-in { animation: none; }
 }
+
+/* MakmalMaya game feel: Ika the fish, star bursts, pop-in bubbles */
+@keyframes ika-bob {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-6px) rotate(3deg); }
+}
+.ika-bob { animation: ika-bob 2.4s ease-in-out infinite; }
+@keyframes ika-pop {
+  0% { transform: scale(0.85); opacity: 0; }
+  60% { transform: scale(1.04); opacity: 1; }
+  100% { transform: scale(1); }
+}
+.ika-pop { animation: ika-pop 0.35s ease-out both; transform-origin: bottom right; }
+@keyframes star-burst {
+  0% { transform: scale(0.3); opacity: 0; }
+  25% { transform: scale(1.15); opacity: 1; }
+  80% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(1.05) translateY(-14px); opacity: 0; }
+}
+.star-burst { animation: star-burst 1.6s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .ika-bob, .ika-pop, .star-burst { animation: none; }
+}

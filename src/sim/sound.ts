@@ -233,3 +233,112 @@ export function beep(freq = 1400) {
     /* no audio */
   }
 }
+
+/** Water being poured (a soft gurgle for a moment). */
+export function pour(ms = 900) {
+  if (muted || !ctx || !noise) return
+  try {
+    const c = ctx
+    const t = c.currentTime
+    const src = c.createBufferSource()
+    src.buffer = noise
+    src.loop = true
+    const lp = c.createBiquadFilter()
+    lp.type = 'bandpass'
+    lp.frequency.value = 900
+    lp.Q.value = 0.8
+    const g = c.createGain()
+    g.gain.setValueAtTime(0.0001, t)
+    g.gain.exponentialRampToValueAtTime(0.25, t + 0.08)
+    g.gain.setValueAtTime(0.25, t + ms / 1000 - 0.15)
+    g.gain.exponentialRampToValueAtTime(0.0001, t + ms / 1000)
+    // the gurgle: wobble the pitch
+    const lfo = c.createOscillator()
+    lfo.frequency.value = 9
+    const lg = c.createGain()
+    lg.gain.value = 350
+    lfo.connect(lg).connect(lp.frequency)
+    src.connect(lp).connect(g).connect(c.destination)
+    src.start(t)
+    lfo.start(t)
+    src.stop(t + ms / 1000 + 0.05)
+    lfo.stop(t + ms / 1000 + 0.05)
+  } catch {
+    /* no audio */
+  }
+}
+
+/** A drop into water: plop, or a big splash. */
+export function plop(big = false) {
+  if (muted || !ctx) return
+  try {
+    const c = ctx
+    const t = c.currentTime
+    const o = c.createOscillator()
+    o.type = 'sine'
+    o.frequency.setValueAtTime(big ? 500 : 900, t)
+    o.frequency.exponentialRampToValueAtTime(big ? 90 : 220, t + 0.18)
+    const g = c.createGain()
+    g.gain.setValueAtTime(0.0001, t)
+    g.gain.exponentialRampToValueAtTime(big ? 0.3 : 0.18, t + 0.01)
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.25)
+    o.connect(g).connect(c.destination)
+    o.start(t)
+    o.stop(t + 0.3)
+    if (big && noise) {
+      const h = startHiss('hiss', 1.2)
+      window.setTimeout(() => h.stop(), 350)
+    }
+  } catch {
+    /* no audio */
+  }
+}
+
+/** A short happy fanfare (a level done). */
+export function fanfare() {
+  if (muted || !ctx) return
+  try {
+    const c = ctx
+    const t = c.currentTime
+    const notes = [523, 659, 784, 1047]
+    notes.forEach((f, i) => {
+      const o = c.createOscillator()
+      o.type = 'triangle'
+      o.frequency.value = f
+      const g = c.createGain()
+      const at = t + i * 0.11
+      g.gain.setValueAtTime(0.0001, at)
+      g.gain.exponentialRampToValueAtTime(0.2, at + 0.02)
+      g.gain.exponentialRampToValueAtTime(0.0001, at + (i === notes.length - 1 ? 0.7 : 0.25))
+      o.connect(g).connect(c.destination)
+      o.start(at)
+      o.stop(at + 0.75)
+    })
+  } catch {
+    /* no audio */
+  }
+}
+
+/** A soft twinkle (stars for a good reading). */
+export function twinkle(stars = 3) {
+  if (muted || !ctx) return
+  try {
+    const c = ctx
+    const t = c.currentTime
+    for (let i = 0; i < stars; i++) {
+      const o = c.createOscillator()
+      o.type = 'sine'
+      o.frequency.value = 1200 + i * 300
+      const g = c.createGain()
+      const at = t + i * 0.09
+      g.gain.setValueAtTime(0.0001, at)
+      g.gain.exponentialRampToValueAtTime(0.12, at + 0.01)
+      g.gain.exponentialRampToValueAtTime(0.0001, at + 0.22)
+      o.connect(g).connect(c.destination)
+      o.start(at)
+      o.stop(at + 0.25)
+    }
+  } catch {
+    /* no audio */
+  }
+}

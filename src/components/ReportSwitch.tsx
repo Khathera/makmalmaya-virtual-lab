@@ -35,6 +35,9 @@ export default function ReportSwitch() {
       <NavLink to="/report/pendulum" className={cls}>
         {t('exp.pendulum.title')}
       </NavLink>
+      <NavLink to="/report/real-depth" className={cls}>
+        {t('exp.real-depth.title')}
+      </NavLink>
     </nav>
   )
 }
