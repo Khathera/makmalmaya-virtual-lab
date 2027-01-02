@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useT } from '../../i18n/useLang'
-import { apparentDepth, CANDIDATE_N, CANDIDATES, FISH_TO_WIN, LIQUIDS, MISSIONS, N, PARALLAX_TOL, type Liquid } from '../../sim/depth'
+import { apparentDepth, CANDIDATE_N, DEPTHS_NEEDED, CANDIDATES, FISH_TO_WIN, LIQUIDS, MISSIONS, N, type Liquid } from '../../sim/depth'
 import { diagnoseDepth, type RdFit } from '../../sim/depthDiagnosis'
 import { plop } from '../../sim/sound'
-import { imageHeight, nFrom, settling, totalStars, unlocked, useDepth, type RdRun } from '../../store/depth'
+import { nFrom, settling, totalStars, unlocked, useDepth, type RdRun } from '../../store/depth'
 import Icon from '../Icon'
 import StepGuide from '../StepGuide'
 
@@ -255,10 +255,10 @@ export function DepthGuide() {
   const waterDepths = new Set(s.runs.filter((r) => r.liquid === 'water').map((r) => r.H)).size
   const steps = [
     { key: 'pour', icon: '💧', text: t('g.rd.pour'), done: s.depth > 0 || s.runs.length > 0 },
-    { key: 'look', icon: '👁️', text: t('g.rd.look'), done: s.eyeOpen || s.runs.length > 0 },
+    { key: 'look', icon: '👁️', text: t('g.rd.look'), done: s.view === 'top' || s.runs.length > 0 },
     { key: 'pin', icon: '🚩', text: t('g.rd.pin'), done: s.runs.length > 0 },
     { key: 'record', icon: '⭐', text: t('g.rd.record'), done: s.runs.length > 0 },
-    { key: 'more', icon: '🔁', text: `${t('g.rd.more')} (${Math.min(5, waterDepths)}/5)`, done: waterDepths >= 5 },
+    { key: 'more', icon: '🔁', text: `${t('g.rd.more')} (${Math.min(DEPTHS_NEEDED, waterDepths)}/${DEPTHS_NEEDED})`, done: waterDepths >= DEPTHS_NEEDED },
     { key: 'graph', icon: '📈', text: t('g.rd.graph'), done: s.missions.n },
     { key: 'liquid', icon: '🫒', text: t('g.rd.liquid'), done: s.missions.liquid },
     { key: 'mystery', icon: '🕵️', text: t('g.rd.mystery'), done: s.missions.mystery },
@@ -329,11 +329,13 @@ export function RealLife() {
    ===================================================================== */
 
 function nextTip(s: ReturnType<typeof useDepth.getState>) {
+  if (!s.fishWarm) return 'tryFish'
+  if (s.view === 'top') return 'align'
   if (s.depth <= 0) return 'pour'
   if (settling(s)) return 'wait'
   if (s.runs.length === 0) return 'look'
   const water = new Set(s.runs.filter((r) => r.liquid === 'water').map((r) => r.H)).size
-  if (water < 5) return 'more'
+  if (water < DEPTHS_NEEDED) return 'more'
   if (!s.missions.n) return 'graph'
   if (!s.missions.liquid) return 'oil'
   if (!s.missions.mystery) return nFrom(s.runs, 'mystery') ? 'guess' : 'mystery'
@@ -459,9 +461,9 @@ export function Confetti() {
 export function DepthHud() {
   const t = useT()
   const s = useDepth()
-  const round = 'grid h-10 w-10 sm:h-11 sm:w-11 place-items-center rounded-full bg-[#eaf7ff] text-xl font-bold text-ink hover:bg-[#d6efff]'
   const canGuess = s.liquid === 'mystery' && !s.missions.mystery && !!nFrom(s.runs, 'mystery')
-  const fishReady = s.missions.mystery || s.missions.fish
+  const fishReady = !s.fishWarm || s.missions.mystery || s.missions.fish
+  if (s.view === 'top') return null
   return (
     <div className="pointer-events-auto absolute right-3 bottom-3 left-3 z-20 flex flex-col items-start gap-2 md:right-auto md:max-w-[calc(100%-7rem)]">
       {canGuess && <MysteryGuess />}
@@ -487,19 +489,8 @@ export function DepthHud() {
         })}
         <span className="px-1.5 text-base font-bold text-ink tabular-nums">⭐ {totalStars(s.runs)}</span>
         </div>
-        <span className="h-7 w-px bg-line max-sm:hidden" aria-hidden />
+        <span className="h-7 w-px bg-line" aria-hidden />
         <div className="flex items-center gap-1.5">
-        <button onClick={() => s.changeDepth(-1)} className={round} aria-label={t('rd.btn.less')}>
-          −
-        </button>
-        <span className="min-w-[3.6rem] text-center text-lg font-bold text-ink tabular-nums">{s.depth} cm</span>
-        <button onClick={() => s.changeDepth(1)} className={round} aria-label={t('rd.btn.more')}>
-          +
-        </button>
-        <button onClick={() => s.openEye(true)} className="h-11 rounded-full bg-[#1f8a5b] px-5 text-base font-bold text-white hover:bg-[#1a774e]">
-          👁️ <span className="sm:hidden">{t('rd.btn.lookShort')}</span>
-          <span className="max-sm:hidden">{t('rd.btn.look')}</span>
-        </button>
         <button
           onClick={s.toggleRays}
           aria-pressed={s.rays}
@@ -510,7 +501,7 @@ export function DepthHud() {
           🔦
         </button>
         {fishReady && (
-          <button onClick={() => s.openFish(true)} className="ika-pop h-11 rounded-full bg-[#fb8500] px-4 text-base font-bold text-white">
+          <button onClick={() => s.openFish(true)} className={`ika-pop h-11 rounded-full bg-[#fb8500] px-4 text-base font-bold text-white ${s.fishWarm ? '' : 'animate-pulse'}`}>
             🎣 {t('rd.btn.fish')}
           </button>
         )}
@@ -551,125 +542,139 @@ export function MysteryGuess() {
    Eye view: look down into the tank and line the flag pin up with the treasure
    ===================================================================== */
 
-export function EyePanel() {
+/* =====================================================================
+   Looking down: the helper bar, and reading the pin on the ruler yourself
+   ===================================================================== */
+
+export function TopBar() {
+  const t = useT()
+  const view = useDepth((s) => s.view)
+  const setView = useDepth((s) => s.setView)
+  const openRead = useDepth((s) => s.openRead)
+  const readOpen = useDepth((s) => s.readOpen)
+  if (view !== 'top' || readOpen) return null
+  return (
+    <div className="pointer-events-auto absolute right-3 bottom-3 left-3 z-20 flex flex-col items-center gap-2">
+      <p className="rounded-full bg-[#123a5e]/85 px-4 py-2 text-center text-sm font-semibold text-white">
+        ↕ {t('rd.top.pin')} &nbsp;·&nbsp; ↔ {t('rd.top.head')}
+      </p>
+      <div className="flex gap-2">
+        <button onClick={() => setView('overview')} className="h-12 rounded-full bg-white px-5 text-base font-bold text-ink shadow-lg">
+          ↩ {t('rd.top.back')}
+        </button>
+        <button onClick={() => openRead(true)} className="h-12 rounded-full bg-[#ffb703] px-6 text-base font-bold text-ink shadow-lg">
+          📏 {t('rd.top.read')}
+        </button>
+      </div>
+    </div>
+  )
+}
+
+/** A close-up of the ruler next to the pin: the student reads it and types the number. */
+export function ReadCard() {
   const t = useT()
   const s = useDepth()
-  const [side, setSide] = useState(false)
-  const [tick, setTick] = useState(0)
+  const [val, setVal] = useState('')
+  const [tries, setTries] = useState(0)
+  const [done, setDone] = useState<RdRun | null>(null)
   useEffect(() => {
-    if (!s.eyeOpen) return
-    let raf = 0
-    const loop = () => {
-      setTick((n) => n + 1)
-      raf = requestAnimationFrame(loop)
+    if (!s.readOpen) {
+      setVal('')
+      setTries(0)
+      setDone(null)
     }
-    raf = requestAnimationFrame(loop)
-    return () => cancelAnimationFrame(raf)
-  }, [s.eyeOpen])
-  if (!s.eyeOpen) return null
-  const e = Math.sin(tick / 30)
-  const img = imageHeight(s)
-  const diff = s.pin - img
-  const aligned = Math.abs(diff) <= PARALLAX_TOL && s.depth > 0
-  const perfect = Math.abs(diff) <= 0.1 && s.depth > 0
-  const wobble = settling(s) ? Math.sin(tick / 3) * 6 : 0
-  const cx = 160
-  const imgX = cx + wobble
-  const pinX = Math.min(248, Math.max(72, cx + e * diff * 14))
-  const btn = 'grid h-12 min-w-12 place-items-center rounded-full bg-[#eaf7ff] px-3 text-lg font-bold text-ink hover:bg-[#d6efff]'
-  const h = Math.round((s.depth - s.pin) * 10) / 10
-  const valid = h > 0 && h <= s.depth
-  const ripple = (tick % 90) / 90
+  }, [s.readOpen])
+  if (!s.readOpen) return null
+  const pin = done ? null : s.pin
+  // the ruler window: 5 cm around the pin
+  const from = Math.max(0, Math.floor((pin ?? 0) - 2))
+  const to = from + 5
+  const Y = (cm: number) => 200 - ((cm - from) / (to - from)) * 180
+  const check = () => {
+    const v = Number(val.replace(',', '.'))
+    if (!val || Number.isNaN(v)) return
+    const before = useDepth.getState().runs.length
+    if (s.record(v)) {
+      setDone(useDepth.getState().runs[before] ?? null)
+    } else setTries((n) => n + 1)
+  }
+  const close = () => {
+    s.openRead(false)
+    if (done) s.setView('overview')
+  }
   return (
-    <div className="absolute inset-0 z-40 grid place-items-center bg-[#0b3c66]/40 p-3" role="dialog" aria-modal="true" aria-label={t('rd.eye.title')}>
-      <div className="relative max-h-full w-full max-w-lg overflow-y-auto rounded-[2rem] bg-white p-4 shadow-2xl ring-4 ring-[#5fb8ef]/50 sm:p-5">
-        <button onClick={() => s.openEye(false)} aria-label={t('lab.restart.no')} className="absolute top-3 right-3 grid h-10 w-10 place-items-center rounded-full bg-[#eaf7ff] text-ink hover:bg-[#d6efff]">
+    <div className="absolute inset-0 z-40 grid place-items-center bg-[#0b3c66]/40 p-3" role="dialog" aria-modal="true" aria-label={t('rd.read.title')}>
+      <div className="relative max-h-full w-full max-w-sm overflow-y-auto rounded-[2rem] bg-white p-5 shadow-2xl">
+        <button onClick={close} aria-label={t('lab.restart.no')} className="absolute top-3 right-3 grid h-10 w-10 place-items-center rounded-full bg-[#eaf7ff] text-ink">
           <Icon name="close" className="h-4 w-4" />
         </button>
-        <h3 className="pr-12 text-xl font-bold text-ink">{t('rd.eye.title')}</h3>
-        {s.depth <= 0 ? (
-          <p className="mt-3 rounded-2xl bg-[#eaf7ff] p-3 text-sm font-semibold text-ink">{t('rd.n.pourFirst')}</p>
+        {!done ? (
+          <>
+            <h3 className="pr-12 text-xl font-bold text-ink">📏 {t('rd.read.title')}</h3>
+            <p className="mt-1 text-sm text-ink-soft">{t('rd.read.help')}</p>
+            <svg viewBox="0 0 220 215" className="mx-auto mt-3 w-56">
+              <rect x="70" y="10" width="70" height="200" rx="6" fill="#ffe9a8" stroke="#e0c06a" />
+              {Array.from({ length: (to - from) * 10 + 1 }, (_, i) => {
+                const cm = from + i / 10
+                const big = i % 10 === 0
+                const mid = i % 5 === 0
+                return (
+                  <g key={i}>
+                    <line x1="70" x2={big ? 104 : mid ? 94 : 86} y1={Y(cm)} y2={Y(cm)} stroke="#1f2547" strokeWidth={big ? 2.2 : 1} />
+                    {big && (
+                      <text x="110" y={Y(cm) + 6} fontSize="17" fontWeight="800" fill="#1f2547">
+                        {cm}
+                      </text>
+                    )}
+                  </g>
+                )
+              })}
+              {/* the pin, level with the ruler */}
+              <line x1="4" x2="82" y1={Y(s.pin)} y2={Y(s.pin)} stroke="#e63946" strokeWidth="3" />
+              <circle cx="82" cy={Y(s.pin)} r="4" fill="#e63946" />
+              <path d={`M8 ${Y(s.pin) - 3} l0 -16 l16 6 l-16 6`} fill="#e63946" />
+            </svg>
+            <p className="mt-1 text-center text-xs text-ink-soft">{t('rd.read.mm')}</p>
+            <div className="mt-3 flex items-center gap-2">
+              <input
+                inputMode="decimal"
+                value={val}
+                onChange={(e) => setVal(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && check()}
+                placeholder={t('rd.read.placeholder')}
+                aria-label={t('rd.read.title')}
+                className="h-12 min-w-0 flex-1 rounded-2xl bg-[#eaf7ff] px-4 text-lg font-bold text-ink outline-none focus:ring-2 focus:ring-[#5fb8ef]"
+              />
+              <span className="font-bold text-ink">cm</span>
+              <button onClick={check} className="h-12 rounded-full bg-[#1f8a5b] px-5 text-base font-bold text-white">
+                ✔ {t('rd.read.check')}
+              </button>
+            </div>
+            {tries > 0 && (
+              <p className="ika-pop mt-2 rounded-2xl bg-[#fff0f0] p-2.5 text-sm font-semibold text-ink">
+                {tries >= 2 ? t('rd.read.hint').replace('{a}', String(Math.floor(s.pin))).replace('{b}', String(Math.floor(s.pin) + 1)) : t('rd.read.again')}
+              </p>
+            )}
+          </>
         ) : (
           <>
-            <svg viewBox="0 0 320 222" className="mt-3 w-full rounded-3xl">
-              <defs>
-                <radialGradient id="rdWater" cx="50%" cy="45%" r="60%">
-                  <stop offset="0%" stopColor="#bdeaff" />
-                  <stop offset="70%" stopColor="#5fb8ef" />
-                  <stop offset="100%" stopColor="#2a7fc2" />
-                </radialGradient>
-                <radialGradient id="rdGold" cx="40%" cy="35%" r="70%">
-                  <stop offset="0%" stopColor="#fff3b0" />
-                  <stop offset="60%" stopColor="#f2c14e" />
-                  <stop offset="100%" stopColor="#b8860b" />
-                </radialGradient>
-              </defs>
-              <rect width="320" height="222" rx="24" fill="#123a5e" />
-              <circle cx="160" cy="100" r="90" fill="url(#rdWater)" stroke="#2a5d9f" strokeWidth="5" />
-              {[0, 0.33, 0.66].map((o) => {
-                const k = (ripple + o) % 1
-                return <circle key={o} cx="160" cy="100" r={20 + k * 70} fill="none" stroke="#ffffff" strokeOpacity={0.35 * (1 - k)} strokeWidth="2" />
-              })}
-              {/* the treasure coin's image */}
-              <ellipse cx={imgX} cy="128" rx="26" ry="11" fill="url(#rdGold)" stroke="#a9762a" strokeWidth="2" />
-              <text x={imgX} y="132" fontSize="11" textAnchor="middle" fontWeight="800" fill="#8a5a00">
-                ★
-              </text>
-              <line x1={imgX} x2={imgX} y1="100" y2="117" stroke="#fff3b0" strokeWidth="2" strokeDasharray="3 3" />
-              {/* the flag pin */}
-              <line x1={pinX} x2={pinX} y1="20" y2="98" stroke="#e7ecf3" strokeWidth="3.5" />
-              <path d={`M${pinX} 18 l18 7 l-18 7 z`} fill="#e63946" />
-              <circle cx={pinX} cy="98" r="3.5" fill="#e63946" />
-              <rect x="40" y="196" width="240" height="22" rx="11" fill={perfect ? '#2fbf71' : aligned ? '#34c38f' : '#ff6b6b'} />
-              <text x="160" y="211" fontSize="12.5" textAnchor="middle" fontWeight="800" fill="#fff">
-                {perfect ? t('rd.eye.perfect') : aligned ? t('rd.eye.aligned') : diff > 0 ? t('rd.eye.lower') : t('rd.eye.higher')}
-              </text>
-            </svg>
-            <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
-              <span className="text-base font-bold text-ink">🚩 {t('rd.eye.pin')}</span>
-              <button onClick={() => s.movePin(0.5)} className={btn} aria-label={t('rd.hand.pinUp')}>
-                ▲
-              </button>
-              <button onClick={() => s.movePin(-0.5)} className={btn} aria-label={t('rd.hand.pinDown')}>
-                ▼
-              </button>
-              <button onClick={() => s.movePin(0.1)} className={`${btn} text-sm`}>
-                ▲ 0.1
-              </button>
-              <button onClick={() => s.movePin(-0.1)} className={`${btn} text-sm`}>
-                ▼ 0.1
-              </button>
+            <h3 className="pr-12 text-xl font-bold text-ink">{'⭐'.repeat(done.stars)}</h3>
+            <div className="mt-3 space-y-2 rounded-3xl bg-[#eaf7ff] p-4 text-base text-ink">
+              <p>
+                {t('rd.read.H')} <b>H = {done.H.toFixed(1)} cm</b>
+              </p>
+              <p>
+                {t('rd.read.h')} <b>h = {done.H.toFixed(1)} − {(done.H - done.h).toFixed(1)} = {done.h.toFixed(1)} cm</b>
+              </p>
+              <p>
+                n = H ÷ h = <b>{done.n.toFixed(2)}</b>
+              </p>
             </div>
-            <div className="mt-3 grid grid-cols-3 gap-2 rounded-3xl bg-[#eaf7ff] p-3 text-center">
-              <div>
-                <p className="text-xs font-semibold text-[#2a5d9f]">{t('rd.eye.H')}</p>
-                <p className="text-2xl font-bold text-ink tabular-nums">{s.depth.toFixed(1)}</p>
-              </div>
-              <div>
-                <p className="text-xs font-semibold text-[#2a5d9f]">{t('rd.eye.h')}</p>
-                <p className="text-2xl font-bold text-ink tabular-nums">{valid ? h.toFixed(1) : '—'}</p>
-              </div>
-              <div>
-                <p className="text-xs font-semibold text-[#2a5d9f]">n = H / h</p>
-                <p className="text-2xl font-bold text-ink tabular-nums">{valid ? (s.depth / h).toFixed(2) : '—'}</p>
-              </div>
-            </div>
-            <button onClick={s.record} className="mt-3 min-h-12 w-full rounded-full bg-gradient-to-b from-[#ffcc4d] to-[#f4a300] px-4 text-base font-bold text-ink shadow">
-              ⭐ {t('cl.record')}
+            {done.issues.length > 0 && <p className="mt-2 rounded-2xl bg-[#fff0f0] p-2.5 text-sm font-semibold text-ink">{t(`err.${done.issues[0]}.title`)}</p>}
+            <button onClick={close} className="mt-3 h-12 w-full rounded-full bg-[#ffb703] text-base font-bold text-ink">
+              {t('rd.read.next')} ➜
             </button>
           </>
-        )}
-        {s.depth > 0 && (
-          <button
-            onClick={() => {
-              const v = !side
-              setSide(v)
-              s.setAngle(v ? 30 : 0)
-            }}
-            className="mt-2 w-full text-center text-xs font-semibold text-ink-soft underline"
-          >
-            {t(side ? 'rd.eye.down' : 'rd.eye.side')}
-          </button>
         )}
       </div>
     </div>
@@ -705,9 +710,12 @@ function FishShape({ x, y, colour, flip = false, opacity = 1 }: { x: number; y: 
 export function FishGame() {
   const t = useT()
   const open = useDepth((s) => s.fishOpen)
-  const setOpen = useDepth((s) => s.openFish)
+  const setOpenRaw = useDepth((s) => s.openFish)
   const caught = useDepth((s) => s.fishCaught)
   const hits = useDepth((s) => s.fishHits)
+  const warm = !useDepth((s) => s.fishWarm)
+  const warmDone = useDepth((s) => s.warmDone)
+  const setOpen = (o: boolean) => (!o && warm ? warmDone() : setOpenRaw(o))
   const [fish, setFish] = useState(newFish)
   const [shot, setShot] = useState<{ x: number; y: number; hit: boolean } | null>(null)
   const [spear, setSpear] = useState(0)
@@ -751,7 +759,7 @@ export function FishGame() {
       if (k < 1) raf.current = requestAnimationFrame(anim)
       else {
         plop(true)
-        if (hit) caught()
+        if (hit && !warm) caught()
       }
     }
     raf.current = requestAnimationFrame(anim)
@@ -773,9 +781,11 @@ export function FishGame() {
         </button>
         <div className="flex flex-wrap items-center gap-3 pr-12">
           <h3 className="text-xl font-bold text-ink">🎣 {t('rd.fish.title')}</h3>
+{!warm && (
           <span className="rounded-full bg-[#fff4cf] px-3 py-1 text-sm font-bold text-ink ring-2 ring-[#f0d27a]">
             🐟 {Math.min(hits, FISH_TO_WIN)} / {FISH_TO_WIN}
           </span>
+          )}
         </div>
         <svg viewBox={`0 0 ${FW} ${FH}`} className="mt-3 w-full cursor-crosshair rounded-3xl" onClick={throwAt}>
           <defs>
@@ -809,7 +819,7 @@ export function FishGame() {
           <rect x={HAND.x - 14} y={HAND.y + 26} width="8" height="24" rx="3" fill="#1f2547" />
           {/* the fish as the hunter sees it */}
           <FishShape x={looks.x} y={looks.y} colour={fish.colour} opacity={done ? 0.3 : 1} />
-          {done && (
+          {done && !warm && (
             <g>
               <FishShape x={real.x} y={real.y} colour={shot?.hit ? '#2fbf71' : fish.colour} />
               <line x1={HAND.x} y1={HAND.y} x2={entry.x} y2={entry.y} stroke="#ffe066" strokeWidth="2.5" />
@@ -832,10 +842,19 @@ export function FishGame() {
         </svg>
         {done && (
           <div className={`ika-pop mt-3 rounded-3xl p-3 text-sm ring-2 ${shot?.hit ? 'bg-[#e6f9ef] ring-[#2fbf71]' : 'bg-[#fff0f0] ring-[#ff9b9b]'}`}>
-            <p className="text-base font-bold text-ink">{shot?.hit ? (won ? t('rd.fish.won') : t('rd.fish.hit')) : t('rd.fish.miss')}</p>
-            <p className="mt-1 text-ink">{t('rd.fish.why')}</p>
+            <p className="text-base font-bold text-ink">
+              {warm ? (shot?.hit ? t('rd.fish.warmHit') : t('rd.fish.warmMiss')) : shot?.hit ? (won ? t('rd.fish.won') : t('rd.fish.hit')) : t('rd.fish.miss')}
+            </p>
+            <p className="mt-1 text-ink">{warm ? t('rd.fish.warmWhy') : t('rd.fish.why')}</p>
           </div>
         )}
+        {warm ? (
+          done && (
+            <button onClick={warmDone} className="mt-3 min-h-12 rounded-full bg-gradient-to-b from-[#34c38f] to-[#1f8a5b] px-6 font-bold text-white shadow">
+              🔍 {t('rd.fish.startLab')}
+            </button>
+          )
+        ) : (
         <div className="mt-3 flex flex-wrap gap-2">
           {done && !shot?.hit && (
             <button onClick={() => again(true)} className="min-h-12 rounded-full bg-gradient-to-b from-[#34c38f] to-[#1f8a5b] px-5 font-bold text-white shadow">
@@ -846,6 +865,7 @@ export function FishGame() {
             🐟 {t('rd.fish.again')}
           </button>
         </div>
+        )}
       </div>
     </div>
   )

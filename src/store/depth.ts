@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { chime, click, fanfare, plop, pour, setMuted, twinkle } from '../sim/sound'
-import {
+import { DEPTHS_NEEDED,
   apparentDepth,
   CANDIDATE_N,
   DEPTH_MAX,
@@ -20,7 +20,7 @@ import {
   type MissionId,
 } from '../sim/depth'
 
-export type RdView = 'overview' | 'close' | 'free'
+export type RdView = 'overview' | 'close' | 'free' | 'top'
 
 /**
  * Mistakes the Error Engine catches in this lab.
@@ -50,6 +50,7 @@ export interface RdRun {
 }
 
 let seq = 0
+const randomPin = () => Math.round((11 + Math.random() * 8) * 10) / 10
 let runSeq = 0
 const mk = (type: RdAlertType, good?: boolean): RdAlert => ({ id: ++seq, type, good })
 
@@ -62,11 +63,15 @@ const freshRun = () => ({
   /** depth of liquid in the jar (cm) */
   depth: 0,
   pouredAt: 0,
-  /** search pin height above the bottom of the jar (cm) */
-  pin: 14,
+  /** search pin height above the bottom of the jar (cm): starts somewhere new every time */
+  pin: randomPin(),
   angle: 0 as Angle,
   rays: false,
   eyeOpen: false,
+  /** the ruler-reading card */
+  readOpen: false,
+  /** the first "try to catch a fish" round has been played */
+  fishWarm: false,
   fishOpen: false,
   fishHits: 0,
   /** for the star burst and the confetti */
@@ -99,13 +104,19 @@ interface RdState extends Fresh {
   setLiquid: (l: Liquid) => void
   changeDepth: (dir: 1 | -1) => void
   movePin: (dcm: number) => void
+  setPin: (cm: number) => void
+  /** pour in (1) or drain out (-1) one step, quietly: the jug / tap plays its own sound */
+  pourStep: (dir: 1 | -1) => boolean
+  openRead: (open: boolean) => void
+  warmDone: () => void
   setAngle: (a: Angle) => void
   toggleRays: () => void
   openEye: (open: boolean) => void
   openFish: (open: boolean) => void
   fishCaught: () => void
   guessMystery: (c: Candidate) => void
-  record: () => void
+  /** reading = where the student read the pin on the ruler (cm); true if it was accepted */
+  record: (reading?: number) => boolean
   /** test helper: put the pin exactly on the image (plus an error in cm) */
   testAlign: (err?: number) => void
   dismissAlert: (id: number) => void
@@ -122,10 +133,10 @@ export const unlocked = (s: Pick<Fresh, 'missions'>, l: Liquid) => (l === 'water
 export const totalStars = (runs: RdRun[]) => runs.reduce((a, r) => a + r.stars, 0)
 export const settling = (s: Pick<Fresh, 'pouredAt'>) => Date.now() - s.pouredAt < SETTLE_MS
 
-/** n from the student's good runs with one liquid (3 or more depths) */
+/** n from the student's good runs with one liquid (DEPTHS_NEEDED or more depths) */
 export function nFrom(runs: RdRun[], liquid: Liquid) {
   const good = runs.filter((r) => r.liquid === liquid && goodRun(r))
-  if (new Set(good.map((r) => r.H)).size < 3) return null
+  if (new Set(good.map((r) => r.H)).size < DEPTHS_NEEDED) return null
   return fitN(good.map((r) => ({ H: r.H, h: r.h })))
 }
 
@@ -188,6 +199,31 @@ export const useDepth = create<RdState>((set, get) => {
       notify(dir > 0 ? 'poured' : 'removed', String(depth))
     },
 
+    setPin: (cm) => {
+      const pin = Math.round(Math.min(JAR_H, Math.max(0, cm)) * 10) / 10
+      if (pin !== get().pin) set({ pin })
+    },
+
+    pourStep: (dir) => {
+      const s = get()
+      const depth = Math.min(DEPTH_MAX, Math.max(DEPTH_MIN, s.depth + dir * DEPTH_STEP))
+      if (depth === s.depth) {
+        notify(dir > 0 ? 'full' : 'empty')
+        return false
+      }
+      set({ depth, pouredAt: Date.now() })
+      notify(dir > 0 ? 'poured' : 'removed', String(depth))
+      return true
+    },
+
+    openRead: (readOpen) => {
+      const s = get()
+      if (readOpen && s.depth <= 0) return notify('pourFirst')
+      if (readOpen && s.pin >= s.depth) return notify('pinInLiquid')
+      set({ readOpen })
+    },
+    warmDone: () => set({ fishWarm: true, fishOpen: false }),
+
     movePin: (d) => {
       const s = get()
       const pin = Math.round(Math.min(JAR_H, Math.max(0, s.pin + d)) * 10) / 10
@@ -216,11 +252,12 @@ export const useDepth = create<RdState>((set, get) => {
       notify('wrongGuess')
     },
 
-    record: () => {
+    record: (reading) => {
       const s = get()
-      if (s.depth <= 0) return notify('pourFirst')
+      if (s.depth <= 0) return (notify('pourFirst'), false)
+      if (reading !== undefined && Math.abs(reading - s.pin) > 0.15) return (notify('misread'), false)
       const h = Math.round((s.depth - s.pin) * 10) / 10
-      if (h <= 0 || h > s.depth) return notify('pinInLiquid')
+      if (h <= 0 || h > s.depth) return (notify('pinInLiquid'), false)
       const issues: RdMistake[] = []
       const flag = (m: RdMistake) => {
         if (!issues.includes(m)) issues.push(m)
@@ -232,16 +269,17 @@ export const useDepth = create<RdState>((set, get) => {
       const stars = starsFor(s.pin - imageHeight(s), issues.length === 0)
       const r: RdRun = { id: ++runSeq, liquid: s.liquid, H: s.depth, h, n: Math.round((s.depth / h) * 100) / 100, angle: s.angle, stars, issues }
       const runs = [...s.runs, r]
-      set({ runs, lastStars: { stars, at: Date.now() } })
+      set({ runs, lastStars: { stars, at: Date.now() }, pin: randomPin() })
       twinkle(stars)
       notify('recorded', `${h.toFixed(1)}`)
       const water = runs.filter((x) => x.liquid === 'water' && goodRun(x))
-      if (new Set(water.map((x) => x.H)).size >= 5) {
+      if (new Set(water.map((x) => x.H)).size >= DEPTHS_NEEDED) {
         completeMission('five')
         const fit = nFrom(runs, 'water')
-        if (fit && Math.abs(fit.n - N.water) / N.water <= 0.03) completeMission('n')
+        if (fit && Math.abs(fit.n - N.water) / N.water <= 0.05) completeMission('n')
       }
       if (nFrom(runs, 'oil')) completeMission('liquid')
+      return true
     },
 
     testAlign: (err = 0) => {

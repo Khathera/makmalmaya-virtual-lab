@@ -21,7 +21,8 @@ export const LIQUID_COLOUR: Record<Liquid, string> = { water: '#5fb8ef', oil: '#
 /** depths the jar can be filled to (cm) */
 export const DEPTH_MIN = 0
 export const DEPTH_MAX = 16
-export const DEPTH_STEP = 2
+/** the jug pours (and the tap drains) 1 cm at a time while you hold it */
+export const DEPTH_STEP = 1
 /** jar height (cm) */
 export const JAR_H = 20
 
@@ -44,6 +45,9 @@ export function fitN(points: { H: number; h: number }[]) {
   return { m, n: 1 / m }
 }
 
+/** careful depths needed per liquid to find n and open the next level */
+export const DEPTHS_NEEDED = 2
+
 export type MissionId = 'five' | 'n' | 'liquid' | 'mystery' | 'fish'
 export const MISSIONS: MissionId[] = ['five', 'n', 'liquid', 'mystery', 'fish']
 
@@ -54,10 +58,10 @@ export const FISH_TO_WIN = 3
 /** stars for a reading: 3 = spot on, 2 = within the no-parallax range, 1 = a mistake */
 export function starsFor(err: number, clean: boolean) {
   if (!clean) return 1
-  return Math.abs(err) <= 0.1 ? 3 : 2
+  return Math.abs(err) <= 0.15 ? 3 : 2
 }
 
 /** the pin has to be within this of the image (cm) for "no parallax" */
-export const PARALLAX_TOL = 0.25
+export const PARALLAX_TOL = 0.3
 /** the liquid settles this long after pouring (ms) */
 export const SETTLE_MS = 3000

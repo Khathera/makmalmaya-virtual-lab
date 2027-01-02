@@ -5,7 +5,7 @@ import { useDepth, type RdView } from '../store/depth'
 import LabBackBar, { LabBackButton } from '../components/LabBackBar'
 import { AboutButton, CameraMenu, DrawerButtons, IntroCard, LabDrawer, RestartButton, useAbout, ZoomPad } from '../components/LabChrome'
 import { Alert } from '../components/lab/MistakeAlerts'
-import { Confetti, DepthGuide, DepthHud, DepthNotebook, EyePanel, FishGame, Ika, StarBurst } from '../components/depth/DepthPanels'
+import { Confetti, DepthGuide, DepthHud, DepthNotebook, FishGame, Ika, ReadCard, StarBurst, TopBar } from '../components/depth/DepthPanels'
 import Icon from '../components/Icon'
 
 const DepthScene = lazy(() => import('../components/depth/DepthScene'))
@@ -108,7 +108,8 @@ export default function DepthLab() {
             <ZoomPad onZoom={zoom} onMove={pan} />
           </div>
         </div>
-        <EyePanel />
+        <TopBar />
+        <ReadCard />
         <FishGame />
         <IntroCard
           storageKey="mm-rd-intro"
