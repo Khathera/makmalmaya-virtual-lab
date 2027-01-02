@@ -186,14 +186,21 @@ export function levelProgress(runs: PsRun[], level: PsLevel) {
   return { good, values: [...values] }
 }
 
+/** how many more good counts (with a new value) a level still needs: 2 per level */
+export function toGo(runs: PsRun[], level: PsLevel) {
+  const { good, values } = levelProgress(runs, level)
+  if (level === 'temp') {
+    // one cool (30 °C or below) and one hot (40 °C or above)
+    return (good.some((r) => r.bath <= 30) ? 0 : 1) + (good.some((r) => r.bath >= 40) ? 0 : 1)
+  }
+  if (level === 'colour') return Math.max(2 - values.length, values.includes('green') ? 0 : 1)
+  return Math.max(0, 2 - values.length)
+}
+
 /** what a level needs before its question */
 export function levelReady(runs: PsRun[], level: PsLevel) {
-  const { good, values } = levelProgress(runs, level)
-  if (level === 'colour') return values.length >= 4
-  if (level === 'temp') return values.length >= 3 && good.some((r) => r.bath >= 40) && good.some((r) => r.bath <= 30)
-  return values.length >= 3
+  return toGo(runs, level) === 0
 }
-export const NEED_VALUES: Record<PsLevel, number> = { light: 3, co2: 3, temp: 3, colour: 4 }
 
 export const usePhoto = create<PsState>((set, get) => {
   const notify = (key: string, value?: string) => set({ notice: { key, at: Date.now(), value } })

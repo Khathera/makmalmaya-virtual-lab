@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useT } from '../../i18n/useLang'
 import { ANSWER, CHOICES, FILTER_COLOUR, PS_LEVELS, type Filter, type PsLevel } from '../../sim/photo'
-import { currentLevel, levelProgress, NEED_VALUES, settling,
+import { currentLevel, levelProgress, toGo, settling,
   warmingUp, totalStars, unlockedLevel, usePhoto, type PsRun } from '../../store/photo'
 import StepGuide from '../StepGuide'
 import { LumiFace } from './PhotoZoom'
@@ -44,12 +44,11 @@ export function Lumi() {
   const n = s.notice
   const fresh = n && Date.now() - n.at < 4000
   const level = currentLevel(s)
-  const have = level ? levelProgress(s.runs, level).values.length : 0
   const text = fresh
     ? n!.key === 'missionDone'
       ? t('ps.n.missionDone').replace('{v}', t(`g.ps.m.${n!.value}`))
       : t(`ps.n.${n!.key}`).replace('{v}', n!.value ?? '')
-    : t(`ps.tip.${nextTip(s)}`).replace('{n}', String(level ? Math.max(0, NEED_VALUES[level] - have) : 0))
+    : t(`ps.tip.${nextTip(s)}`).replace('{n}', String(level ? toGo(s.runs, level) : 0))
   const mood = s.water > 38 ? 'hot' : 'happy'
   return (
     <div className="pointer-events-none absolute top-[7.5rem] right-3 z-20 flex max-w-[min(19rem,85%)] items-start gap-1.5 md:top-16">
