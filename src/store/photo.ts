@@ -172,6 +172,8 @@ export const totalStars = (runs: PsRun[]) => runs.reduce((a, r) => a + r.stars, 
 /** bubbles a minute right now (what the plant is really doing) */
 export const liveRate = (s: Pick<Fresh, 'd' | 'filter' | 'spoons' | 'water'>) => rates(s.d, s.filter, s.spoons, s.water).bubbles
 export const settling = (s: Pick<Fresh, 'changedAt'>) => Date.now() - s.changedAt < (SETTLE_LAB_S / SPEED) * 1000
+/** the water is still warming up or cooling down to the bath temperature (with the shield in, no lamp heat) */
+export const warmingUp = (s: Pick<Fresh, 'water' | 'bath' | 'shield'>) => s.shield && Math.abs(s.water - s.bath) > 1.5
 
 /** the variable each level changes (everything else must stay the same) */
 const KEY: Record<PsLevel, 'd' | 'spoons' | 'bath' | 'filter'> = { light: 'd', co2: 'spoons', temp: 'bath', colour: 'filter' }
@@ -292,8 +294,10 @@ export const usePhoto = create<PsState>((set, get) => {
         set({ counting: null, display: value })
         click(0.8)
         const issues: PsMistake[] = []
-        if (Date.now() - now.changedAt - COUNT_MS < (SETTLE_LAB_S / SPEED) * 1000) issues.push('psRush')
-        if (Math.abs(now.water - now.bath) > 1.5) issues.push('psHeat')
+        // counted before the plant (or the water temperature) had settled
+        if (Date.now() - now.changedAt - COUNT_MS < (SETTLE_LAB_S / SPEED) * 1000 || (s.shield && Math.abs(s.water - s.bath) > 1.5)) issues.push('psRush')
+        // the lamp heated the water: only possible with the shield taken out
+        if (!now.shield && now.water - now.bath > 1.5) issues.push('psHeat')
         // fair test: everything except this level's variable must match the level's first good count
         const first = now.runs.find((r) => r.level === level && r.ok)
         if (first && CONTROLS.some((k) => k !== KEY[level] && first[k] !== (k === 'd' ? now.d : k === 'spoons' ? now.spoons : k === 'bath' ? now.bath : now.filter)))
@@ -399,9 +403,11 @@ export const usePhoto = create<PsState>((set, get) => {
     tick: (dt) => {
       const s = get()
       const target = s.bath + lampHeat(s.d, s.shield)
-      const k = 1 - Math.exp(-(dt * SPEED) / 40)
-      const water = s.water + (target - s.water) * k
-      if (Math.abs(water - s.water) > 0.01) set({ water })
+      const k = 1 - Math.exp(-(dt * SPEED) / 12)
+      let water = s.water + (target - s.water) * k
+      // close enough: the water has reached the temperature (so the thermometer shows the same number)
+      if (Math.abs(target - water) < 0.4) water = target
+      if (water !== s.water) set({ water })
     },
 
     dismissAlert: (id) => set((s) => ({ alerts: s.alerts.filter((a) => a.id !== id) })),

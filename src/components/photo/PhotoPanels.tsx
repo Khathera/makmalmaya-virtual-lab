@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useT } from '../../i18n/useLang'
 import { ANSWER, CHOICES, FILTER_COLOUR, PS_LEVELS, type Filter, type PsLevel } from '../../sim/photo'
-import { currentLevel, levelProgress, NEED_VALUES, settling, totalStars, unlockedLevel, usePhoto, type PsRun } from '../../store/photo'
+import { currentLevel, levelProgress, NEED_VALUES, settling,
+  warmingUp, totalStars, unlockedLevel, usePhoto, type PsRun } from '../../store/photo'
 import StepGuide from '../StepGuide'
 import { LumiFace } from './PhotoZoom'
 
@@ -25,6 +26,7 @@ function nextTip(s: ReturnType<typeof usePhoto.getState>) {
   if (!level) return 'done'
   const { values } = levelProgress(s.runs, level)
   if (!s.shield && s.d < 25) return 'heat'
+  if (warmingUp(s)) return 'waitTemp'
   if (settling(s)) return 'wait'
   if (values.length === 0) return `start.${level}`
   return `more.${level}`

@@ -2321,7 +2321,7 @@
   "ps.n.tMin": "That's the coolest we go (10 °C).",
   "ps.n.counted": "{v} bubbles in 1 minute ✅",
   "ps.n.zero": "No bubbles! Photosynthesis is only just paying for the plant's respiration (the compensation point).",
-  "ps.n.bad.psRush": "You counted too soon after a change. Wait a moment first!",
+  "ps.n.bad.psRush": "You counted too soon: the plant (or the water temperature) had not settled yet. Wait a moment first!",
   "ps.n.bad.psFair": "Not a fair test! You changed something else too.",
   "ps.n.bad.psHeat": "The lamp warmed the water, so temperature changed too. Use the heat shield!",
   "ps.n.wrongAnswer": "Look at your bar chart again 📊",
@@ -2453,5 +2453,6 @@
   "ps.gh.p.dark": "Too dark: the plant makes less food than it uses up by respiration, so it can't grow.",
   "ps.gh.p.hot": "Too hot: the enzymes stop working well and the plant droops.",
   "ps.gh.p.cold": "Too cold: the enzymes work slowly, so growth is slow.",
-  "ps.n.ghLocked": "Finish levels 1–4 first."
+  "ps.n.ghLocked": "Finish levels 1–4 first.",
+  "ps.tip.waitTemp": "Wait… the water is still changing temperature 🌡️ Watch the thermometer until it shows the same number as the kettle."
 }

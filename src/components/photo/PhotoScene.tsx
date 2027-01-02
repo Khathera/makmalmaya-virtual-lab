@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import { useT } from '../../i18n/useLang'
-import { FILTER_COLOUR, SPEED, SPOONS_MAX, type Filter } from '../../sim/photo'
+import { FILTER_COLOUR, lampHeat, SPEED, SPOONS_MAX, type Filter } from '../../sim/photo'
 import { unlockAudio } from '../../sim/sound'
 import { liveRate, usePhoto, type PsView } from '../../store/photo'
 import { HoverRing, LabLabel, useInteractive } from '../alkali/AlkaliInteract'
@@ -195,6 +195,7 @@ function Thermometer() {
   const col = useRef<THREE.Mesh>(null)
   const [, setT] = useState(25)
   const last = useRef(0)
+  const target = usePhoto((s) => s.bath + lampHeat(s.d, s.shield))
   useFrame(() => {
     const w = usePhoto.getState().water
     const k = THREE.MathUtils.clamp((w - 0) / 60, 0, 1)
@@ -223,7 +224,9 @@ function Thermometer() {
         <cylinderGeometry args={[0.0015, 0.0015, 0.13, 8]} />
         <meshStandardMaterial color="#e63946" />
       </mesh>
-      <LateTag position={[x + 0.005, 0.2, z]}>🌡️ {last.current} °C</LateTag>
+      <LateTag position={[x + 0.005, 0.2, z]}>
+        🌡️ {last.current} °C {last.current < Math.round(target) ? '⬆️' : last.current > Math.round(target) ? '⬇️' : '✓'}
+      </LateTag>
     </group>
   )
 }
@@ -516,7 +519,7 @@ function Kettle() {
         <HitBox args={[0.11, 0.1, 0.1]} position={[0, 0.045, 0]} />
       </group>
       <LateTag position={[x, -0.012, z + 0.055]}>
-        🔥 {bath} °C
+        🎯 {bath} °C
       </LateTag>
       <HoverRing show={it.hover} x={x} z={z} r={0.06} label={t('ps.hand.warm')} labelY={0.15} />
     </group>

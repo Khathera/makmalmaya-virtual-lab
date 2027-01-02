@@ -2321,7 +2321,7 @@
   "ps.n.tMin": "Itu suhu paling rendah (10 °C).",
   "ps.n.counted": "{v} buih dalam 1 minit ✅",
   "ps.n.zero": "Tiada buih! Fotosintesis hanya cukup untuk menampung respirasi tumbuhan (titik pampasan).",
-  "ps.n.bad.psRush": "Anda membilang terlalu cepat selepas perubahan. Tunggu sebentar dahulu!",
+  "ps.n.bad.psRush": "Kamu mengira terlalu awal: tumbuhan (atau suhu air) belum stabil. Tunggu sebentar dahulu!",
   "ps.n.bad.psFair": "Bukan ujian adil! Anda mengubah perkara lain juga.",
   "ps.n.bad.psHeat": "Lampu memanaskan air, jadi suhu turut berubah. Gunakan pelindung haba!",
   "ps.n.wrongAnswer": "Lihat carta bar anda semula 📊",
@@ -2453,5 +2453,6 @@
   "ps.gh.p.dark": "Terlalu gelap: pokok membuat kurang makanan daripada yang digunakan untuk respirasi, jadi ia tidak dapat tumbuh.",
   "ps.gh.p.hot": "Terlalu panas: enzim tidak berfungsi dengan baik dan pokok layu.",
   "ps.gh.p.cold": "Terlalu sejuk: enzim bekerja perlahan, jadi pertumbuhan perlahan.",
-  "ps.n.ghLocked": "Selesaikan aras 1–4 dahulu."
+  "ps.n.ghLocked": "Selesaikan aras 1–4 dahulu.",
+  "ps.tip.waitTemp": "Tunggu… suhu air masih berubah 🌡️ Lihat termometer sehingga ia menunjukkan nombor yang sama dengan cerek."
 }
