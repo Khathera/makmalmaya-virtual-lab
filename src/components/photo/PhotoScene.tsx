@@ -1,4 +1,4 @@
-import { ContactShadows, OrbitControls } from '@react-three/drei'
+import { ContactShadows, Html, OrbitControls } from '@react-three/drei'
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
@@ -42,16 +42,21 @@ function HitBox({ args, position }: { args: [number, number, number]; position?:
   )
 }
 
-/** a name tag that appears a moment after the scene; `name` tags are left out on small phones */
+/** Name tags only show when "Show labels" is on (Whole lab menu). Value tags are tiny number chips, always on. */
 function LateTag({ position, children, name = false }: { position: [number, number, number]; children: React.ReactNode; name?: boolean }) {
-  const { size } = useThree()
+  const showNames = usePhoto((s) => s.showLabels)
   const [ready, setReady] = useState(false)
   useEffect(() => {
     const id = window.setTimeout(() => setReady(true), 300)
     return () => window.clearTimeout(id)
   }, [])
-  if (!ready || (name && size.width < 640)) return null
-  return <Tag position={position}>{children}</Tag>
+  if (!ready || (name && !showNames)) return null
+  if (name) return <Tag position={position}>{children}</Tag>
+  return (
+    <Html position={position} center zIndexRange={[10, 0]} style={{ pointerEvents: 'none' }}>
+      <div className="rounded-full bg-white/85 px-1.5 text-[11px] leading-5 font-bold whitespace-nowrap text-ink shadow-sm tabular-nums">{children}</div>
+    </Html>
+  )
 }
 
 const glass = (opacity = 0.18) => (
@@ -343,7 +348,7 @@ function Lamp() {
       </mesh>
       <pointLight position={[front + 0.01, BEAM_Y, 0]} color={FILTER_COLOUR[filter]} intensity={0.5 * Math.min(1, (20 / d) ** 2)} distance={0.6} />
       <LateTag position={[front - 0.04, BEAM_Y + 0.06, 0]}>
-        💡 {t('ps.part.lamp')} · 📏 {d} cm
+        📏 {d} cm
       </LateTag>
       <HoverRing show={it.hover && !drag} x={front - 0.04} z={0} r={0.06} label={t('ps.hand.dragLamp')} labelY={0.2} />
     </group>
@@ -450,7 +455,7 @@ function Soda() {
         <HitBox args={[0.09, 0.09, 0.08]} position={[0.01, 0.04, 0]} />
       </group>
       <LateTag position={[x, -0.012, z + 0.045]}>
-        🥄 {t('ps.part.soda')} · {spoons}/{SPOONS_MAX}
+        🥄 {spoons}/{SPOONS_MAX}
       </LateTag>
       <HoverRing show={it.hover} x={x} z={z} r={0.05} label={t('ps.hand.soda')} labelY={0.14} />
     </group>
@@ -511,7 +516,7 @@ function Kettle() {
         <HitBox args={[0.11, 0.1, 0.1]} position={[0, 0.045, 0]} />
       </group>
       <LateTag position={[x, -0.012, z + 0.055]}>
-        🔥 {t('ps.part.kettle')} · {bath} °C
+        🔥 {bath} °C
       </LateTag>
       <HoverRing show={it.hover} x={x} z={z} r={0.06} label={t('ps.hand.warm')} labelY={0.15} />
     </group>
@@ -606,7 +611,7 @@ function Counter() {
         </mesh>
         <HitBox args={[0.12, 0.08, 0.07]} position={[0, 0.03, 0]} />
       </group>
-      <LateTag position={[x, -0.012, z + 0.045]}>⏱ {t('ps.counter.button')}</LateTag>
+      <LateTag name position={[x, -0.012, z + 0.045]}>⏱ {t('ps.counter.button')}</LateTag>
       <HoverRing show={it.hover} x={x} z={z} r={0.06} label={t('ps.hand.count')} labelY={0.13} />
     </group>
   )
