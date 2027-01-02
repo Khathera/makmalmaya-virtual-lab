@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { useT } from '../i18n/useLang'
 import { setMuted } from '../sim/sound'
 import { useRadio, type RaView } from '../store/radio'
@@ -62,6 +62,7 @@ export default function RadioLab() {
   const togglePanel = useRadio((s) => s.togglePanel)
   const resetAll = useRadio((s) => s.resetAll)
   const runCount = useRadio((s) => s.runs.length)
+  const [introOpen, setIntroOpen] = useState(true)
 
   useEffect(() => {
     setMuted(!useRadio.getState().soundOn)
@@ -111,7 +112,7 @@ export default function RadioLab() {
         <CountCard />
         <AskCard />
         <BadgeCard />
-        <GuessCard />
+        <GuessCard waiting={introOpen} />
         <IntroCard
           storageKey="mm-ra-intro"
           about={about}
@@ -119,6 +120,7 @@ export default function RadioLab() {
           accent={t('ra.intro.accent')}
           lines={[t('ra.intro.l1'), t('ra.intro.l2'), t('ra.intro.l3')]}
           onGuide={() => togglePanel(true, 'guide')}
+          onClose={() => setIntroOpen(false)}
         />
         <LabDrawer
           open={panelOpen}

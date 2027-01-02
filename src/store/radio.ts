@@ -135,6 +135,9 @@ interface RaState extends Fresh {
   closeRead: () => void
   answer: (s: Shield) => void
   startClock: () => void
+  pauseClock: () => void
+  /** start the mystery sample again from time 0 */
+  resetMystery: () => void
   /** advance the mystery stopwatch by real seconds (called every frame) */
   tickClock: (dt: number) => void
   guessIsotope: (i: Isotope) => void
@@ -337,6 +340,20 @@ export const useRadio = create<RaState>((set, get) => {
       if (s.background === null) return notify('bgFirst')
       set({ mystery: { ...s.mystery, running: true } })
       notify('clockOn')
+    },
+
+    pauseClock: () => {
+      const s = get()
+      if (s.counting) return
+      set({ mystery: { ...s.mystery, running: false } })
+      notify('clockPaused')
+    },
+
+    resetMystery: () => {
+      const s = get()
+      if (s.counting) return
+      set({ mystery: { ...s.mystery, running: false, t: 0, logs: [], guessed: null }, display: null })
+      notify('clockReset')
     },
 
     tickClock: (dt) => {

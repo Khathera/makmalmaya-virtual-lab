@@ -283,6 +283,7 @@ export function IntroCard({
   lines,
   onGuide,
   about,
+  onClose,
 }: {
   storageKey: string
   title: string
@@ -290,6 +291,8 @@ export function IntroCard({
   lines: string[]
   onGuide: () => void
   about?: AboutLab
+  /** called when the card closes (so a lab can show something after it) */
+  onClose?: () => void
 }) {
   const t = useT()
   // always opens first when a lab is opened (the About button opens it again later)
@@ -303,7 +306,10 @@ export function IntroCard({
     window.addEventListener(ABOUT_EVENT, open)
     return () => window.removeEventListener(ABOUT_EVENT, open)
   }, [about])
-  const close = () => setShow(false)
+  const close = () => {
+    setShow(false)
+    onClose?.()
+  }
   if (!show) return null
   const dots = about && (
     <div className="flex gap-1.5" aria-hidden="true">

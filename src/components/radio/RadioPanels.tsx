@@ -17,6 +17,9 @@ import { levelReadings, totalStars, unlocked, useRadio, type RaRun } from '../..
 import Icon from '../Icon'
 import StepGuide from '../StepGuide'
 
+/** how many counts the half-life level needs before choosing the substance */
+const MYS_COUNTS = 6
+
 export const SHIELD_ICON: Record<Shield, string> = { none: '—', paper: '📄', aluminium: '🥫', lead: '🧱' }
 
 /* =====================================================================
@@ -37,7 +40,7 @@ function nextTip(s: ReturnType<typeof useRadio.getState>) {
   if (!s.missions.mystery) {
     if (s.source !== 'mystery') return s.source ? 'swap.mystery' : s.tongs ? 'take.mystery' : 'tongs'
     if (!s.mystery.running && s.mystery.logs.length === 0) return 'clock'
-    if (s.mystery.logs.length < 5) return 'logMore'
+    if (s.mystery.logs.length < MYS_COUNTS) return s.mystery.running ? 'logMore' : 'resume'
     return 'guessIso'
   }
   return 'done'
@@ -95,13 +98,14 @@ export function Rado() {
    Before the lab: guess which shield stops each ray
    ===================================================================== */
 
-export function GuessCard() {
+export function GuessCard({ waiting = false }: { waiting?: boolean }) {
   const t = useT()
   const guess = useRadio((s) => s.guess)
   const done = useRadio((s) => s.guessDone)
   const setGuess = useRadio((s) => s.setGuess)
   const finish = useRadio((s) => s.finishGuess)
-  if (done) return null
+  // wait until the "about this lab" card is closed, so the two never show together
+  if (done || waiting) return null
   const all = RAYS.every((r) => guess[r])
   return (
     <div className="absolute inset-0 z-[25] grid place-items-center bg-[#1f2547]/30 p-3" role="dialog" aria-modal="true" aria-label={t('ra.guess.title')}>
@@ -318,6 +322,9 @@ function MysteryPanel() {
   const t = useT()
   const m = useRadio((s) => s.mystery)
   const start = useRadio((s) => s.startClock)
+  const pause = useRadio((s) => s.pauseClock)
+  const reset = useRadio((s) => s.resetMystery)
+  const counting = useRadio((s) => !!s.counting)
   const guess = useRadio((s) => s.guessIsotope)
   const solved = useRadio((s) => s.missions.mystery)
   const max = Math.max(50, ...m.logs.map((l) => l.corrected))
@@ -327,12 +334,27 @@ function MysteryPanel() {
       <div className="flex items-center gap-2">
         <p className="text-sm font-bold text-ink">🕵️ {t('ra.mys.title')}</p>
         <span className="ml-auto font-mono text-lg font-bold text-ink">⏱ {Math.floor(m.t)} s</span>
-        {!m.running && m.logs.length === 0 && (
+      </div>
+      <div className="mt-2 flex flex-wrap items-center gap-1.5">
+        {m.running ? (
+          <button onClick={pause} disabled={counting} className="h-10 rounded-full bg-white px-4 text-sm font-bold text-ink ring-1 ring-line disabled:opacity-40">
+            ⏸ {t('ra.mys.pause')}
+          </button>
+        ) : (
           <button onClick={start} className="h-10 rounded-full bg-[#1f8a5b] px-4 text-sm font-bold text-white">
-            ▶ {t('ra.mys.start')}
+            ▶ {m.t > 0 ? t('ra.mys.resume') : t('ra.mys.start')}
           </button>
         )}
+        {(m.t > 0 || m.logs.length > 0) && (
+          <button onClick={reset} disabled={counting} className="h-10 rounded-full bg-white px-4 text-sm font-bold text-ink ring-1 ring-line disabled:opacity-40">
+            ↺ {t('ra.mys.reset')}
+          </button>
+        )}
+        <span className="ml-auto rounded-full bg-[#fff4cf] px-3 py-1.5 text-sm font-bold text-ink">
+          🔢 {Math.min(m.logs.length, MYS_COUNTS)} / {MYS_COUNTS}
+        </span>
       </div>
+      <p className="mt-1 text-xs text-ink-soft">{m.logs.length >= MYS_COUNTS ? t('ra.mys.enough') : t('ra.mys.how').replace('{n}', String(MYS_COUNTS))}</p>
       {m.logs.length > 0 && (
         <svg viewBox="0 0 260 106" className="mt-2 w-full rounded-2xl bg-white">
           <line x1="28" y1="90" x2="252" y2="90" stroke="#1f2547" strokeWidth="1" />
@@ -369,7 +391,7 @@ function MysteryPanel() {
           )}
         </svg>
       )}
-      {m.logs.length >= 5 && !solved && (
+      {m.logs.length >= MYS_COUNTS && !solved && (
         <div className="mt-2">
           <p className="text-xs font-semibold text-ink">{t('ra.mys.which')}</p>
           <div className="mt-1 flex flex-wrap gap-1.5">
@@ -385,7 +407,6 @@ function MysteryPanel() {
           </div>
         </div>
       )}
-      {m.logs.length > 0 && m.logs.length < 5 && <p className="mt-1 text-xs text-ink-soft">{t('ra.mys.more').replace('{n}', String(5 - m.logs.length))}</p>}
     </div>
   )
 }

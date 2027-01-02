@@ -247,8 +247,8 @@ function Shields() {
         <meshStandardMaterial color="#8b5a2b" roughness={0.8} />
       </mesh>
       {/* the shield clip in front of the source */}
-      <mesh position={[P.shieldX + 0.006, 0.02, 0]}>
-        <boxGeometry args={[0.02, 0.04, 0.04]} />
+      <mesh position={[P.shieldX + 0.002, 0.022, -0.028]}>
+        <boxGeometry args={[0.006, 0.044, 0.006]} />
         <meshStandardMaterial color="#2a5d9f" />
       </mesh>
       {(['paper', 'aluminium', 'lead'] as const).map((k, i) => (
@@ -370,7 +370,9 @@ function Tube() {
         <HitBox args={[0.12, 0.1, 0.06]} position={[0.05, 0.05, 0]} />
       </group>
       <Cable from={[x + 0.106, BEAM_Y, 0]} />
-      <LateTag name position={[x + 0.05, BEAM_Y + 0.035, 0]}>{t('ra.part.tube')}</LateTag>
+      <LateTag position={[x + 0.05, BEAM_Y + 0.035, 0]}>
+        {t('ra.part.tube')} · 📏 {dist} cm
+      </LateTag>
       <HoverRing show={it.hover && !drag} x={x + 0.05} z={0} r={0.05} label={t('ra.hand.dragTube')} labelY={0.17} />
     </group>
   )
