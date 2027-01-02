@@ -37,7 +37,7 @@ export function apparentDepth(H: number, n: number, angleDeg = 0) {
 
 /** h against H through the origin: h = m H, so n = 1 / m */
 export function fitN(points: { H: number; h: number }[]) {
-  if (points.length < 2) return null
+  if (points.length < 1) return null
   const sxy = points.reduce((s, p) => s + p.H * p.h, 0)
   const sxx = points.reduce((s, p) => s + p.H * p.H, 0)
   if (sxx <= 0) return null
@@ -46,7 +46,7 @@ export function fitN(points: { H: number; h: number }[]) {
 }
 
 /** careful depths needed per liquid to find n and open the next level */
-export const DEPTHS_NEEDED = 2
+export const DEPTHS_NEEDED = 1
 
 export type MissionId = 'five' | 'n' | 'liquid' | 'mystery' | 'fish'
 export const MISSIONS: MissionId[] = ['five', 'n', 'liquid', 'mystery', 'fish']
