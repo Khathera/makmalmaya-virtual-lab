@@ -14,6 +14,7 @@ export type ExperimentId =
   | 'free-fall'
   | 'radioactivity'
   | 'microorganisms'
+  | 'photosynthesis'
 
 export type Subject = 'chemistry' | 'physics' | 'biology'
 
@@ -21,7 +22,7 @@ export type Subject = 'chemistry' | 'physics' | 'biology'
 export type ExperimentStatus = 'ready' | 'building' | 'soon'
 
 /** Why the lab matters when a school has no lab / can't do it safely. */
-export type WhyVirtual = 'noLab' | 'dangerous' | 'impossible' | 'slow'
+export type WhyVirtual = 'noLab' | 'dangerous' | 'impossible' | 'slow' | 'unreliable'
 
 export interface ExperimentCard {
   id: ExperimentId
@@ -46,6 +47,7 @@ export const EXPERIMENTS: ExperimentCard[] = [
   { id: 'real-depth', status: 'ready', subject: 'physics', form: 4, why: 'noLab' },
   { id: 'radioactivity', status: 'ready', subject: 'physics', form: 5, why: 'dangerous' },
   { id: 'free-fall', status: 'soon', subject: 'physics', form: 4, why: 'noLab' },
+  { id: 'photosynthesis', status: 'ready', subject: 'biology', form: 5, why: 'unreliable' },
   { id: 'microorganisms', status: 'soon', subject: 'biology', form: 5, why: 'slow' },
 ]
 

@@ -7,6 +7,7 @@ const WHY_DOT: Record<ExperimentCard['why'], string> = {
   dangerous: 'bg-pink',
   impossible: 'bg-butter',
   slow: 'bg-mint',
+  unreliable: 'bg-mint',
 }
 
 export default function ExperimentCardView({ exp }: { exp: ExperimentCard }) {
